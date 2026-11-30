@@ -67,6 +67,19 @@ class Radios(unittest.TestCase):
             self.addCleanup(p.stop)
 
 
+class MainPasswordTests(Radios):
+
+    def test_missing_password_is_named(self):
+        ok, message = wifi.validate_network({**network(), "password": ""})
+        self.assertFalse(ok)
+        self.assertIn("password is missing", message)
+
+    def test_short_password_says_the_length(self):
+        ok, message = wifi.validate_network({**network(), "password": "short"})
+        self.assertFalse(ok)
+        self.assertIn("8-63", message)
+
+
 class GuestSettingsTests(Radios):
 
     def test_valid(self):

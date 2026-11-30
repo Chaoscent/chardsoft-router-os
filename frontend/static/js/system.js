@@ -878,6 +878,63 @@ window.Page.system = {
     // Factory reset
     // ------------------------------------------------------------
 
+    async shutdown() {
+
+        const body = document.createElement("div");
+
+        body.innerHTML = `
+            <p class="modal-note">
+                The router turns off and stays off: nobody can reach it over
+                the network, a VPN or Wi-Fi until someone at the router turns
+                it on again (the Pi 5's power button, or unplug the power and
+                plug it in again). Unconfirmed changes are reverted.
+            </p>
+            <label class="modal-field">
+                <span>Your password</span>
+                <input id="shutdownPassword" class="setting-input" type="password" autocomplete="current-password">
+            </label>
+        `;
+
+        const confirmed = await ChardsoftModal.confirm({
+            title: "Shut down the router?",
+            subtitle: "Only do this if you or someone else can get to the router.",
+            body,
+            confirmText: "Shut down",
+            // Turning it off stays a deliberate click.
+            enter: false
+        });
+
+        if (!confirmed) return;
+
+        shutdownButton.disabled = true;
+        rebootButton.disabled = true;
+        rebootStatus.textContent = "Shutting down...";
+
+        try {
+
+            const res = await fetch("/api/system/shutdown", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: body.querySelector("#shutdownPassword").value })
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || !data.success) {
+                shutdownButton.disabled = false;
+                rebootButton.disabled = false;
+                rebootStatus.textContent = data.message || "The router could not be shut down.";
+                return;
+            }
+
+        } catch {
+            // The router may already be going down.
+        }
+
+        rebootStatus.textContent = "The router is shutting down. Wait about 20 seconds (the Pi's green light stops flashing) before you unplug it.";
+
+    },
+
     async factoryReset() {
 
         const body = document.createElement("div");
@@ -909,6 +966,7 @@ window.Page.system = {
 
         factoryResetButton.disabled = true;
         rebootButton.disabled = true;
+        shutdownButton.disabled = true;
         factoryResetStatus.textContent = "Erasing settings...";
 
         let data = {};
@@ -1897,6 +1955,7 @@ window.Page.system = {
         };
 
         rebootButton.onclick = () => this.reboot();
+        shutdownButton.onclick = () => this.shutdown();
 
         factoryResetButton.onclick = () => this.factoryReset();
 

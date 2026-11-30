@@ -101,6 +101,7 @@ from services.system import (
         get_cpu_load,
 
         reboot_system,
+        shutdown_system,
 
         get_time,
 
@@ -3914,6 +3915,30 @@ def system_ping():
 
         })
 
+
+
+
+
+@app.route("/api/system/shutdown", methods=["POST"])
+
+@login_required
+
+def system_shutdown_api():
+
+        data = request.get_json(silent=True) or {}
+
+        # Only someone at the router can turn it on again.
+        refused = check_password_again(data.get("password"))
+
+        if refused:
+                return refused
+
+        ok, message = shutdown_system()
+
+        if ok:
+                log_event("system", f"Shutdown requested by {session.get('user')} from {get_viewer_ip()}.")
+
+        return jsonify({"success": ok, "message": message}), 200 if ok else 400
 
 
 

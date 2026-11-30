@@ -210,3 +210,33 @@ def reboot_system():
     threading.Thread(target=reboot_later, name="reboot", daemon=True).start()
 
     return True, "The router is rebooting."
+
+
+def shutdown_system():
+    """
+    Turns the router off after REBOOT_DELAY seconds (the request is still
+    answered). It stays off until someone at the router turns it on:
+    the Pi 5's power button, or unplugging and plugging in the power.
+    Returns (success, message).
+    """
+
+    ok, message = can_reboot()
+
+    if not ok:
+        return False, message
+
+    def shutdown_later():
+
+        time.sleep(REBOOT_DELAY)
+
+        ok, result = run_command(privileged(["systemctl", "poweroff"]))
+
+        if not ok:
+
+            from services.logs import log_event
+
+            log_event("system", f"Shutdown failed: {result}", "error")
+
+    threading.Thread(target=shutdown_later, name="shutdown", daemon=True).start()
+
+    return True, "The router is shutting down."

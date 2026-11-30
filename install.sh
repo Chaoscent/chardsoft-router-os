@@ -621,8 +621,9 @@ show_countries() {
     [[ $width =~ ^[0-9]+$ ]] || width=100
 
     # Columns of 30 characters, filled top to bottom.
-    awk -F'\t' '/^[A-Z]/ {print $1 "  " substr($2, 1, 26)}' "$COUNTRY_LIST" \
-        | LC_ALL=C.UTF-8 sort -k2 \
+    # "Germany (DE)": the name first, as the list is sorted by it.
+    awk -F'\t' '/^[A-Z]/ {print substr($2, 1, 23) " (" $1 ")"}' "$COUNTRY_LIST" \
+        | LC_ALL=C.UTF-8 sort \
         | awk -v cols="$(( (width - 4) / 30 > 0 ? (width - 4) / 30 : 1 ))" '
             { line[NR] = $0 }
             END {

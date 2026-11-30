@@ -592,6 +592,9 @@ def validate_network(data, settings=None):
 
     password = str(net.get("password") or "")
 
+    if security != "open" and not password:
+        return False, "The Wi-Fi password is missing: enter one (8-63 characters), or choose Open as security."
+
     if security != "open" and not PASSPHRASE_RE.fullmatch(password):
         return False, (
             "Password must be 8-63 characters "

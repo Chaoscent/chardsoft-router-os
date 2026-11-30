@@ -306,7 +306,7 @@ A ready-made sudoers file will ship with the installer.
 | ✅ | Network page |
 | ✅ | Modem page (`mmcli`), any modem ModemManager supports; with several, a chooser |
 | 🧪 | Mobile data (NetworkManager connection: APN with fallbacks, roaming, SIM PIN (unlock, on/off, change, PUK), Quectel QMI mode) |
-| ✅ | System |
+| ✅ | System (reboot, shut down with password, factory reset) |
 | 🧪 | Safe Apply (verify, confirm or auto-revert, recover at boot) |
 | 🧪 | Config layout (`/etc` defaults, `/var/lib` persistent, `/tmp` running) |
 | 🧪 | WiFi page (hostapd, WPA2/WPA3, 2.4/5/6 GHz, channel width up to 160 MHz, connected clients) |

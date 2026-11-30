@@ -132,6 +132,7 @@ class Commands(unittest.TestCase):
         ("sysctl", "-p", "/tmp/x"),
         ("sysctl", "-w", "kernel.core_pattern=|/tmp/x"),
         ("systemctl", "link", "/tmp/x.service"),
+        ("systemctl", "poweroff", "ssh"),
         ("systemctl", "restart", "ssh"),
         ("journalctl", "--file=/etc/shadow"),
         ("easyrsa", "--batch", f"--pki-dir={helper.PKI_DIR}", "--vars=/tmp/v", "gen-crl"),
@@ -168,6 +169,7 @@ class Commands(unittest.TestCase):
         # Only checks the rules: programs missing here (WSL) are fine.
         for argv in (
             ("systemctl", "restart", "chardsoft-hostapd@wlan1.service"),
+            ("systemctl", "poweroff"),
             ("systemctl", "is-active", "--quiet", "wg-quick@wg0"),
             ("journalctl", "--no-pager", "-o", "json", "-n", "500", "-u", "openvpn-server@*", "-p", "3"),
             ("/usr/sbin/iptables", "-t", "nat", "-C", "POSTROUTING", "-j", "CHARDSOFT-NAT"),

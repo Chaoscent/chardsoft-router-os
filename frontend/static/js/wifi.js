@@ -658,9 +658,50 @@ window.Page.wifi = {
     },
 
 
+    // Mistakes the page can see itself: said before the confirm dialog,
+    // next to the field, instead of only in the status line below.
+    checkBeforeSave(settings) {
+
+        const problem = (field, message) => ({ field, message });
+
+        if (settings.security !== "open") {
+
+            if (!settings.password)
+                return problem(wifiPasswordInput, "The Wi-Fi password is missing: enter one (8-63 characters), or choose Open as security.");
+
+            if (settings.password.length < 8 || settings.password.length > 63)
+                return problem(wifiPasswordInput, "The Wi-Fi password must be 8-63 characters.");
+        }
+
+        if (!settings.ssid.trim())
+            return problem(wifiSsidInput, "The network name is missing.");
+
+        if (settings.guest.enabled && settings.guest.security !== "open" && !settings.guest.password)
+            return problem(wifiGuestPasswordInput, "The guest network's password is missing: enter one, or choose Open.");
+
+        return null;
+
+    },
+
+
     async save() {
 
         const settings = this.collectSettings();
+
+        const problem = this.checkBeforeSave(settings);
+
+        if (problem) {
+
+            wifiStatus.textContent = problem.message;
+
+            await ChardsoftModal.notice({ title: "Not applied", subtitle: problem.message });
+
+            problem.field.scrollIntoView({ block: "center", behavior: "smooth" });
+            problem.field.focus();
+
+            return;
+
+        }
 
         // Wireless clients drop briefly while hostapd restarts.
         const confirmed = await ChardsoftModal.confirm({

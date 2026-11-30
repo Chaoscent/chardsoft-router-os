@@ -703,7 +703,7 @@ def cmd_find(args):
 SYSTEMCTL_VERBS = {
     "start", "stop", "restart", "reload", "try-restart", "enable",
     "disable", "is-active", "is-enabled", "is-failed", "status", "show",
-    "reset-failed", "daemon-reload", "reboot", "list-units",
+    "reset-failed", "daemon-reload", "reboot", "poweroff", "list-units",
 }
 
 SYSTEMCTL_OPTIONS = {"--now", "--quiet", "-q", "--no-block", "--no-pager", "--all", "--plain", "--no-legend"}
@@ -729,7 +729,7 @@ def cmd_systemctl(args):
 
     verb, units = words[0], words[1:]
 
-    if verb in ("daemon-reload", "reboot") and units:
+    if verb in ("daemon-reload", "reboot", "poweroff") and units:
         refuse(f"systemctl {verb} takes no unit.")
 
     for unit in units:
