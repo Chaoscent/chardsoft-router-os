@@ -317,7 +317,7 @@ window.Page.clients = {
         saveRenameBtn.textContent = "Save";
 
         if (!res.ok) {
-            alert("Failed to save alias.");
+            await ChardsoftModal.notice({ title: "Name not saved", subtitle: "The device name could not be saved." });
             return;
         }
 

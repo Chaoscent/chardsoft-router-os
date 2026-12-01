@@ -797,7 +797,9 @@ def apply_interface_config(
 
     for cmd in commands:
 
-        ok, result = run_command(cmd)
+        # NetworkManager only lets root (or a local desktop session)
+        # change connections: through the root helper.
+        ok, result = run_command(privileged(cmd))
 
         if not ok:
 
@@ -1140,7 +1142,8 @@ def _connection_names():
 
 def _nmcli(*args):
 
-    return run_command(["nmcli", *args])
+    # Changing connections needs root (see apply_interface).
+    return run_command(privileged(["nmcli", *args]))
 
 
 def apply_lan_bridge(lan):

@@ -478,8 +478,8 @@ window.Page.network = {
 
     openConfirmModal(name) {
 
-        const modal = this.$("confirmModal");
-        const body = this.$("modalBody");
+        const modal = this.$("networkModal");
+        const body = this.$("networkModalBody");
 
         if (!modal || !body) {
             console.error("Confirmation modal elements not found.");
@@ -534,7 +534,7 @@ window.Page.network = {
 
     closeConfirmModal() {
 
-        const modal = this.$("confirmModal");
+        const modal = this.$("networkModal");
 
         if (modal)
             modal.classList.add("hidden");
@@ -555,7 +555,7 @@ window.Page.network = {
 
         const name = this.pendingInterface;
         const card = name && this.interfaces[name];
-        const modalConfirm = this.$("modalConfirm");
+        const modalConfirm = this.$("networkModalConfirm");
 
         if (!card || !modalConfirm)
             return;
@@ -593,7 +593,9 @@ window.Page.network = {
 
             console.error("Network apply failed:", err);
 
-            alert("Apply failed:\n\n" + err.message);
+            this.closeConfirmModal();
+
+            await ChardsoftModal.notice({ title: "Not applied", subtitle: err.message });
 
         } finally {
 
@@ -666,8 +668,8 @@ window.Page.network = {
 
     openRoleModal(role) {
 
-        const modal = this.$("confirmModal");
-        const body = this.$("modalBody");
+        const modal = this.$("networkModal");
+        const body = this.$("networkModalBody");
 
         this.pendingRole = role;
         this.pendingLan = null;
@@ -717,7 +719,7 @@ window.Page.network = {
     async applyRole() {
 
         const role = this.pendingRole;
-        const modalConfirm = this.$("modalConfirm");
+        const modalConfirm = this.$("networkModalConfirm");
 
         modalConfirm.disabled = true;
         modalConfirm.textContent = "Applying...";
@@ -742,7 +744,9 @@ window.Page.network = {
 
             console.error("eth0 mode switch failed:", err);
 
-            alert("Switch failed:\n\n" + err.message);
+            this.closeConfirmModal();
+
+            await ChardsoftModal.notice({ title: "Not switched", subtitle: err.message });
 
         } finally {
 
@@ -921,8 +925,8 @@ window.Page.network = {
 
     openLanModal() {
 
-        const modal = this.$("confirmModal");
-        const body = this.$("modalBody");
+        const modal = this.$("networkModal");
+        const body = this.$("networkModalBody");
 
         const lan = {
             bridge: this.lanBridgeDraft,
@@ -997,7 +1001,7 @@ window.Page.network = {
     async applyLan() {
 
         const lan = this.pendingLan;
-        const modalConfirm = this.$("modalConfirm");
+        const modalConfirm = this.$("networkModalConfirm");
 
         modalConfirm.disabled = true;
         modalConfirm.textContent = "Applying...";
@@ -1018,7 +1022,9 @@ window.Page.network = {
 
             console.error("LAN bridge apply failed:", err);
 
-            alert("Apply failed:\n\n" + err.message);
+            this.closeConfirmModal();
+
+            await ChardsoftModal.notice({ title: "Not applied", subtitle: err.message });
 
         } finally {
 
@@ -1063,10 +1069,10 @@ window.Page.network = {
 
         this.timer = Poll.every(3000, () => this.updateStatus());
 
-        const modal = this.$("confirmModal");
-        const modalClose = this.$("modalClose");
-        const modalCancel = this.$("modalCancel");
-        const modalConfirm = this.$("modalConfirm");
+        const modal = this.$("networkModal");
+        const modalClose = this.$("networkModalClose");
+        const modalCancel = this.$("networkModalCancel");
+        const modalConfirm = this.$("networkModalConfirm");
 
         if (modalClose)
             modalClose.onclick = () => this.closeConfirmModal();
