@@ -1024,6 +1024,22 @@ def cmd_tc(args):
     return [find_tool("tc"), *args]
 
 
+# The DNS entries wg-quick registers for the router's client tunnels.
+RESOLVCONF_TUNNEL = r"(tun\.)?wgc[0-9]{1,4}"
+
+
+def cmd_resolvconf(args):
+    """`resolvconf -l`, or `resolvconf -d wgcN -f` (a tunnel's leftover DNS)."""
+
+    if args == ["-l"]:
+        return [find_tool("resolvconf"), *args]
+
+    if len(args) == 3 and args[0] == "-d" and re.fullmatch(RESOLVCONF_TUNNEL, args[1]) and args[2] == "-f":
+        return [find_tool("resolvconf"), *args]
+
+    refuse("resolvconf: only -l, or -d for a VPN client tunnel.")
+
+
 def cmd_iptables(tool, args):
 
     for arg in args:
@@ -1174,6 +1190,7 @@ def plan(argv):
         "sysctl": lambda: cmd_sysctl(args),
         "ip": lambda: cmd_ip(args),
         "tc": lambda: cmd_tc(args),
+        "resolvconf": lambda: cmd_resolvconf(args),
         "iptables": lambda: cmd_iptables("iptables", args),
         "ip6tables": lambda: cmd_iptables("ip6tables", args),
         "ufw": lambda: cmd_simple("ufw", args),

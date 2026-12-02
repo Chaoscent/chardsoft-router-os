@@ -14,8 +14,10 @@ connected, nothing is forwarded out of the WAN, so LAN devices lose the
 internet instead of silently leaving the VPN when the tunnel drops.
 """
 
+import os
 import re
 import shutil
+import threading
 import time
 
 from services.config import load_running, load_system, save_system, get_boot_id
@@ -633,6 +635,7 @@ def update_profile(profile_id, data):
         ok, result = start_unit(unit_name(changed), enable=changed["autostart"])
 
         if not ok:
+            clear_stale_dns()
             return False, f"Saved, but reconnecting failed: {result}", profile_view(changed)
 
         message += " Reconnected."
@@ -780,6 +783,8 @@ def delete_profile(profile_id):
     if profile["type"] == "openvpn":
         remove_root_file(auth_path(profile))
 
+    clear_stale_dns()
+
     return True, "Profile deleted."
 
 
@@ -841,6 +846,85 @@ def apply_profiles():
         return False, result
 
     return True, warnings[0] if warnings else "VPN profiles applied."
+
+
+# -------------------------------------------------------------------
+# DNS left behind by a tunnel
+# -------------------------------------------------------------------
+
+# wg-quick hands a profile's DNS to resolvconf as the only servers
+# ("-x") and takes it back on a clean stop. When bringing the tunnel up
+# fails half way, its cleanup removes the interface but not the DNS:
+# the router then asks a server only reachable through a tunnel that is
+# gone, and has no name resolution at all (no updates). Entries of our
+# tunnels (wgcN) whose interface does not exist are removed here.
+
+TUNNEL_DNS_RE = re.compile(r"^# resolv\.conf from ((?:tun\.)?wgc\d{1,4})$", re.M)
+
+DNS_WATCH_SECONDS = 15
+
+_dns_watching = False
+
+
+def stale_tunnel_dns(listing, interface_exists=None):
+    """The resolvconf entries (from `resolvconf -l`) of tunnels that are gone."""
+
+    exists = interface_exists or (lambda name: os.path.exists(f"/sys/class/net/{name}"))
+
+    return [
+        entry for entry in TUNNEL_DNS_RE.findall(listing or "")
+        if not exists(entry.removeprefix("tun."))
+    ]
+
+
+def clear_stale_dns():
+    """Removes leftover tunnel DNS. Returns the entries removed."""
+
+    if not which("resolvconf"):
+        return []
+
+    ok, listing = run_command(privileged(["resolvconf", "-l"]))
+
+    if not ok:
+        return []
+
+    removed = []
+
+    for entry in stale_tunnel_dns(listing):
+
+        ok, _ = run_command(privileged(["resolvconf", "-d", entry, "-f"]))
+
+        if ok:
+            removed.append(entry)
+
+    if removed:
+        from services.logs import log_event
+        log_event("vpn", f"Removed the DNS servers of a VPN tunnel that is no longer up ({', '.join(removed)}): the router's own DNS works again.", "warning")
+
+    return removed
+
+
+def watch_dns():
+
+    global _dns_watching
+
+    if _dns_watching:
+        return
+
+    _dns_watching = True
+
+    def loop():
+
+        while True:
+
+            try:
+                clear_stale_dns()
+            except Exception as e:
+                print(f"[vpn] tunnel DNS: {e}")
+
+            time.sleep(DNS_WATCH_SECONDS)
+
+    threading.Thread(target=loop, daemon=True, name="vpn-tunnel-dns").start()
 
 
 # -------------------------------------------------------------------
@@ -1023,6 +1107,8 @@ def connect_profile(profile_id):
     ok, result = start_unit(unit_name(profile), enable=profile["autostart"])
 
     if not ok:
+        # A tunnel that failed half way may leave its DNS behind.
+        clear_stale_dns()
         return False, f"Could not connect: {result}"
 
     return True, warning or f"Connected to {profile['name']}."
@@ -1036,6 +1122,8 @@ def disconnect_profile(profile_id):
         return False, "Profile not found."
 
     ok, result = systemctl("stop", unit_name(profile))
+
+    clear_stale_dns()
 
     if not ok:
         return False, result
@@ -1079,6 +1167,7 @@ def set_full_tunnel(profile_id, enabled):
         ok, result = start_unit(unit_name(profile), enable=profile["autostart"])
 
         if not ok:
+            clear_stale_dns()
             return False, f"Saved, but reconnecting failed: {result}"
 
         message += " Reconnected."

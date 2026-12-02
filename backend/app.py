@@ -376,6 +376,7 @@ from services import wan_routing
 from services import data_usage
 from services import internet_time
 from services import rate_limit
+from services import vpn_profiles as vpn_profiles_service
 from services import net_tools
 from services import device_usage
 from services import notifications
@@ -4763,6 +4764,9 @@ def watch_interfaces():
 
         # Data used per device this billing period.
         device_usage.watch()
+
+        # DNS left behind by a VPN client tunnel that is gone.
+        vpn_profiles_service.watch_dns()
 
         # Speed limits: devices that turn up get theirs.
         rate_limit.watch()
