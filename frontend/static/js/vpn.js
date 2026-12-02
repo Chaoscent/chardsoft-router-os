@@ -5,6 +5,9 @@ window.Page.vpn = {
     timer: null,
     data: null,
 
+    // The profile being edited in the import card, or null.
+    editing: null,
+
     selects: [
         "wgEnabledInput",
         "wgRoutingInput",
@@ -365,6 +368,7 @@ window.Page.vpn = {
                     <button class="table-btn" data-action="toggle">
                         ${profile.connected ? "Disconnect" : "Connect"}
                     </button>
+                    <button class="table-btn" data-action="edit">Edit</button>
                     <button class="table-btn danger" data-action="delete">Delete</button>
                 </td>
             `;
@@ -380,6 +384,9 @@ window.Page.vpn = {
 
             row.querySelector('[data-action="toggle"]').onclick =
                 () => this.toggleProfile(profile);
+
+            row.querySelector('[data-action="edit"]').onclick =
+                () => this.editProfile(profile);
 
             row.querySelector('[data-action="delete"]').onclick =
                 () => this.deleteProfile(profile);
@@ -617,6 +624,9 @@ window.Page.vpn = {
 
             vpnImportConfigInput.value = reader.result;
 
+            // Editing: the type and name stay.
+            if (this.editing) return;
+
             // Guess type and name from the file name.
             const isOvpn = /\.ovpn$/i.test(file.name) ||
                 /^\s*client\s*$/m.test(reader.result);
@@ -643,6 +653,8 @@ window.Page.vpn = {
 
     async importProfile() {
 
+        if (this.editing) return this.saveProfile();
+
         const openvpn = vpnImportTypeInput.value === "openvpn";
 
         const imported = await this.run(vpnImportStatus, "Importing...", () =>
@@ -661,6 +673,130 @@ window.Page.vpn = {
             vpnImportConfigInput.value = "";
             vpnImportUserInput.value = "";
             vpnImportPassInput.value = "";
+        }
+
+    },
+
+
+    // Editing reuses the import card. The config holds the tunnel's
+    // private key, so it is only shown after the password.
+    async editProfile(profile) {
+
+        const body = document.createElement("div");
+
+        body.innerHTML = `
+            <p class="modal-note">
+                The config contains the tunnel's keys. Enter your password to show it.
+            </p>
+            <label class="modal-field">
+                <span>Your password</span>
+                <input class="setting-input" type="password" autocomplete="current-password">
+            </label>
+        `;
+
+        const confirmed = await ChardsoftModal.confirm({
+            title: `Edit ${profile.name}`,
+            subtitle: profile.type === "wireguard" ? "WireGuard profile" : "OpenVPN profile",
+            body,
+            confirmText: "Show config"
+        });
+
+        if (!confirmed) return;
+
+        const res = await this.send(`/api/vpn/profiles/${profile.id}/config`, {
+            password: body.querySelector('input[type="password"]').value
+        });
+
+        if (!res) return;
+
+        if (!res.data.success) {
+            vpnProfileStatus.textContent = res.data.message || "Could not load the profile.";
+            return;
+        }
+
+        this.startEdit(res.data.profile);
+
+    },
+
+
+    startEdit(profile) {
+
+        this.editing = profile;
+
+        vpnImportTitle.textContent = `Edit profile ${profile.name}`;
+        vpnEditHint.classList.remove("hidden");
+
+        vpnImportNameInput.value = profile.name;
+        vpnImportTypeInput.value = profile.type;
+        vpnImportTypeInput.disabled = true;
+        ChardsoftSelect.refresh(vpnImportTypeInput);
+        this.updateImportType();
+
+        vpnImportUserInput.value = profile.username || "";
+        vpnImportPassInput.value = "";
+        vpnImportPassInput.placeholder = profile.has_password ? "Unchanged" : "";
+        vpnImportConfigInput.value = profile.config;
+
+        // "All traffic" has its own switch in the table.
+        vpnImportFullTunnelRow.classList.add("hidden");
+
+        vpnImport.textContent = "Save changes";
+        vpnEditCancel.classList.remove("hidden");
+        vpnImportStatus.textContent = "";
+
+        vpnImportCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        vpnImportNameInput.focus({ preventScroll: true });
+
+    },
+
+
+    stopEdit() {
+
+        this.editing = null;
+
+        vpnImportTitle.textContent = "Import profile";
+        vpnEditHint.classList.add("hidden");
+
+        vpnImportNameInput.value = "";
+        vpnImportTypeInput.disabled = false;
+        ChardsoftSelect.refresh(vpnImportTypeInput);
+        this.updateImportType();
+
+        vpnImportUserInput.value = "";
+        vpnImportPassInput.value = "";
+        vpnImportPassInput.placeholder = "";
+        vpnImportConfigInput.value = "";
+
+        vpnImportFullTunnelRow.classList.remove("hidden");
+
+        vpnImport.textContent = "Import";
+        vpnEditCancel.classList.add("hidden");
+
+    },
+
+
+    async saveProfile() {
+
+        const openvpn = this.editing.type === "openvpn";
+
+        vpnImport.disabled = true;
+
+        const saved = await this.run(vpnImportStatus, "Saving...", () =>
+            this.send(`/api/vpn/profiles/${this.editing.id}`, {
+                name: vpnImportNameInput.value.trim(),
+                config: vpnImportConfigInput.value,
+                username: openvpn ? vpnImportUserInput.value : "",
+                password: openvpn ? vpnImportPassInput.value : ""
+            }, "PUT")
+        );
+
+        vpnImport.disabled = false;
+
+        // On errors the edits stay for another try.
+        if (saved) {
+            const message = vpnImportStatus.textContent;
+            this.stopEdit();
+            vpnImportStatus.textContent = message;
         }
 
     },
@@ -741,6 +877,8 @@ window.Page.vpn = {
 
         if (!confirmed) return;
 
+        if (this.editing?.id === profile.id) this.stopEdit();
+
         await this.run(vpnProfileStatus, "Deleting...", () =>
             this.send(`/api/vpn/profiles/${profile.id}`, null, "DELETE")
         );
@@ -776,6 +914,10 @@ window.Page.vpn = {
         vpnImportFile.onclick = () => vpnImportFileInput.click();
         vpnImportFileInput.onchange = () => this.readFile(vpnImportFileInput.files[0]);
         vpnImport.onclick = () => this.importProfile();
+        vpnEditCancel.onclick = () => {
+            this.stopEdit();
+            vpnImportStatus.textContent = "";
+        };
 
         this.updateImportType();
 

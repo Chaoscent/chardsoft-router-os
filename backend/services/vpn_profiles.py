@@ -432,36 +432,12 @@ def import_profile(data):
         "password": password
     }
 
-    notes = []
+    ok, result, remarks = build_config(profile, text)
 
-    if kind == "wireguard":
+    if not ok:
+        return False, result, None
 
-        ok, result, dropped = sanitize_wireguard(text)
-
-        if not ok:
-            return False, result, None
-
-        profile["config"] = render_wireguard(result)
-
-        if "DNS" in [k for sec in result for k, _ in sec["items"]] \
-                and "DNS =" not in profile["config"]:
-            notes.append(
-                "DNS was skipped because resolvconf is not available."
-            )
-
-    else:
-
-        ok, result, dropped = sanitize_openvpn(
-            text,
-            interface_name(profile),
-            bool(username),
-            auth_path(profile)
-        )
-
-        if not ok:
-            return False, result, None
-
-        profile["config"] = result
+    profile["config"] = result
 
     profiles.append(profile)
 
@@ -470,18 +446,198 @@ def import_profile(data):
     if not outcome["success"]:
         return False, outcome["message"], None
 
-    message = "Profile imported."
+    return True, "Profile imported." + remarks, profile_view(profile)
+
+
+def build_config(profile, text):
+    """
+    Sanitises a pasted config for this profile (type, id, credentials).
+    Returns (True, config, remarks) or (False, message, None); remarks
+    name what was removed for safety (" Removed for safety: ...").
+    """
+
+    notes = []
+
+    if profile["type"] == "wireguard":
+
+        ok, result, dropped = sanitize_wireguard(text)
+
+        if not ok:
+            return False, result, None
+
+        config = render_wireguard(result)
+
+        if "DNS" in [k for sec in result for k, _ in sec["items"]] \
+                and "DNS =" not in config:
+            notes.append(
+                "DNS was skipped because resolvconf is not available."
+            )
+
+    else:
+
+        ok, config, dropped = sanitize_openvpn(
+            text,
+            interface_name(profile),
+            bool(profile.get("username")),
+            auth_path(profile)
+        )
+
+        if not ok:
+            return False, config, None
+
+    remarks = ""
 
     if dropped:
-        message += (
+        remarks += (
             " Removed for safety: "
             + ", ".join(sorted(set(dropped))) + "."
         )
 
     if notes:
-        message += " " + " ".join(notes)
+        remarks += " " + " ".join(notes)
 
-    return True, message, profile_view(profile)
+    return True, config, remarks
+
+
+# -------------------------------------------------------------------
+# Editing
+# -------------------------------------------------------------------
+
+def editable_config(profile):
+    """
+    The stored config without the lines the router adds itself (the
+    header, the interface name, the credentials file and the NAT hooks),
+    so it can be edited and checked again like a pasted one.
+    """
+
+    ours = {"# Imported by Chardsoft Router OS. Do not edit by hand."}
+
+    if profile["type"] == "wireguard":
+
+        nat = "iptables -t nat %s POSTROUTING -o %%i -j MASQUERADE"
+        ours |= {f"PostUp = {nat % '-A'}", f"PostDown = {nat % '-D'}"}
+
+    else:
+
+        ours |= {
+            f"dev {interface_name(profile)}",
+            "dev-type tun",
+            "# NAT for LAN devices using the tunnel.",
+            "script-security 2",
+            f"up {NAT_SCRIPT}",
+            f"down {NAT_SCRIPT}"
+        }
+
+    lines = []
+
+    for line in profile["config"].splitlines():
+
+        if line.strip() in ours:
+            continue
+
+        # The credentials come from the username and password fields.
+        if profile["type"] == "openvpn" and line.strip() == f"auth-user-pass {auth_path(profile)}":
+            lines.append("auth-user-pass")
+            continue
+
+        lines.append(line)
+
+    # No blank lines left over at the start or the end.
+    return "\n".join(lines).strip("\n") + "\n"
+
+
+def get_profile_for_edit(profile_id):
+    """Returns (ok, message, data) with the config to edit."""
+
+    profile = find_profile(load_profiles(), profile_id)
+
+    if not profile:
+        return False, "Profile not found.", None
+
+    return True, "OK", {
+        "id": profile["id"],
+        "name": profile["name"],
+        "type": profile["type"],
+        "config": editable_config(profile),
+        "username": profile.get("username", ""),
+        "has_password": bool(profile.get("password"))
+    }
+
+
+def update_profile(profile_id, data):
+    """
+    Changes a profile's name, config and credentials. An empty password
+    keeps the saved one. A connected profile reconnects.
+    Returns (ok, message, profile_view).
+    """
+
+    profiles = load_profiles()
+    profile = find_profile(profiles, profile_id)
+
+    if not profile:
+        return False, "Profile not found.", None
+
+    name = str(data.get("name") or "").strip()
+    text = str(data.get("config") or "")
+    username = str(data.get("username") or "") if profile["type"] == "openvpn" else ""
+    password = str(data.get("password") or "") if profile["type"] == "openvpn" else ""
+
+    if not valid_name(name):
+        return False, "Name must be 1-32 letters, numbers, - or _.", None
+
+    if any(p["name"] == name and p["id"] != profile_id for p in profiles):
+        return False, f"A profile named {name} already exists.", None
+
+    if not text.strip():
+        return False, "The config is empty.", None
+
+    if len(text) > MAX_CONFIG_SIZE:
+        return False, "Config file is too large.", None
+
+    if "\n" in username or "\n" in password:
+        return False, "Username and password must be a single line.", None
+
+    if username and not password:
+        password = profile.get("password", "")
+
+    if bool(username) != bool(password):
+        return False, "Enter both username and password, or neither.", None
+
+    changed = dict(profile, name=name, username=username, password=password)
+
+    ok, result, remarks = build_config(changed, text)
+
+    if not ok:
+        return False, result, None
+
+    changed["config"] = result
+
+    if changed == profile:
+        return True, "Nothing changed.", profile_view(profile)
+
+    connected = unit_active(unit_name(profile))
+
+    outcome = save_profiles([changed if p["id"] == profile_id else p for p in profiles])
+
+    if not outcome["success"]:
+        return False, outcome["message"], None
+
+    # Without credentials the old file is not needed any more.
+    if profile["type"] == "openvpn" and profile.get("username") and not username:
+        remove_root_file(auth_path(profile))
+
+    message = f"{name} saved."
+
+    if connected:
+
+        ok, result = start_unit(unit_name(changed), enable=changed["autostart"])
+
+        if not ok:
+            return False, f"Saved, but reconnecting failed: {result}", profile_view(changed)
+
+        message += " Reconnected."
+
+    return True, message + remarks, profile_view(changed)
 
 
 # -------------------------------------------------------------------

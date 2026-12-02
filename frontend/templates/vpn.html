@@ -330,9 +330,15 @@
         </div>
 
 
-        <div class="card">
+        <div id="vpnImportCard" class="card">
 
-            <span>Import profile</span>
+            <span id="vpnImportTitle">Import profile</span>
+
+            <p id="vpnEditHint" class="setting-hint hidden">
+                The config is checked again like an imported one. Leave the
+                password empty to keep the saved one. A connected profile
+                reconnects with the new settings.
+            </p>
 
             <div class="settings-grid">
 
@@ -375,7 +381,7 @@
                     placeholder="Paste the config here, or choose a file."></textarea>
             </div>
 
-            <label class="modal-check vpn-full-tunnel">
+            <label id="vpnImportFullTunnelRow" class="modal-check vpn-full-tunnel">
                 <input id="vpnImportFullTunnelInput" type="checkbox" checked>
                 <span>Route all internet traffic through this VPN</span>
             </label>
@@ -385,6 +391,7 @@
 
             <div class="setting-row">
                 <button id="vpnImportFile" class="secondary-btn">Choose file</button>
+                <button id="vpnEditCancel" class="secondary-btn hidden">Cancel</button>
                 <button id="vpnImport" class="save-btn">Import</button>
             </div>
 

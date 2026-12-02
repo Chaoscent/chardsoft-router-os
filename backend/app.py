@@ -277,6 +277,10 @@ from services.vpn_profiles import (
 
         delete_profile as delete_vpn_profile,
 
+        get_profile_for_edit as get_vpn_profile_for_edit,
+
+        update_profile as update_vpn_profile,
+
         connect_profile as connect_vpn_profile,
 
         disconnect_profile as disconnect_vpn_profile,
@@ -2551,6 +2555,44 @@ def vpn_import_profile_api():
         data = request.get_json(silent=True) or {}
 
         ok, message, profile = import_vpn_profile(data)
+
+        return vpn_response(ok, message, profile=profile)
+
+
+
+
+
+@app.route("/api/vpn/profiles/<int:profile_id>/config", methods=["POST"])
+
+@login_required
+
+def vpn_profile_config_api(profile_id):
+
+        # The config holds the tunnel's private key: password again.
+        data = request.get_json(silent=True) or {}
+
+        denied = check_password_again(data.get("password"))
+
+        if denied:
+                return denied
+
+        ok, message, profile = get_vpn_profile_for_edit(profile_id)
+
+        return vpn_response(ok, message, status=404, profile=profile)
+
+
+
+
+
+@app.route("/api/vpn/profiles/<int:profile_id>", methods=["PUT"])
+
+@login_required
+
+def vpn_update_profile_api(profile_id):
+
+        data = request.get_json(silent=True) or {}
+
+        ok, message, profile = update_vpn_profile(profile_id, data)
 
         return vpn_response(ok, message, profile=profile)
 
