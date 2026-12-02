@@ -366,10 +366,11 @@ def get_gateway(interface):
     return "Unknown"
 
 
-def get_connection_dns(connection):
+def get_connection_dns_list(connection):
+    """The connection's own IPv4 DNS servers, in order (may be empty)."""
 
     if not connection or not has_networkmanager():
-        return "Unknown"
+        return []
 
     ok, output = run_command([
         "nmcli",
@@ -381,14 +382,16 @@ def get_connection_dns(connection):
     ])
 
     if not ok or not output:
-        return "Unknown"
+        return []
 
-    for value in output.replace(",", " ").split():
+    return [value for value in output.replace(",", " ").split() if value]
 
-        if value:
-            return value
 
-    return "Unknown"
+def get_connection_dns(connection):
+
+    servers = get_connection_dns_list(connection)
+
+    return servers[0] if servers else "Unknown"
 
 
 def get_dns():
@@ -478,6 +481,8 @@ def get_interfaces():
             if mode == "Unknown":
                 mode = "DHCP Client"
 
+        dns = get_connection_dns_list(connection)
+
         interfaces.append({
 
             "name": interface,
@@ -494,7 +499,10 @@ def get_interfaces():
 
             "gateway": get_gateway(interface),
 
-            "dns": get_connection_dns(connection)
+            "dns": dns[0] if dns else "Unknown",
+
+            # Optional second server ("" if none).
+            "dns2": dns[1] if len(dns) > 1 else ""
 
         })
 
@@ -527,7 +535,9 @@ def get_lan_config():
 
         "dns": get_connection_dns(
             get_connection_for_interface("eth0")
-        )
+        ),
+
+        "dns2": ""
 
     }
 
@@ -537,14 +547,15 @@ def get_lan_config():
 # -------------------------------------------------------------------
 
 def _valid_ipv4(value):
+    """Four dotted numbers only: inet_aton also took "8.8.8" (8.8.0.8)."""
 
     try:
 
-        socket.inet_aton(value)
+        ipaddress.IPv4Address(str(value))
 
         return True
 
-    except (OSError, TypeError):
+    except ValueError:
 
         return False
 
@@ -633,7 +644,24 @@ def validate_lan_config(config):
             "Invalid subnet mask."
         )
 
+    # The secondary DNS server is optional.
+    dns2 = str(config.get("dns2") or "").strip()
+
+    if dns2 and not _valid_ipv4(dns2):
+        return False, "Invalid secondary DNS."
+
+    if dns2 and dns2 == config["dns"]:
+        return False, "The secondary DNS server is the same as the primary."
+
     return True, "OK"
+
+
+def dns_servers(config):
+    """The value for ipv4.dns: "1.1.1.1" or "1.1.1.1,8.8.8.8"."""
+
+    dns2 = str(config.get("dns2") or "").strip()
+
+    return ",".join([config["dns"]] + ([dns2] if dns2 else []))
 
 
 # -------------------------------------------------------------------
@@ -750,7 +778,7 @@ def apply_interface_config(
                 config["gateway"],
 
                 "ipv4.dns",
-                config["dns"],
+                dns_servers(config),
 
                 "ipv4.ignore-auto-dns",
                 "yes"
@@ -826,7 +854,7 @@ def apply_interface_config(
 
 NETWORK = "network"
 
-INTERFACE_FIELDS = ("interface", "mode", "ip", "subnet", "gateway", "dns")
+INTERFACE_FIELDS = ("interface", "mode", "ip", "subnet", "gateway", "dns", "dns2")
 
 
 # eth0 is the LAN port by default. In WAN mode it is the internet
@@ -1055,7 +1083,8 @@ def get_network_baseline():
                 "ip": iface["ip"],
                 "subnet": iface["subnet"],
                 "gateway": iface["gateway"],
-                "dns": iface["dns"]
+                "dns": iface["dns"],
+                "dns2": iface.get("dns2", "")
             })
 
         interfaces[iface["name"]] = config

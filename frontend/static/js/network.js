@@ -20,7 +20,9 @@ window.Page.network = {
         { key: "ip",      error: "Invalid IP.",      validate: v => Page.network.isIPv4(v) },
         { key: "subnet",  error: "Invalid subnet.",  validate: v => Page.network.isSubnetMask(v) },
         { key: "gateway", error: "Invalid gateway.", validate: v => Page.network.isIPv4(v) },
-        { key: "dns",     error: "Invalid DNS.",     validate: v => Page.network.isIPv4(v) }
+        { key: "dns",     error: "Invalid DNS.",     validate: v => Page.network.isIPv4(v) },
+        // Optional: empty is fine.
+        { key: "dns2",    error: "Invalid DNS.",     validate: v => !v.trim() || Page.network.isIPv4(v.trim()) }
     ],
 
     // Top status element id -> API response key.
@@ -322,6 +324,7 @@ window.Page.network = {
             subnet: q(".interface-subnet"),
             gateway: q(".interface-gateway"),
             dns: q(".interface-dns"),
+            dns2: q(".interface-dns2"),
             save: q(".interface-save"),
             modeLabel: q(".interface-mode")
         };
@@ -459,7 +462,8 @@ window.Page.network = {
             ["IP", original.ip, current.ip.value],
             ["Subnet", original.subnet, current.subnet.value],
             ["Gateway", original.gateway, current.gateway.value],
-            ["DNS", original.dns, current.dns.value]
+            ["Primary DNS", original.dns, current.dns.value],
+            ["Secondary DNS", original.dns2 ?? "", current.dns2.value.trim()]
         ];
 
     },
@@ -573,7 +577,8 @@ window.Page.network = {
                     ip: card.ip.value.trim(),
                     subnet: card.subnet.value.trim(),
                     gateway: card.gateway.value.trim(),
-                    dns: card.dns.value.trim()
+                    dns: card.dns.value.trim(),
+                    dns2: card.dns2.value.trim()
                 },
                 "Failed to stage network changes."
             );
