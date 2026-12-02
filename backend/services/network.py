@@ -926,7 +926,11 @@ def _lan_settings(lan, settings):
         "subnet": lan.get("subnet") or source["subnet"],
         # The interfaces that join br0, or None for every LAN port
         # (Ethernet in LAN mode and every access point).
-        "ports": sorted(set(ports)) if isinstance(ports, list) else None
+        "ports": sorted(set(ports)) if isinstance(ports, list) else None,
+        # br0's own DNS servers, optional ("" = none). Not prefilled:
+        # eth0's LAN DNS is often the router itself.
+        "dns": str(lan.get("dns") or ""),
+        "dns2": str(lan.get("dns2") or "")
     }
 
 
@@ -1194,6 +1198,9 @@ def apply_lan_bridge(lan):
         "ipv4.method", "manual",
         "ipv4.addresses", address,
         "ipv4.gateway", "",
+        # Optional servers of its own ("" clears them).
+        "ipv4.dns", ",".join(s for s in (lan.get("dns"), lan.get("dns2")) if s),
+        "ipv4.ignore-auto-dns", "yes",
         # The LAN never carries the internet route.
         "ipv4.never-default", "yes",
         "ipv6.method", "link-local",
@@ -1332,6 +1339,21 @@ def validate_lan_bridge(data):
     if lan["ip"] in (str(network.network_address), str(network.broadcast_address)):
         return False, f"{lan['ip']} is the network or broadcast address of {network}."
 
+    dns = str(lan.get("dns") or "").strip()
+    dns2 = str(lan.get("dns2") or "").strip()
+
+    if dns and not _valid_ipv4(dns):
+        return False, "Invalid primary DNS."
+
+    if dns2 and not _valid_ipv4(dns2):
+        return False, "Invalid secondary DNS."
+
+    if dns2 and not dns:
+        return False, "Enter a primary DNS server before the secondary."
+
+    if dns2 and dns2 == dns:
+        return False, "The secondary DNS server is the same as the primary."
+
     ports = lan.get("ports")
 
     if ports is not None:
@@ -1365,7 +1387,10 @@ def validate_lan_bridge(data):
                     f"with it. Leave {name} out of the bridge, or switch it to WAN."
                 )
 
-    return True, {"bridge": lan["bridge"], "ip": lan["ip"], "subnet": lan["subnet"], "ports": ports}
+    return True, {
+        "bridge": lan["bridge"], "ip": lan["ip"], "subnet": lan["subnet"], "ports": ports,
+        "dns": dns, "dns2": dns2
+    }
 
 
 def dhcp_client_address(interface):

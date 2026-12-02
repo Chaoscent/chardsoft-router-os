@@ -784,6 +784,8 @@ window.Page.network = {
 
         this.$("lanIpInput").value = this.lan.settings.ip;
         this.$("lanSubnetInput").value = this.lan.settings.subnet;
+        this.$("lanDnsInput").value = this.lan.settings.dns || "";
+        this.$("lanDns2Input").value = this.lan.settings.dns2 || "";
 
         this.renderLan();
         this.updateEth0BridgeState();
@@ -798,6 +800,8 @@ window.Page.network = {
             this.lanBridgeDraft !== s.bridge
             || this.$("lanIpInput").value.trim() !== s.ip
             || this.$("lanSubnetInput").value.trim() !== s.subnet
+            || this.$("lanDnsInput").value.trim() !== (s.dns || "")
+            || this.$("lanDns2Input").value.trim() !== (s.dns2 || "")
             || this.portsChanged()
         );
 
@@ -866,7 +870,10 @@ window.Page.network = {
         const ip = this.$("lanIpInput");
         const subnet = this.$("lanSubnetInput");
 
-        ip.disabled = subnet.disabled = !this.lanBridgeDraft;
+        const dns = this.$("lanDnsInput");
+        const dns2 = this.$("lanDns2Input");
+
+        ip.disabled = subnet.disabled = dns.disabled = dns2.disabled = !this.lanBridgeDraft;
 
         this.$("lanBridgePorts").querySelectorAll("input").forEach(input => {
             input.disabled = !this.lanBridgeDraft;
@@ -878,6 +885,16 @@ window.Page.network = {
         this.setFieldState(ip, !this.lanBridgeDraft || ipOk, "Invalid IP.");
         this.setFieldState(subnet, !this.lanBridgeDraft || subnetOk, "Invalid subnet.");
 
+        // Both optional; the secondary needs a primary.
+        const dnsValue = dns.value.trim();
+        const dns2Value = dns2.value.trim();
+        const dnsOk = !dnsValue || this.isIPv4(dnsValue);
+        const dns2Ok = !dns2Value || (this.isIPv4(dns2Value) && !!dnsValue && dns2Value !== dnsValue);
+
+        this.setFieldState(dns, !this.lanBridgeDraft || dnsOk, "Invalid DNS.");
+        this.setFieldState(dns2, !this.lanBridgeDraft || dns2Ok,
+            dns2Value && !dnsValue ? "Enter the primary first." : dns2Value === dnsValue ? "Same as the primary." : "Invalid DNS.");
+
         const { active, ports, address } = this.lan;
 
         this.$("lanBridgeStatus").textContent = active
@@ -886,7 +903,7 @@ window.Page.network = {
 
         this.$("lanBridgeApply").disabled =
             !this.lanChanged()
-            || (this.lanBridgeDraft && !(ipOk && subnetOk && this.lanPortsDraft.length));
+            || (this.lanBridgeDraft && !(ipOk && subnetOk && dnsOk && dns2Ok && this.lanPortsDraft.length));
 
     },
 
@@ -937,7 +954,9 @@ window.Page.network = {
             bridge: this.lanBridgeDraft,
             ip: this.$("lanIpInput").value.trim(),
             subnet: this.$("lanSubnetInput").value.trim(),
-            ports: this.lanPortsDraft
+            ports: this.lanPortsDraft,
+            dns: this.$("lanDnsInput").value.trim(),
+            dns2: this.$("lanDns2Input").value.trim()
         };
 
         this.pendingLan = lan;
@@ -951,7 +970,7 @@ window.Page.network = {
 
         this.$("networkModalTitle").textContent =
             !lan.bridge ? "Turn off the LAN bridge" :
-            wasOn ? "Change the LAN address" : "Turn on the LAN bridge";
+            wasOn ? "Change the LAN settings" : "Turn on the LAN bridge";
 
         this.$("networkModalIntro").textContent = lan.bridge
             ? `The router's LAN address becomes ${lan.ip}. Devices get addresses in this network from DHCP.`
@@ -960,6 +979,7 @@ window.Page.network = {
         const rows = lan.bridge
             ? [
                 ["LAN (br0)", `${lan.ip} / ${lan.subnet}`],
+                ["DNS (br0)", [lan.dns, lan.dns2].filter(Boolean).join(", ") || "none"],
                 ["eth0", eth0Joins
                     ? `joins br0${eth0Address && eth0Address !== "Unknown" && !wasOn ? ` (drops ${eth0Address})` : ""}`
                     : this.eth0Role === "wan" ? "stays the WAN" : "keeps its own connection"],
@@ -1050,7 +1070,7 @@ window.Page.network = {
             });
         });
 
-        ["lanIpInput", "lanSubnetInput"].forEach(id => {
+        ["lanIpInput", "lanSubnetInput", "lanDnsInput", "lanDns2Input"].forEach(id => {
             this.$(id).addEventListener("input", () => this.renderLan());
         });
 

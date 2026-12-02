@@ -71,5 +71,42 @@ class SecondaryDnsTests(unittest.TestCase):
         self.assertIn("dns2", network.INTERFACE_FIELDS)
 
 
+
+class BridgeDnsTests(unittest.TestCase):
+
+    BRIDGE = {"bridge": False, "ip": "192.168.0.1", "subnet": "255.255.255.0", "ports": None}
+
+    def test_optional_and_checked(self):
+        ok, lan = network.validate_lan_bridge(dict(self.BRIDGE))
+        self.assertTrue(ok, lan)
+        self.assertEqual((lan["dns"], lan["dns2"]), ("", ""))
+
+        ok, lan = network.validate_lan_bridge(dict(self.BRIDGE, dns="1.1.1.1", dns2="9.9.9.9"))
+        self.assertTrue(ok, lan)
+        self.assertEqual((lan["dns"], lan["dns2"]), ("1.1.1.1", "9.9.9.9"))
+
+        for dns, dns2, wanted in (
+            ("1.1.1", "", "Invalid primary DNS."),
+            ("1.1.1.1", "x", "Invalid secondary DNS."),
+            ("", "9.9.9.9", "Enter a primary DNS server before the secondary."),
+            ("1.1.1.1", "1.1.1.1", "The secondary DNS server is the same as the primary."),
+        ):
+            self.assertEqual(network.validate_lan_bridge(dict(self.BRIDGE, dns=dns, dns2=dns2)), (False, wanted))
+
+    def test_set_on_br0(self):
+        calls = []
+
+        with mock.patch.object(network, "require_networkmanager", return_value=(True, "")), \
+                mock.patch.object(network, "_connection_names", return_value=[network.BRIDGE_CONNECTION]), \
+                mock.patch.object(network, "_nmcli", side_effect=lambda *a: calls.append(a) or (True, "")):
+            network.apply_lan_bridge(dict(self.BRIDGE, dns="1.1.1.1", dns2="9.9.9.9"))
+            network.apply_lan_bridge(dict(self.BRIDGE, dns="", dns2=""))
+
+        first, second = calls[0], calls[2]
+        self.assertEqual(first[first.index("ipv4.dns") + 1], "1.1.1.1,9.9.9.9")
+        # Empty clears what was set before.
+        self.assertEqual(second[second.index("ipv4.dns") + 1], "")
+
+
 if __name__ == "__main__":
     unittest.main()
