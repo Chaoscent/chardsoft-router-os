@@ -3403,6 +3403,35 @@ a.setup-open{
     accent-color:var(--color-accent);
 }
 
+/* Speed limits (Clients page) */
+.speed-fields{
+    display:flex;
+    flex-direction:column;
+    gap:var(--space-2);
+    margin-top:var(--space-3);
+}
+
+.speed-input{
+    display:flex;
+    align-items:center;
+    gap:var(--space-2);
+}
+
+.speed-input .setting-input{
+    flex:1;
+    min-width:0;
+}
+
+.speed-input span{
+    font-size:var(--text-sm);
+    color:var(--color-text-muted);
+    white-space:nowrap;
+}
+
+.speed-guest-check{
+    margin-top:var(--space-3);
+}
+
 .schedule-list{
     display:flex;
     flex-direction:column;

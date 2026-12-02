@@ -20,7 +20,8 @@ as good as full root for anyone who takes over the web app. Here:
 - the files to install must belong to the user that called sudo, so the
   helper never copies a file the app could not read itself;
 - programs only get the subcommands the app uses (no `ip netns exec`,
-  `iptables --modprobe`, `sysctl -p`, `easyrsa --vars`, ...).
+  `iptables --modprobe`, `sysctl -p`, `easyrsa --vars`, tc BPF or
+  exec, ...).
 
 Installed root-owned by install.sh to /usr/local/libexec/chardsoft-router-os/
 together with the scripts it may run (update.sh, install-apps.sh,
@@ -956,6 +957,73 @@ def cmd_ip(args):
     return [find_tool("ip"), *args]
 
 
+TC_OBJECTS = {"qdisc", "class", "filter"}
+TC_VERBS = {"add", "replace", "change", "del", "delete", "show", "list", "ls"}
+TC_TOKEN = re.compile(r"[A-Za-z0-9_.:/-]{1,64}")
+TC_ACTIONS = {"pass", "ok", "drop", "skbedit", "mirred"}
+# Loading BPF objects or running programs is not for the app.
+TC_REFUSED = {"bpf", "ebpf", "exec", "object-file", "object-pinned", "obj", "pinned", "netns", "batch"}
+TC_OPTIONS = {"-s", "-stats", "-d", "-details", "-j", "-json", "-p", "-pretty"}
+
+
+def check_tc_line(words):
+    """One tc command without the program name: qdisc, class or filter."""
+
+    if len(words) < 2 or words[0] not in TC_OBJECTS or words[1] not in TC_VERBS:
+        refuse(f"tc: only qdisc, class and filter commands: {' '.join(words[:2])}")
+
+    for i, word in enumerate(words):
+
+        if not TC_TOKEN.fullmatch(word):
+            refuse(f"tc: argument not allowed: {word!r}")
+
+        if word.lstrip("-") in TC_REFUSED:
+            refuse(f"tc: {word} is not allowed.")
+
+        if word == "action" and (i + 1 >= len(words) or words[i + 1] not in TC_ACTIONS):
+            refuse(f"tc: action not allowed: {words[i + 1:i + 2]}")
+
+
+def cmd_tc(args):
+    """
+    `tc [-s|-d|-j|-p ...] qdisc|class|filter ...` (speed limits), or
+    `tc [-force] -batch -`: the lines come on stdin, are checked like
+    single commands and reach tc through a memfd, never the app's file.
+    """
+
+    if args in (["-batch", "-"], ["-force", "-batch", "-"]):
+
+        text = sys.stdin.read(MAX_FILE + 1)
+
+        if len(text) > MAX_FILE:
+            refuse("tc: batch too large.")
+
+        for line in text.splitlines():
+            if line.strip():
+                check_tc_line(line.split())
+
+        fd = os.memfd_create("tc-batch")
+        os.write(fd, text.encode())
+        os.lseek(fd, 0, os.SEEK_SET)
+        os.dup2(fd, 0)
+        os.close(fd)
+
+        return [find_tool("tc"), *args]
+
+    i = 0
+
+    while i < len(args) and args[i].startswith("-"):
+
+        if args[i] not in TC_OPTIONS:
+            refuse(f"tc option not allowed: {args[i]}")
+
+        i += 1
+
+    check_tc_line(args[i:])
+
+    return [find_tool("tc"), *args]
+
+
 def cmd_iptables(tool, args):
 
     for arg in args:
@@ -1105,6 +1173,7 @@ def plan(argv):
         "date": lambda: cmd_date(args),
         "sysctl": lambda: cmd_sysctl(args),
         "ip": lambda: cmd_ip(args),
+        "tc": lambda: cmd_tc(args),
         "iptables": lambda: cmd_iptables("iptables", args),
         "ip6tables": lambda: cmd_iptables("ip6tables", args),
         "ufw": lambda: cmd_simple("ufw", args),

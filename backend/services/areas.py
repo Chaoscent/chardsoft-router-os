@@ -15,6 +15,7 @@ from services import (
     routing,
     routes,
     clients,
+    rate_limit,
     internet_time,
     gnss,
     dhcp,
@@ -129,6 +130,15 @@ AREAS = {area.name: area for area in (
         "internet_time", "Internet time",
         apply=internet_time.apply,
         baseline=lambda: {"devices": []}
+    ),
+
+    # Speed limits only slow a device's internet, never the dashboard:
+    # no confirmation. The watcher adds devices as they turn up.
+    Area(
+        "rate_limits", "Speed limits",
+        apply=rate_limit.apply,
+        verify=rate_limit.verify,
+        baseline=lambda: {"default": {"down": 0, "up": 0}, "guest": None, "devices": []}
     ),
 
     # The DNS config answers the local domain set here, so DNS is

@@ -541,6 +541,7 @@ def get_validators():
     from services.data_usage import validate_settings as validate_data_usage
     from services.routes import validate_settings as validate_routes
     from services.internet_time import validate_settings as validate_internet_time
+    from services.rate_limit import validate_settings as validate_rate_limits
     from services.gnss import validate_settings as validate_gnss
     from services.maps import validate_settings as validate_maps
 
@@ -552,6 +553,7 @@ def get_validators():
         "static_routes": _validate_with(validate_routes),
         "blocked_devices": _validate_blocked,
         "internet_time": _validate_with(validate_internet_time),
+        "rate_limits": _validate_with(validate_rate_limits),
         "gnss": _validate_with(validate_gnss),
         "maps": _validate_with(validate_maps),
         "dhcp": _validate_with(validate_dhcp_settings),

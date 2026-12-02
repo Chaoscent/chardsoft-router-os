@@ -6,6 +6,7 @@ window.Page.clients = {
     selected: null,
     currentClient: null,
     dhcpEnabled: false,
+    speedDefaults: null,
 
     escape(value) {
 
@@ -62,6 +63,11 @@ window.Page.clients = {
         const data = await res.json();
 
         this.dhcpEnabled = data.dhcp_enabled;
+        this.speedDefaults = data.speed_limits || null;
+
+        speedDefaultsBtn.title = this.speedDefaults
+            ? `Default: ${this.speedDefaults.label}`
+            : "";
 
         clientTable.innerHTML = "";
 
@@ -163,6 +169,11 @@ window.Page.clients = {
         const count = (time.schedules || []).length;
 
         scheduleDevice.textContent = count ? `Offline times (${count})` : "Offline times";
+
+        const speed = client.speed_limit || {};
+
+        inspectorSpeed.textContent = speed.label || "No limit";
+        speedDevice.textContent = speed.mode === "default" ? "Speed limit" : "Speed limit (own)";
 
         reserveDevice.textContent = client.reservation
             ? `Edit Reservation (${client.reservation.ip})`
@@ -661,7 +672,165 @@ window.Page.clients = {
 
     },
 
+    // ------------------------------------------------------------
+    // Speed limits (kbit/s from the server, Mbit/s on the page)
+    // ------------------------------------------------------------
+
+    toMbit(kbit) {
+
+        return kbit ? String(Math.round(kbit / 100) / 10) : "";
+
+    },
+
+    speedMode() {
+
+        return document.querySelector('input[name="speedMode"]:checked')?.value || "default";
+
+    },
+
+    showSpeedFields() {
+
+        speedOwnFields.classList.toggle("hidden", this.speedMode() !== "own");
+
+    },
+
+    openSpeedModal() {
+
+        const client = this.currentClient;
+        const speed = client.speed_limit || { mode: "default", down: 0, up: 0 };
+        const defaults = this.speedDefaults || {};
+        const own = speed.mode === "own";
+
+        // What "default" means for this device (guests may have their own).
+        const fallback = client.guest && defaults.guest_label ? defaults.guest_label : defaults.label;
+
+        speedTitle.textContent = `Speed limit for ${client.hostname}`;
+        speedDefaultChoice.textContent = `Use the default${client.guest && defaults.guest_label ? " for guests" : ""} (${!fallback || fallback === "No limit" ? "no limit" : fallback})`;
+
+        document.querySelector(`input[name="speedMode"][value="${speed.mode}"]`).checked = true;
+
+        speedDown.value = own ? this.toMbit(speed.down) : "";
+        speedUp.value = own ? this.toMbit(speed.up) : "";
+        speedStatus.textContent = "";
+
+        this.showSpeedFields();
+
+        speedModal.classList.remove("hidden");
+
+    },
+
+    closeSpeedModal() {
+
+        speedModal.classList.add("hidden");
+
+    },
+
+    async saveSpeed() {
+
+        const mode = this.speedMode();
+
+        saveSpeedBtn.disabled = true;
+        speedStatus.textContent = "Saving...";
+
+        const data = await this.request("/api/clients/speed-limit", {
+            mac: this.currentClient.mac,
+            mode,
+            down: speedDown.value.trim(),
+            up: speedUp.value.trim(),
+            name: this.deviceName(this.currentClient)
+        });
+
+        saveSpeedBtn.disabled = false;
+
+        if (!data) return;
+
+        if (!data.success) {
+            speedStatus.textContent = data.message;
+            return;
+        }
+
+        this.closeSpeedModal();
+        this.showResult(data.message);
+        this.update();
+
+    },
+
+    openSpeedDefaults() {
+
+        const defaults = this.speedDefaults || { default: { down: 0, up: 0 }, guest: null };
+
+        defaultDown.value = this.toMbit(defaults.default.down);
+        defaultUp.value = this.toMbit(defaults.default.up);
+
+        guestOwnLimit.checked = Boolean(defaults.guest);
+        guestDown.value = defaults.guest ? this.toMbit(defaults.guest.down) : "";
+        guestUp.value = defaults.guest ? this.toMbit(defaults.guest.up) : "";
+        guestFields.classList.toggle("hidden", !guestOwnLimit.checked);
+
+        speedDefaultsStatus.textContent = "";
+
+        speedDefaultsModal.classList.remove("hidden");
+
+    },
+
+    closeSpeedDefaults() {
+
+        speedDefaultsModal.classList.add("hidden");
+
+    },
+
+    async saveSpeedDefaults() {
+
+        saveSpeedDefaultsBtn.disabled = true;
+        speedDefaultsStatus.textContent = "Saving...";
+
+        const data = await this.request("/api/clients/speed-defaults", {
+            down: defaultDown.value.trim(),
+            up: defaultUp.value.trim(),
+            guest: guestOwnLimit.checked
+                ? { down: guestDown.value.trim(), up: guestUp.value.trim() }
+                : null
+        });
+
+        saveSpeedDefaultsBtn.disabled = false;
+
+        if (!data) return;
+
+        if (!data.success) {
+            speedDefaultsStatus.textContent = data.message;
+            return;
+        }
+
+        this.closeSpeedDefaults();
+        await ChardsoftModal.notice({ title: "Speed limits saved", subtitle: data.message });
+        this.update();
+
+    },
+
     init() {
+
+        speedDevice.onclick = () => this.openSpeedModal();
+        closeSpeedModal.onclick = () => this.closeSpeedModal();
+        cancelSpeedBtn.onclick = () => this.closeSpeedModal();
+        saveSpeedBtn.onclick = () => this.saveSpeed();
+
+        document.querySelectorAll('input[name="speedMode"]').forEach(radio => {
+            radio.onchange = () => this.showSpeedFields();
+        });
+
+        speedModal.onclick = e => {
+            if (e.target === speedModal) this.closeSpeedModal();
+        };
+
+        speedDefaultsBtn.onclick = () => this.openSpeedDefaults();
+        closeSpeedDefaultsModal.onclick = () => this.closeSpeedDefaults();
+        cancelSpeedDefaultsBtn.onclick = () => this.closeSpeedDefaults();
+        saveSpeedDefaultsBtn.onclick = () => this.saveSpeedDefaults();
+        guestOwnLimit.onchange = () => guestFields.classList.toggle("hidden", !guestOwnLimit.checked);
+
+        speedDefaultsModal.onclick = e => {
+            if (e.target === speedDefaultsModal) this.closeSpeedDefaults();
+        };
 
         pauseDevice.onclick = () => this.togglePause();
         scheduleDevice.onclick = () => this.openScheduleModal();

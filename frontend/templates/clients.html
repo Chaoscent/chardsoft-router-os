@@ -2,6 +2,12 @@
 
     <div class="page-header">
         <h1>Clients</h1>
+
+        <div class="page-header-actions">
+            <button id="speedDefaultsBtn" class="secondary-btn" type="button">
+                Speed limits
+            </button>
+        </div>
     </div>
 
     <div class="clients-layout">
@@ -88,6 +94,11 @@
 
                 <p id="inspectorInternetNext" class="inspector-next hidden"></p>
 
+                <div class="info-row">
+                    <span>Speed limit</span>
+                    <strong id="inspectorSpeed">—</strong>
+                </div>
+
             </div>
 
             <div id="inspectorYou" class="inspector-warning hidden">
@@ -137,6 +148,10 @@
                     </button>
 
                 </div>
+
+                <button id="speedDevice" class="action-btn">
+                    Speed limit
+                </button>
 
                 <button id="blockDevice" class="action-btn danger">
                     Block device
@@ -189,6 +204,179 @@
             </button>
 
             <button id="saveScheduleBtn" class="save-btn" type="button">
+                Save
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Speed limit of one device (services/rate_limit.py) -->
+
+<div id="speedModal" class="modal-overlay hidden">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h2 id="speedTitle">Speed limit</h2>
+
+            <button id="closeSpeedModal" class="icon-btn" type="button">×</button>
+
+        </div>
+
+        <p class="modal-subtitle">
+            Only the internet is limited. The router and your other devices
+            stay at full speed.
+        </p>
+
+        <div class="modal-body">
+
+            <div class="pause-choices" role="radiogroup" aria-label="Speed limit">
+
+                <label class="pause-choice">
+                    <input type="radio" name="speedMode" value="default">
+                    <span id="speedDefaultChoice">Use the default</span>
+                </label>
+
+                <label class="pause-choice">
+                    <input type="radio" name="speedMode" value="own">
+                    <span>Own limit</span>
+                </label>
+
+                <label class="pause-choice">
+                    <input type="radio" name="speedMode" value="none">
+                    <span>No limit</span>
+                </label>
+
+            </div>
+
+            <div id="speedOwnFields" class="speed-fields hidden">
+
+                <div class="setting-field">
+                    <label for="speedDown">Download</label>
+                    <div class="speed-input">
+                        <input id="speedDown" class="setting-input" type="number" min="0" step="any"
+                            inputmode="decimal" placeholder="No limit" autocomplete="off">
+                        <span>Mbit/s</span>
+                    </div>
+                </div>
+
+                <div class="setting-field">
+                    <label for="speedUp">Upload</label>
+                    <div class="speed-input">
+                        <input id="speedUp" class="setting-input" type="number" min="0" step="any"
+                            inputmode="decimal" placeholder="No limit" autocomplete="off">
+                        <span>Mbit/s</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="speedStatus" class="setting-status" role="status"></div>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button id="cancelSpeedBtn" class="secondary-btn" type="button">
+                Cancel
+            </button>
+
+            <button id="saveSpeedBtn" class="save-btn" type="button">
+                Save
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Default speed limits (services/rate_limit.py) -->
+
+<div id="speedDefaultsModal" class="modal-overlay hidden">
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <h2>Default speed limits</h2>
+
+            <button id="closeSpeedDefaultsModal" class="icon-btn" type="button">×</button>
+
+        </div>
+
+        <p class="modal-subtitle">
+            Every device gets this much on its own; devices do not share it.
+            Leave a field empty for no limit. A device's own limit (in its
+            sidebar) comes first. Only the internet is limited.
+        </p>
+
+        <div class="modal-body">
+
+            <div class="speed-fields">
+
+                <div class="setting-field">
+                    <label for="defaultDown">Download</label>
+                    <div class="speed-input">
+                        <input id="defaultDown" class="setting-input" type="number" min="0" step="any"
+                            inputmode="decimal" placeholder="No limit" autocomplete="off">
+                        <span>Mbit/s</span>
+                    </div>
+                </div>
+
+                <div class="setting-field">
+                    <label for="defaultUp">Upload</label>
+                    <div class="speed-input">
+                        <input id="defaultUp" class="setting-input" type="number" min="0" step="any"
+                            inputmode="decimal" placeholder="No limit" autocomplete="off">
+                        <span>Mbit/s</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <label class="check-item speed-guest-check">
+                <input id="guestOwnLimit" type="checkbox">
+                <span>Different limit for guest Wi-Fi devices</span>
+            </label>
+
+            <div id="guestFields" class="speed-fields hidden">
+
+                <div class="setting-field">
+                    <label for="guestDown">Guest download</label>
+                    <div class="speed-input">
+                        <input id="guestDown" class="setting-input" type="number" min="0" step="any"
+                            inputmode="decimal" placeholder="No limit" autocomplete="off">
+                        <span>Mbit/s</span>
+                    </div>
+                </div>
+
+                <div class="setting-field">
+                    <label for="guestUp">Guest upload</label>
+                    <div class="speed-input">
+                        <input id="guestUp" class="setting-input" type="number" min="0" step="any"
+                            inputmode="decimal" placeholder="No limit" autocomplete="off">
+                        <span>Mbit/s</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="speedDefaultsStatus" class="setting-status" role="status"></div>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button id="cancelSpeedDefaultsBtn" class="secondary-btn" type="button">
+                Cancel
+            </button>
+
+            <button id="saveSpeedDefaultsBtn" class="save-btn" type="button">
                 Save
             </button>
 

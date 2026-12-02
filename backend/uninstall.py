@@ -181,7 +181,7 @@ def remove_chains():
 
     from shutil import which
 
-    from services import routing, clients, setup_network, vpn_profiles, ipv6, wan_routing, clat, data_usage, routes, internet_time, device_usage, guest
+    from services import routing, clients, setup_network, vpn_profiles, ipv6, wan_routing, clat, data_usage, routes, internet_time, device_usage, guest, rate_limit
 
     for tool in filter(None, (which("iptables"), which("ip6tables"))):
         remove_chain(tool, "filter", clients.CHAIN, ("INPUT", "FORWARD"))
@@ -206,6 +206,9 @@ def remove_chains():
 
     # The guest network's isolation (INPUT and FORWARD).
     guest.remove()
+
+    # Speed limits: the LAN interfaces' qdiscs and the IFB.
+    rate_limit.remove()
 
     # The user's static routes (Routes page, proto 77).
     routes.remove()

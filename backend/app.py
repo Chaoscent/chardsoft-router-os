@@ -371,6 +371,7 @@ from services import modem_watchdog
 from services import wan_routing
 from services import data_usage
 from services import internet_time
+from services import rate_limit
 from services import net_tools
 from services import device_usage
 from services import notifications
@@ -3452,6 +3453,41 @@ def client_schedule_api():
 
 
 
+@app.route("/api/clients/speed-limit", methods=["POST"])
+
+@login_required
+
+def client_speed_limit_api():
+
+        data = request.get_json(silent=True) or {}
+
+        return safe_apply_response(
+                rate_limit.set_device(
+                        data.get("mac"), data.get("mode"),
+                        data.get("down"), data.get("up"), data.get("name")
+                )
+        )
+
+
+
+
+
+@app.route("/api/clients/speed-defaults", methods=["POST"])
+
+@login_required
+
+def client_speed_defaults_api():
+
+        data = request.get_json(silent=True) or {}
+
+        return safe_apply_response(
+                rate_limit.set_defaults(data.get("down"), data.get("up"), data.get("guest"))
+        )
+
+
+
+
+
 @app.route("/api/clients/ping", methods=["POST"])
 
 @login_required
@@ -4685,6 +4721,9 @@ def watch_interfaces():
 
         # Data used per device this billing period.
         device_usage.watch()
+
+        # Speed limits: devices that turn up get theirs.
+        rate_limit.watch()
 
         # Guests stay off the LAN even after a firewall reload.
         guest_wifi.watch()

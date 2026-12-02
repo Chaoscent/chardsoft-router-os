@@ -208,6 +208,10 @@ def get_client_list(viewer_ip=None):
 
     usage = device_usage.usage_by_mac()
 
+    from services import rate_limit
+
+    limits = rate_limit.get_settings()
+
     clients = []
     seen = set()
 
@@ -253,6 +257,22 @@ def get_client_list(viewer_ip=None):
             "traffic": "--"
         })
 
+    # So do devices with their own speed limit.
+    for device in limits["devices"]:
+
+        if any(normalize_mac(c["mac"]) == device["mac"] for c in clients):
+            continue
+
+        clients.append({
+            "hostname": device["name"] or "Unknown",
+            "ip": "",
+            "interface": "",
+            "mac": device["mac"],
+            "state": "Offline",
+            "vendor": "Unknown",
+            "traffic": "--"
+        })
+
     for client in clients:
 
         mac = normalize_mac(client["mac"])
@@ -269,6 +289,7 @@ def get_client_list(viewer_ip=None):
         client["internet_time"] = times.get(mac) or internet_time.device_state({})
         client["usage"] = usage.get(mac, 0)
         client["guest"] = str(client.get("interface") or "").endswith("-guest")
+        client["speed_limit"] = rate_limit.device_state(limits, mac, client["guest"])
 
         if client["blocked"]:
             client["state"] = "Blocked"
@@ -277,7 +298,8 @@ def get_client_list(viewer_ip=None):
 
     return {
         "clients": clients,
-        "dhcp_enabled": is_dhcp_enabled(dhcp)
+        "dhcp_enabled": is_dhcp_enabled(dhcp),
+        "speed_limits": rate_limit.public_defaults(limits)
     }
 
 

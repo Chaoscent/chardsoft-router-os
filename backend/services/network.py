@@ -124,10 +124,11 @@ def privileged(cmd):
     return ["sudo", "-n"] + cmd
 
 
-def run_command(cmd, timeout=None):
+def run_command(cmd, timeout=None, input=None):
     """
     (ok, output). No timeout by default: installs and updates take
-    minutes. Callers that talk to hardware pass one.
+    minutes. Callers that talk to hardware pass one. `input` goes to
+    the program's stdin (e.g. `tc -batch -`).
     """
 
     try:
@@ -137,7 +138,8 @@ def run_command(cmd, timeout=None):
             text=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            timeout=timeout
+            timeout=timeout,
+            input=input
         )
 
         stdout = result.stdout.strip()
