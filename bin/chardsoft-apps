@@ -44,7 +44,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "1.0.0"
 
 ADDON_DIR = Path(__file__).resolve().parent.parent
 CATALOG_DIR = ADDON_DIR / "catalog"
