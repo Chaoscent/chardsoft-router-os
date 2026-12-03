@@ -59,7 +59,7 @@
                 <span>Ping</span>
 
                 <p class="setting-hint">
-                    Shows the latency to this address in the status bar at the bottom.
+                    Latency to this address is shown in the status bar.
                 </p>
 
                 <div class="setting-group">
@@ -240,12 +240,7 @@
                 <span>Two-step login</span>
 
                 <p class="setting-hint">
-                    After the password, signing in also asks for a 6-digit code
-                    from an authenticator app on your phone (Aegis, Google
-                    Authenticator, 1Password, ...). Someone who learns your
-                    password still cannot get in. Lost your phone and the
-                    recovery codes? On the router, backend/reset_2fa.py turns it
-                    off (see the README).
+                    Sign-in additionally requires a 6-digit code from an authenticator app (Aegis, Google Authenticator, 1Password, ...), so a leaked password alone is not enough. If both the phone and the recovery codes are lost, run backend/reset_2fa.py on the router (see README).
                 </p>
 
                 <p class="setting-hint">
@@ -292,8 +287,7 @@
                 <span>Sessions</span>
 
                 <p class="setting-hint">
-                    You are signed out after this much inactivity, and
-                    after the lifetime in any case.
+                    Sessions end after this period of inactivity, and always after the maximum lifetime.
                 </p>
 
                 <div class="system-pair">
@@ -398,10 +392,7 @@
                 <span>HTTPS certificate</span>
 
                 <p class="setting-hint">
-                    The dashboard and apps use HTTPS with the router's own
-                    certificate authority. Install its certificate on a
-                    device once, and browsers trust every router address
-                    and app without warnings.
+                    The dashboard and apps use HTTPS with the router's own certificate authority. Install its certificate once per device to remove browser warnings for all router addresses and apps.
                 </p>
 
                 <div class="setting-row">
@@ -409,13 +400,7 @@
                 </div>
 
                 <p class="setting-hint">
-                    Windows: open the file, Install Certificate, Local
-                    Machine, "Trusted Root Certification Authorities".
-                    macOS: open it in Keychain Access and set it to Always
-                    Trust. iPhone: install the profile, then turn it on in
-                    Settings, General, About, Certificate Trust Settings.
-                    Android: Settings, Security, Install a certificate, CA
-                    certificate.
+                    Windows: open the file → Install Certificate → Local Machine → "Trusted Root Certification Authorities". macOS: open in Keychain Access and set to Always Trust. iPhone: install the profile, then enable it under Settings → General → About → Certificate Trust Settings. Android: Settings → Security → Install a certificate → CA certificate.
                 </p>
 
             </div>
@@ -459,7 +444,7 @@
                         </option>
 
                         <option value="development">
-                            Development: every change, can break
+                            Development: latest changes, may be unstable
                         </option>
 
                     </select>
@@ -467,9 +452,7 @@
                 </div>
 
                 <p id="updateChannelHint" class="setting-hint hidden">
-                    Stable is recommended for a router in use. Switching to
-                    Stable never installs an older version: you stay on this
-                    one until Stable is newer.
+                    Stable is recommended for production use. Switching to Stable never downgrades: the current version stays until Stable has a newer one.
                 </p>
 
                 <p id="updateLatest" class="setting-hint hidden"></p>
@@ -491,10 +474,7 @@
                 <span>Backup &amp; restore</span>
 
                 <p class="setting-hint">
-                    Download every setting as one file, and upload it here or
-                    on another Chardsoft router to restore it. The file contains
-                    passwords and VPN keys: encrypt it with a password when
-                    you download it. Unconfirmed changes are not included.
+                    Exports all settings as a single file that can be restored here or on another Chardsoft router. The file contains passwords and VPN keys; encrypting it is strongly recommended. Unconfirmed changes are not included.
                 </p>
 
                 <div class="setting-row">
@@ -551,9 +531,7 @@
                 <span>Web shell</span>
 
                 <p class="setting-hint">
-                    A terminal on the router in the browser (Shell page),
-                    off by default. Each session asks for your password and
-                    only works from the LAN, never from the internet side.
+                    Browser-based terminal on the Shell page, disabled by default. Every session requires your password and is only available from the LAN.
                 </p>
 
                 <div class="setting-row">
@@ -572,9 +550,7 @@
                 <span>Power</span>
 
                 <p class="setting-hint">
-                    Reboot: devices lose their connection for about a minute,
-                    unconfirmed changes are reverted. Shut down: the router
-                    stays off until someone at it turns it on again.
+                    Reboot: devices are offline for about a minute; unconfirmed changes are reverted. Shut down: the router stays off until it is switched on locally.
                 </p>
 
                 <div class="setting-row">
@@ -594,10 +570,7 @@
                 <span>Factory reset</span>
 
                 <p class="setting-hint">
-                    Erases all settings, accounts, VPN keys and certificates,
-                    turns the router's services back to their defaults and
-                    reboots into the setup Wi-Fi. Download a backup first if
-                    you may want your settings back.
+                    Erases all settings, accounts, VPN keys and certificates, restores the default services and reboots into the setup Wi-Fi. Download a backup first if you might need your settings again.
                 </p>
 
                 <div class="setting-row">
@@ -618,23 +591,17 @@
                 <span>Uninstall</span>
 
                 <p class="setting-hint">
-                    Removes Chardsoft Router OS and everything it set up: the
-                    Apps Addon with all apps, Wi-Fi, DHCP, DNS, VPNs, firewall
-                    rules, the packages it installed and all its files. eth0's
-                    address, the hostname and the Wi-Fi country stay, so the
-                    Pi is still reachable over its cable. Run it on the router
-                    over SSH, ideally over eth0: Wi-Fi and the VPN go off
-                    while it runs.
+                    Removes Chardsoft Router OS and everything it configured: the Apps Addon with all apps, Wi-Fi, DHCP, DNS, VPNs, firewall rules, installed packages and all files. The eth0 address, hostname and Wi-Fi country are kept, so the Pi stays reachable by cable. Run it via SSH, preferably over eth0, since Wi-Fi and VPN go down during removal.
                 </p>
 
-                <span class="system-subtitle">See what it would do (changes nothing)</span>
+                <span class="system-subtitle">Dry run (no changes)</span>
 
                 <div class="uninstall-command">
                     <pre class="config-preview" data-uninstall-command="--dry-run"></pre>
                     <button class="secondary-btn" data-copy-command>Copy</button>
                 </div>
 
-                <span class="system-subtitle">Uninstall (asks before it starts)</span>
+                <span class="system-subtitle">Uninstall (with confirmation)</span>
 
                 <div class="uninstall-command">
                     <pre class="config-preview" data-uninstall-command=""></pre>
@@ -642,10 +609,10 @@
                 </div>
 
                 <p class="setting-hint">
-                    Add <code>--keep-packages</code> to keep the packages (dnsmasq,
-                    hostapd, Caddy, ...). A dropped SSH connection does not stop
-                    it halfway; its log is in /tmp/chardsoft-router-os-uninstall.log.
-                    Download a backup first if you may install it again.
+                    Use <code>--keep-packages</code> to keep dnsmasq, hostapd, Caddy
+                    and the other packages. A dropped SSH connection does not interrupt
+                    it; the log is written to /tmp/chardsoft-router-os-uninstall.log.
+                    Download a backup first if you plan to reinstall.
                 </p>
 
                 <div id="uninstallStatus" class="setting-status"></div>

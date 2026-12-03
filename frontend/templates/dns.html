@@ -122,8 +122,8 @@
             </div>
 
             <p class="setting-hint">
-                DNS is never answered on the internet side. Devices get the
-                router as their DNS server through DHCP.
+                DNS is only answered on local interfaces, never on the WAN.
+                DHCP hands out the router as DNS server.
                 <span id="dnsDomainHint"></span>
             </p>
 
@@ -226,8 +226,7 @@
             <span>DNS lookup</span>
 
             <p class="setting-hint">
-                Asks the router's own DNS server, so you see what devices on
-                your network get, including local records and blocked domains.
+                Queries the router's DNS server, so results match what your devices receive, including local records and blocked domains.
             </p>
 
             <div class="settings-grid">

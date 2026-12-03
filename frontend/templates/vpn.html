@@ -112,9 +112,7 @@
             </div>
 
             <p class="setting-hint">
-                Devices connect to the public address. Mobile carriers often use
-                CGNAT, which blocks incoming connections; ask your carrier for a
-                public IP if devices cannot connect.
+                Devices connect to the public address. Many mobile carriers use CGNAT, which blocks incoming connections; if devices cannot connect, ask your carrier for a public IP.
             </p>
 
             <div id="wgPublicKeyRow" class="key-row hidden">
@@ -206,7 +204,7 @@
                     <label for="ovpnProtoInput">Protocol</label>
                     <select id="ovpnProtoInput" class="setting-input">
                         <option value="udp">UDP (faster)</option>
-                        <option value="tcp">TCP (works through strict networks)</option>
+                        <option value="tcp">TCP (for restrictive networks)</option>
                     </select>
                 </div>
 
@@ -243,8 +241,7 @@
             </div>
 
             <p class="setting-hint">
-                Turning the server on the first time creates its certificate
-                authority, which can take a moment.
+                The first start creates the certificate authority, which can take a moment.
             </p>
 
             <div class="setting-row">
@@ -319,10 +316,7 @@
             </div>
 
             <p class="setting-hint">
-                While connected, the router and every device on your network use
-                the VPN. With "All traffic" on, everything goes through it, even if
-                the profile would only send some networks. Only one profile can be
-                connected at a time.
+                While connected, the router and all LAN devices use the VPN. "All traffic" routes everything through the tunnel, regardless of the routes in the profile. Only one profile can be connected at a time.
             </p>
 
             <div id="vpnProfileStatus" class="setting-status"></div>
@@ -335,9 +329,7 @@
             <span id="vpnImportTitle">Import profile</span>
 
             <p id="vpnEditHint" class="setting-hint hidden">
-                The config is checked again like an imported one. Leave the
-                password empty to keep the saved one. A connected profile
-                reconnects with the new settings.
+                The config is validated like a new import. Leave the password empty to keep the current one. A connected profile reconnects with the new settings.
             </p>
 
             <div class="settings-grid">
@@ -378,7 +370,7 @@
                 <label for="vpnImportConfigInput">Config</label>
                 <textarea id="vpnImportConfigInput" class="setting-textarea"
                     rows="8" spellcheck="false"
-                    placeholder="Paste the config here, or choose a file."></textarea>
+                    placeholder="Paste the config or choose a file."></textarea>
             </div>
 
             <label id="vpnImportFullTunnelRow" class="modal-check vpn-full-tunnel">

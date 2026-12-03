@@ -46,9 +46,7 @@
             <span>Wireless network</span>
 
             <p class="setting-hint wifi-radio-hint">
-                Every radio has its own network: choose a radio to set up its network.
-                One radio sends on one band at a time; for 2.4 and 5 GHz at once, use two radios
-                (e.g. the built-in Wi-Fi and a USB adapter).
+                Each radio runs its own network; select a radio to configure it. A radio uses one band at a time, so 2.4 and 5 GHz simultaneously require two radios (e.g. built-in Wi-Fi and a USB adapter).
             </p>
 
             <div class="settings-grid">
@@ -170,8 +168,7 @@
             <span>Guest network</span>
 
             <p class="setting-hint">
-                A separate Wi-Fi for visitors on the same radio. Guests get the internet, nothing else:
-                they cannot see your devices, each other, or open this dashboard. Give them the QR code.
+                A separate network for visitors on the same radio. Guests get internet access only: they cannot reach your devices, each other or the dashboard. Share the QR code to connect.
             </p>
 
             <p id="wifiGuestUnsupported" class="inspector-warning hidden"></p>
@@ -258,7 +255,7 @@
                 <button id="wifiGuestQr" class="secondary-btn" type="button">Show guest QR code</button>
             </div>
 
-            <p class="setting-hint">Saved together with the main network (Save &amp; apply below).</p>
+            <p class="setting-hint">Saved with the main network (Save &amp; apply).</p>
 
         </div>
 
@@ -288,7 +285,7 @@
                 <div class="setting-field">
                     <label for="wifiWidthInput">Channel width</label>
                     <select id="wifiWidthInput" class="setting-input"></select>
-                    <p class="setting-hint">Not every radio supports wide channels; 20 MHz always works.</p>
+                    <p class="setting-hint">Not all radios support wide channels; 20 MHz always works.</p>
                 </div>
 
                 <div class="setting-field">

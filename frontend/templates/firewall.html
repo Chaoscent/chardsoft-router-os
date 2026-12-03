@@ -64,9 +64,7 @@
             </label>
 
             <p class="setting-hint">
-                Lets LAN devices reach SSH, this dashboard, DHCP, DNS and the
-                internet. Nothing is opened towards the WAN. The rules follow
-                the LAN/WAN setup automatically.
+                Allows SSH, the dashboard, DHCP, DNS and internet access from the LAN. Nothing is opened on the WAN. The rules adapt automatically to the LAN/WAN setup.
             </p>
 
         </div>
@@ -79,28 +77,15 @@
             <span>Routing &amp; NAT</span>
 
             <p class="setting-hint">
-                Forwarding lets the router pass traffic between the LAN and
-                the internet. NAT shares the router's internet address with
-                every LAN device and VPN client. Both are needed for LAN
-                devices to get online. The internet interface is the modem,
-                or eth0 when it is switched to WAN on the Network page.
+                Forwarding routes traffic between LAN and internet; NAT shares the router's public address with LAN devices and VPN clients. Both are required for internet access. The WAN is the modem, or eth0 when set to WAN on the Network page.
             </p>
 
             <p class="setting-hint">
-                IPv6 for the LAN gives every network the DHCP server serves
-                an IPv6 prefix of its own, announced to devices with router
-                advertisements, and shares the WAN's IPv6 address like NAT
-                does for IPv4. This works with any mobile network. While a
-                full-tunnel VPN is connected, LAN devices use IPv4 only, so
-                nothing goes around the tunnel.
+                Assigns an IPv6 prefix to every network served by DHCP (via router advertisements) and shares the WAN's IPv6 address through NAT66, so it works with any mobile network. While a full-tunnel VPN is connected, LAN devices use IPv4 only to prevent traffic from bypassing the tunnel.
             </p>
 
             <p class="setting-hint">
-                IPv4 over IPv6 keeps IPv4 working when the mobile network
-                only gives IPv6 (many carriers now do): the router
-                translates the LAN's IPv4 into IPv6 for the carrier's
-                NAT64, like phones do. Automatic runs it only while the WAN
-                has no IPv4 of its own.
+                Keeps IPv4 working on IPv6-only mobile networks: the router translates LAN IPv4 traffic to IPv6 for the carrier's NAT64 (464XLAT, as phones do). Automatic enables it only while the WAN has no IPv4 address.
             </p>
 
             <div class="settings-grid">

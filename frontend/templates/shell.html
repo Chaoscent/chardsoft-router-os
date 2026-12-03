@@ -23,8 +23,7 @@
         <span>Open a shell</span>
 
         <p class="setting-hint">
-            Enter your password to open a shell. Sessions close after 15
-            minutes without typing. Every session is logged.
+            Enter your password to open a shell. Sessions close after 15 minutes of inactivity and are logged.
         </p>
 
         <div class="setting-row">
@@ -41,9 +40,7 @@
         </div>
 
         <p id="shellUnencrypted" class="modal-warning hidden">
-            This connection is not encrypted (no HTTPS): everything you type,
-            including passwords, crosses the network readable. Use the shell
-            only on a network you trust.
+            This connection is not encrypted (no HTTPS): everything you type, including passwords, is sent in plain text. Only use the shell on a trusted network.
         </p>
 
         <div id="shellUnlockStatus" class="setting-status"></div>

@@ -12,7 +12,7 @@
 
         <span>Modem in use</span>
 
-        <p class="setting-hint">More than one modem is connected. Mobile data, the SIM PIN, signal and everything on this page use the modem chosen here.</p>
+        <p class="setting-hint">Several modems are connected. Mobile data, SIM PIN, signal and all other settings on this page apply to the selected modem.</p>
 
         <div class="settings-grid">
             <div class="setting-item">
@@ -288,8 +288,8 @@
         </div>
 
         <p class="setting-hint">
-            Leave the APN empty to use your carrier's from the built-in list; enter it if mobile data
-            does not connect (your carrier's website lists it).
+            Leave empty to use the APN from the built-in carrier list. Enter it manually if mobile
+            data does not connect; your carrier publishes it.
             <span id="mobilePinNote"></span>
         </p>
 
@@ -362,9 +362,7 @@
         <span>Data limit</span>
 
         <p class="setting-hint">
-            The router counts the mobile data it sends and receives. With your plan's data entered,
-            it warns you in the Logs and on the dashboard before it runs out. The carrier's own count
-            can differ a little; correct it below to match their app.
+            Counts mobile data sent and received. With your plan's allowance set, a warning appears in the Logs and on the dashboard before it runs out. The carrier's count may differ slightly; adjust it below to match.
         </p>
 
         <div class="settings-grid">
@@ -408,8 +406,7 @@
         </div>
 
         <p class="setting-hint">
-            "Stop internet for devices" keeps the router and this dashboard reachable. You can
-            resume from the dashboard at any time; the next period starts unblocked.
+            "Stop internet for devices" keeps the router and dashboard reachable. Internet access can be resumed from the dashboard at any time and is restored automatically when the next period starts.
         </p>
 
         <div class="setting-row">
@@ -456,9 +453,7 @@
         <span>GNSS (satellite position)</span>
 
         <p class="setting-hint">
-            The modem has a receiver for GPS, GLONASS, Galileo and BeiDou. It needs an antenna on the
-            modem's GNSS port and a view of the sky. The position stays on the router; nothing is
-            downloaded to speed it up, so the first fix can take a few minutes.
+            The modem receives GPS, GLONASS, Galileo and BeiDou. Requires an antenna on the GNSS port and a clear view of the sky. The position stays on the router. No assistance data is downloaded, so the first fix can take a few minutes.
         </p>
 
         <div class="gnss-verdict">
@@ -483,7 +478,7 @@
                 <strong>
                     <button id="gnssCopy" class="table-btn" type="button">Copy</button>
                     <a id="gnssOsm" class="table-btn" target="_blank" rel="noopener noreferrer"
-                       title="Opens openstreetmap.org: only then the position leaves the router">openstreetmap.org</a>
+                       title="Opens openstreetmap.org and shares the position with it">openstreetmap.org</a>
                 </strong>
             </div>
 
@@ -532,7 +527,7 @@
             <div class="setting-field">
                 <label for="gnssClockInput">Router clock</label>
                 <select id="gnssClockInput" class="setting-input">
-                    <option value="true">Set from GNSS when it has no internet time</option>
+                    <option value="true">Set from GNSS when no internet time is available</option>
                     <option value="false">Internet time only</option>
                 </select>
             </div>
@@ -550,12 +545,11 @@
         </div>
 
         <p class="setting-hint">
-            Without an RTC battery the Pi starts with a wrong clock until it reaches the internet;
-            offline times and log times are wrong until then. With a position, GNSS sets it right away.
+            Without an RTC battery the clock is wrong after boot until the router reaches the internet, which affects offline times and log timestamps. With a GNSS fix the clock is set immediately.
         </p>
 
         <p class="setting-hint">
-            The track stays on the router and is drawn on the map. Switching it off deletes it.
+            Stored on the router and drawn on the map. Turning it off deletes the track.
         </p>
 
         <div class="setting-row">
@@ -592,9 +586,7 @@
             </div>
 
             <p class="setting-hint">
-                Downloads that country's OpenStreetMap data once, from Protomaps' daily build, onto the
-                router (a few hundred MB to several GB; over mobile data it counts towards your data
-                limit). After that the map needs no internet and tells no one where the router is.
+                Downloads the country's OpenStreetMap data once from Protomaps' daily build (a few hundred MB to several GB; counts towards the data limit on mobile data). The map then works offline and reveals the router's location to no one.
             </p>
 
             <div class="setting-row">

@@ -11,10 +11,7 @@
         <span>Your routes</span>
 
         <p class="setting-hint">
-            Send traffic for a network to a gateway of your choice, e.g. another router on your
-            network that leads to 10.20.0.0/16. The router uses them, and so do your devices, as far
-            as the firewall lets their traffic through. The internet connection itself is chosen on
-            the Network page.
+            Routes traffic for a network to a specific gateway, e.g. another router in your LAN that leads to 10.20.0.0/16. Applies to the router and, as far as the firewall allows, to your devices. The internet connection is set on the Network page.
         </p>
 
         <div class="table-scroll">
@@ -115,9 +112,7 @@
         </div>
 
         <p class="setting-hint">
-            A gateway is enough in most cases: the router finds the interface by itself. Without a
-            gateway, the destination must be reachable directly on the interface (e.g. a VPN tunnel).
-            Changes wait for your confirmation, so a wrong route cannot lock you out.
+            A gateway is usually enough; the interface is detected automatically. Without a gateway the destination must be directly reachable on the interface (e.g. a VPN tunnel). Changes require confirmation, so a wrong route cannot lock you out.
         </p>
 
         <div class="setting-row">
@@ -168,9 +163,7 @@
             <summary>How the router picks a table (rules)</summary>
 
             <p class="setting-hint">
-                Rules are checked from the lowest number up; the first table with a matching route
-                wins. "Your devices" is the table for traffic from your network: it always leaves
-                through the internet connection, even when another interface has a default route.
+                Rules are evaluated from the lowest priority number; the first table with a matching route wins. "Your devices" holds the routes for LAN traffic, which always uses the internet connection, even if another interface has a default route.
             </p>
 
             <div class="table-scroll">

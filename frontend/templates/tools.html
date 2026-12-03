@@ -89,9 +89,7 @@
         <span>Speed test from a device</span>
 
         <p class="setting-hint">
-            Measures the Wi-Fi or cable between a phone or computer and the router, without the internet.
-            Start the server, then run iperf3 on the device (an iperf3 app on a phone). The router waits
-            five minutes for one test; port 5201 is open on your networks only while it waits.
+            Measures Wi-Fi or Ethernet throughput between a device and the router, independent of the internet. Start the server, then run iperf3 on the device (on phones, an iperf3 app). The server accepts one test within five minutes; port 5201 is only open on the LAN during that time.
         </p>
 
         <div class="tool-verdict">
@@ -117,10 +115,7 @@
         <span>Packet capture</span>
 
         <p class="setting-hint">
-            Records the traffic on an interface into a file you open in Wireshark.
-            It stops by itself after the time or at the size limit. Captures can contain
-            other people's traffic and unencrypted passwords: starting one needs your password,
-            and the file is deleted an hour after the capture ends.
+            Records traffic on an interface to a file for Wireshark. The capture stops at the time or size limit. Captures may contain other users' traffic and unencrypted passwords, so starting one requires your password; the file is deleted one hour after the capture ends.
         </p>
 
         <div class="settings-grid">
@@ -181,7 +176,7 @@
         <details class="tool-raw">
             <summary>Capture filter (advanced)</summary>
             <div class="setting-field">
-                <label for="captureFilter">Your own capture filter (Wireshark/tcpdump syntax), added to the above</label>
+                <label for="captureFilter">Additional capture filter (tcpdump syntax)</label>
                 <input id="captureFilter" class="setting-input" type="text" maxlength="400"
                        placeholder="e.g. net 192.168.1.0/24 and not port 443" autocomplete="off" spellcheck="false">
             </div>
@@ -189,7 +184,7 @@
 
         <label class="check-item">
             <input id="captureExcludeSelf" type="checkbox" checked>
-            <span>Leave out my own connection to the dashboard and SSH</span>
+            <span>Exclude my dashboard and SSH connections</span>
         </label>
 
         <p id="captureState" class="setting-hint"></p>
