@@ -72,6 +72,7 @@ window.Page.clients = {
 
         this.dhcpEnabled = data.dhcp_enabled;
         this.speedDefaults = data.speed_limits || null;
+        this.webLogBases = data.web_log?.bases || {};
 
         const defaultGroup = this.groups().find(g => g.builtin);
 
@@ -381,6 +382,18 @@ window.Page.clients = {
             own: "Speed limit (own)",
             none: "Speed limit (none)"
         }[speed.mode] || "Speed limit";
+
+        const web = client.web_log || {};
+
+        inspectorWebLog.textContent = web.guest ? "Never (guest Wi-Fi)"
+            : web.own ? `On since ${new Date(web.since * 1000).toLocaleDateString()}`
+            : web.logged ? "On (via its group)"
+            : "Off";
+
+        webLogButton.textContent = web.own ? "Stop website log" : "Website log";
+        webLogButton.disabled = Boolean(web.guest || (web.logged && !web.own));
+        webLogButton.title = web.guest ? "Guest Wi-Fi devices are never logged"
+            : web.logged && !web.own ? "Logged through its speed-limit group (Logs page)" : "";
 
         reserveDevice.textContent = client.reservation
             ? `Edit Reservation (${client.reservation.ip})`
@@ -995,6 +1008,78 @@ window.Page.clients = {
     },
 
     // ------------------------------------------------------------
+    // Website log (services/weblog.py)
+    // ------------------------------------------------------------
+
+    async toggleWebLog() {
+
+        const client = this.currentClient;
+        const web = client.web_log || {};
+
+        if (web.own) {
+
+            const confirmed = await ChardsoftModal.confirm({
+                title: `Stop the website log for ${client.hostname}?`,
+                subtitle: "Recorded history stays until it expires; delete it on the Logs page.",
+                confirmText: "Stop"
+            });
+
+            if (!confirmed) return;
+
+            const data = await this.request("/api/clients/weblog", { mac: client.mac, enabled: false, name: this.deviceName(client) });
+
+            if (data) this.showResult(data.message, data.success);
+            this.update();
+
+            return;
+        }
+
+        const body = document.createElement("div");
+
+        body.className = "pause-choices";
+
+        body.innerHTML = `
+            <p class="modal-note">
+                Records the domains this device looks up (no URLs or content), kept as set on
+                the Logs page. Inform the people using it; logging other adults without their
+                knowledge can violate their rights.
+            </p>` + Object.entries(this.webLogBases).map(([key, label], i) => `
+            <label class="pause-choice">
+                <input type="radio" name="webLogBasis" value="${key}" ${i === 0 ? "checked" : ""}>
+                <span>${this.escape(label)}</span>
+            </label>`).join("") + `
+            <label class="check-item">
+                <input type="checkbox" class="weblog-confirm">
+                <span>I confirm that this applies. The confirmation is stored with the date.</span>
+            </label>`;
+
+        const confirmed = await ChardsoftModal.confirm({
+            title: `Enable the website log for ${client.hostname}?`,
+            subtitle: client.mac,
+            body,
+            confirmText: "Enable"
+        });
+
+        if (!confirmed) return;
+
+        if (!body.querySelector(".weblog-confirm").checked) {
+            await ChardsoftModal.notice({ title: "Not enabled", subtitle: "Tick the confirmation to enable the website log." });
+            return;
+        }
+
+        const data = await this.request("/api/clients/weblog", {
+            mac: client.mac,
+            enabled: true,
+            basis: body.querySelector('input[name="webLogBasis"]:checked').value,
+            name: this.deviceName(client)
+        });
+
+        if (data) this.showResult(data.message, data.success);
+        this.update();
+
+    },
+
+    // ------------------------------------------------------------
     // Groups (the "Speed limits" button)
     // ------------------------------------------------------------
 
@@ -1148,6 +1233,7 @@ window.Page.clients = {
         this.initView();
 
         speedDevice.onclick = () => this.openSpeedModal();
+        webLogButton.onclick = () => this.toggleWebLog();
         closeSpeedModal.onclick = () => this.closeSpeedModal();
         cancelSpeedBtn.onclick = () => this.closeSpeedModal();
         saveSpeedBtn.onclick = () => this.saveSpeed();

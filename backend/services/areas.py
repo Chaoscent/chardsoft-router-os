@@ -16,6 +16,7 @@ from services import (
     routes,
     clients,
     rate_limit,
+    weblog,
     internet_time,
     gnss,
     dhcp,
@@ -139,6 +140,15 @@ AREAS = {area.name: area for area in (
         apply=rate_limit.apply,
         verify=rate_limit.verify,
         baseline=lambda: {"default": {"down": 0, "up": 0}, "guest": None, "devices": []}
+    ),
+
+    # Which devices' lookups are kept: dnsmasq logs queries only while
+    # any are, so DNS is written again with every change.
+    Area(
+        "web_log", "Website log",
+        apply=weblog.apply,
+        baseline=lambda: {"devices": [], "groups": [], "retention_days": 7, "mode": "detailed"},
+        dependents=("dns",)
     ),
 
     # The DNS config answers the local domain set here, so DNS is

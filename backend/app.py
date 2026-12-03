@@ -378,6 +378,7 @@ from services import wan_routing
 from services import data_usage
 from services import internet_time
 from services import rate_limit
+from services import weblog
 from services import vpn_profiles as vpn_profiles_service
 from services import net_tools
 from services import device_usage
@@ -3521,6 +3522,175 @@ def client_speed_limit_api():
 
 
 
+# -------------------------------------------------------------------
+# Website log (services/weblog.py)
+# -------------------------------------------------------------------
+
+def weblog_unlocked():
+
+        return session.get("weblog_until", 0) > time.time()
+
+
+def weblog_device_names():
+
+        try:
+                return {c["mac"]: c["hostname"] for c in get_client_list()["clients"]}
+        except Exception:
+                return {}
+
+
+@app.route("/api/weblog")
+
+@login_required
+
+def weblog_status_api():
+
+        names = weblog_device_names()
+
+        return jsonify({
+                **weblog.public_settings(),
+                "unlocked": weblog_unlocked(),
+                "unlocked_for": max(0, int(session.get("weblog_until", 0) - time.time())),
+                # Devices with entries (counts only, no domains: readable locked).
+                "history": [
+                        {"mac": mac, "name": names.get(mac) or mac, **info}
+                        for mac, info in weblog.summary().items()
+                ],
+                "groups_available": rate_limit.public_groups()["groups"]
+        })
+
+
+@app.route("/api/weblog/unlock", methods=["POST"])
+
+@login_required
+
+def weblog_unlock_api():
+
+        data = request.get_json(silent=True) or {}
+
+        denied = check_password_again(data.get("password"))
+
+        if denied:
+                return denied
+
+        session["weblog_until"] = time.time() + weblog.UNLOCK_SECONDS
+
+        log_event("privacy", f"Website log opened by {session.get('user')} from {get_viewer_ip()}.")
+
+        return jsonify({"success": True, "message": "Unlocked for 10 minutes."})
+
+
+@app.route("/api/weblog/lock", methods=["POST"])
+
+@login_required
+
+def weblog_lock_api():
+
+        session.pop("weblog_until", None)
+
+        return jsonify({"success": True, "message": "Locked."})
+
+
+@app.route("/api/weblog/entries")
+
+@login_required
+
+def weblog_entries_api():
+
+        if not weblog_unlocked():
+                return jsonify({"success": False, "message": "Unlock the website log first."}), 403
+
+        names = weblog_device_names()
+
+        rows = weblog.entries(
+                request.args.get("mac") or None,
+                request.args.get("search", "")[:100],
+                request.args.get("limit", 500)
+        )
+
+        for row in rows:
+                row["name"] = names.get(row["mac"]) or row["mac"]
+
+        return jsonify({"success": True, "entries": rows})
+
+
+@app.route("/api/weblog/export")
+
+@login_required
+
+def weblog_export_api():
+
+        if not weblog_unlocked():
+                return jsonify({"success": False, "message": "Unlock the website log first."}), 403
+
+        mac = request.args.get("mac") or None
+        names = weblog_device_names()
+
+        lines = ["time,device,mac,domain,count"]
+
+        for row in weblog.entries(mac, "", 5000):
+                when = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(row["ts"])) if row["ts"] else row["day"]
+                name = str(names.get(row["mac"]) or "").replace('"', "'")
+                lines.append(f'{when},"{name}",{row["mac"]},{row["domain"]},{row["count"]}')
+
+        log_event("privacy", f"Website log exported by {session.get('user')} from {get_viewer_ip()}"
+                  + (f" ({mac})." if mac else " (all devices)."))
+
+        return Response(
+                "\n".join(lines) + "\n",
+                mimetype="text/csv",
+                headers={"Content-Disposition": 'attachment; filename="website-log.csv"'}
+        )
+
+
+@app.route("/api/weblog/delete", methods=["POST"])
+
+@login_required
+
+def weblog_delete_api():
+
+        if not weblog_unlocked():
+                return jsonify({"success": False, "message": "Unlock the website log first."}), 403
+
+        data = request.get_json(silent=True) or {}
+
+        ok, message = weblog.delete(data.get("mac") or None, session.get("user"))
+
+        return jsonify({"success": ok, "message": message})
+
+
+@app.route("/api/weblog/options", methods=["POST"])
+
+@login_required
+
+def weblog_options_api():
+
+        data = request.get_json(silent=True) or {}
+
+        return safe_apply_response(
+                weblog.set_options(data.get("groups"), data.get("retention_days"), data.get("mode"), session.get("user"))
+        )
+
+
+@app.route("/api/clients/weblog", methods=["POST"])
+
+@login_required
+
+def client_weblog_api():
+
+        data = request.get_json(silent=True) or {}
+
+        return safe_apply_response(
+                weblog.set_device(
+                        data.get("mac"), data.get("enabled") is True, data.get("basis"),
+                        data.get("name"), session.get("user")
+                )
+        )
+
+
+
+
+
 @app.route("/api/clients/speed-groups", methods=["POST"])
 
 @login_required
@@ -4770,6 +4940,9 @@ def watch_interfaces():
 
         # Data used per device this billing period.
         device_usage.watch()
+
+        # Website log: dnsmasq's lines of logged devices, and retention.
+        weblog.watch()
 
         # DNS left behind by a VPN client tunnel that is gone.
         vpn_profiles_service.watch_dns()

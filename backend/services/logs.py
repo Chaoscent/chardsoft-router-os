@@ -32,7 +32,9 @@ _lock = threading.Lock()
 JOURNAL_SOURCES = {
     "system": ("All system logs", []),
     "wifi": ("WiFi (hostapd)", ["-u", "hostapd"]),
-    "dnsmasq": ("DHCP & DNS (dnsmasq)", ["-u", "dnsmasq"]),
+    # By name: while the website log is on, dnsmasq's lines reach the
+    # journal through the app (services/weblog.py), not its own unit.
+    "dnsmasq": ("DHCP & DNS (dnsmasq)", ["-t", "dnsmasq", "-t", "dnsmasq-dhcp"]),
     "network": ("Network (NetworkManager)", ["-u", "NetworkManager"]),
     "modem": ("Modem (ModemManager)", ["-u", "ModemManager"]),
     "firewall": ("Firewall (blocked traffic)", ["-k"]),

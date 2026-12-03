@@ -106,6 +106,112 @@
         </div>
 
 
+        <!-- Website log (services/weblog.py) -->
+
+        <div class="card" id="webLogCard">
+
+            <span>Website log</span>
+
+            <p class="setting-hint">
+                Domains looked up by selected devices, for parental supervision or IT
+                security. Off by default; enable it per device in the Clients sidebar or
+                per speed-limit group below. Guest Wi-Fi is never logged. Only domains are
+                recorded, never URLs or content.
+            </p>
+
+            <p class="setting-hint">
+                Inform the people whose devices are logged. Logging other adults without
+                their knowledge can violate their personality rights; in a business, GDPR
+                and co-determination rules apply. Devices using encrypted DNS (DNS over
+                HTTPS, Android Private DNS, iCloud Private Relay) or a VPN are not visible.
+            </p>
+
+            <div id="webLogStatus" class="setting-status"></div>
+
+            <div class="settings-grid">
+
+                <div class="setting-field">
+                    <label for="webLogRetention">Keep for</label>
+                    <select id="webLogRetention" class="setting-input">
+                        <option value="1">1 day</option>
+                        <option value="3">3 days</option>
+                        <option value="7">7 days</option>
+                        <option value="14">14 days</option>
+                        <option value="30">30 days (maximum)</option>
+                    </select>
+                </div>
+
+                <div class="setting-field">
+                    <label for="webLogMode">Detail</label>
+                    <select id="webLogMode" class="setting-input">
+                        <option value="detailed">Domain and time</option>
+                        <option value="daily">Daily summary (domain and count per day)</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="setting-field config-field">
+                <label>Logged groups</label>
+                <div id="webLogGroups" class="check-list"></div>
+            </div>
+
+            <div class="setting-row">
+                <button id="webLogSave" class="save-btn" type="button">Save</button>
+            </div>
+
+            <div id="webLogSaveStatus" class="setting-status"></div>
+
+            <!-- Viewer: unlocked with the password for 10 minutes -->
+
+            <div id="webLogLocked" class="weblog-locked">
+                <button id="webLogUnlock" class="secondary-btn" type="button">Show log (password required)</button>
+            </div>
+
+            <div id="webLogViewer" class="hidden">
+
+                <div class="settings-grid">
+
+                    <div class="setting-field">
+                        <label for="webLogDevice">Device</label>
+                        <select id="webLogDevice" class="setting-input"></select>
+                    </div>
+
+                    <div class="setting-field">
+                        <label for="webLogSearch">Search</label>
+                        <input id="webLogSearch" class="setting-input" type="search"
+                            placeholder="Domain" autocomplete="off" spellcheck="false">
+                    </div>
+
+                </div>
+
+                <div class="table-scroll">
+                    <table class="client-table data-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Device</th>
+                                <th>Domain</th>
+                                <th class="num">Lookups</th>
+                            </tr>
+                        </thead>
+                        <tbody id="webLogTable"></tbody>
+                    </table>
+                </div>
+
+                <div class="setting-row">
+                    <button id="webLogExport" class="secondary-btn" type="button">Export CSV</button>
+                    <button id="webLogDelete" class="secondary-btn danger-text" type="button">Delete history</button>
+                    <button id="webLogLock" class="secondary-btn" type="button">Lock</button>
+                </div>
+
+                <div id="webLogViewStatus" class="setting-status"></div>
+
+            </div>
+
+        </div>
+
+
     </div>
 
 </section>

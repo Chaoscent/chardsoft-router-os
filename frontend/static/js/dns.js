@@ -11,7 +11,6 @@ window.Page.dns = {
         "dnsCacheInput",
         "dnsKeepLocalInput",
         "dnsDnssecInput",
-        "dnsLogInput",
         "dnsLookupTypeInput"
     ],
 
@@ -150,7 +149,6 @@ window.Page.dns = {
         dnsEnabledInput.value = String(settings.enabled);
         dnsKeepLocalInput.value = String(settings.keep_local);
         dnsDnssecInput.value = String(settings.dnssec);
-        dnsLogInput.value = String(settings.log_queries);
 
         // Keep an unusual saved size selectable.
         const size = String(settings.cache_size);
@@ -287,7 +285,6 @@ window.Page.dns = {
 
             dnssec: dnsDnssecInput.value === "true",
 
-            log_queries: dnsLogInput.value === "true",
 
             // DHCP interfaces are saved too, so DNS stays on there
             // if DHCP is turned off later.

@@ -61,7 +61,7 @@ Networking-first installation.
 * DHCP (dnsmasq, one range per interface)
 * DNS (dnsmasq)
 * Routes (routing tables and rules in plain words, your own static routes)
-* Clients (block, pause the internet, weekly offline times such as a bedtime, speed limits by group: Default, your own groups, one for guests, or per device)
+* Clients (block, pause the internet, weekly offline times such as a bedtime, speed limits by group: Default, your own groups, one for guests, or per device; an opt-in website log per device or group, never for guests, with retention limits)
 * Firewall (ufw)
 * VPN (WireGuard and OpenVPN, servers and clients)
 * Logs (and a notification bell for warnings and notable events)

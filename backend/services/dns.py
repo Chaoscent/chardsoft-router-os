@@ -71,7 +71,6 @@ DEFAULT_SETTINGS = {
     "interfaces": ["eth0", "wlan0", "br0", "wg0", "ovpns0"],
     "cache_size": 1000,
     "dnssec": False,
-    "log_queries": False,
     # Never send plain names or private reverse lookups upstream.
     "keep_local": True,
     "records": [],
@@ -302,7 +301,6 @@ def validate_dns_settings(data):
         "interfaces": interfaces,
         "cache_size": cache_size,
         "dnssec": dnssec,
-        "log_queries": settings.get("log_queries") is True,
         "keep_local": settings.get("keep_local") is True,
         "records": records,
         "blocked_domains": blocked
@@ -361,8 +359,13 @@ def render_dns_config(settings):
     if settings["dnssec"]:
         lines += [f"conf-file={TRUST_ANCHORS}", "dnssec"]
 
-    if settings["log_queries"]:
-        lines.append("log-queries")
+    # Website log (services/weblog.py): only while devices are logged,
+    # and into a file in /run that the router reads and empties, never
+    # the journal, so lookups of other devices are not kept.
+    from services import weblog
+
+    if weblog.is_active():
+        lines += ["log-queries", f"log-facility={weblog.QUERY_LOG}"]
 
     if settings["records"]:
 

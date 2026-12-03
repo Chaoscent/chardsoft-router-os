@@ -36,7 +36,9 @@ import os
 import pwd
 import re
 import stat
+import subprocess
 import sys
+import time
 import tempfile
 
 
@@ -1024,6 +1026,47 @@ def cmd_tc(args):
     return [find_tool("tc"), *args]
 
 
+# dnsmasq's log while the website log is on (services/weblog.py).
+DNS_QUERY_LOG = "/run/dnsmasq/chardsoft-dns.log"
+
+
+def cmd_dns_query_log(args):
+    """
+    `dns-query-log take`: prints dnsmasq's lines since the last call and
+    deletes them. The file is renamed first and dnsmasq reopens its log
+    (SIGUSR2), so no line is lost or read twice.
+    """
+
+    if args != ["take"]:
+        refuse("dns-query-log: only take.")
+
+    taking = DNS_QUERY_LOG + ".taking"
+
+    if not os.path.exists(taking):
+
+        try:
+            os.rename(DNS_QUERY_LOG, taking)
+        except FileNotFoundError:
+            return None
+
+        subprocess.run([find_tool("systemctl"), "kill", "-s", "USR2", "dnsmasq"],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+        # Lines dnsmasq wrote before it reopened.
+        time.sleep(0.2)
+
+    fd = os.open(taking, os.O_RDONLY | os.O_NOFOLLOW)
+
+    with os.fdopen(fd, "rb") as f:
+        data = f.read(MAX_FILE * 8)
+
+    os.unlink(taking)
+
+    sys.stdout.write(data.decode("utf-8", "replace"))
+
+    return None
+
+
 # The DNS entries wg-quick registers for the router's client tunnels.
 RESOLVCONF_TUNNEL = r"(tun\.)?wgc[0-9]{1,4}"
 
@@ -1191,6 +1234,7 @@ def plan(argv):
         "ip": lambda: cmd_ip(args),
         "tc": lambda: cmd_tc(args),
         "resolvconf": lambda: cmd_resolvconf(args),
+        "dns-query-log": lambda: cmd_dns_query_log(args),
         "iptables": lambda: cmd_iptables("iptables", args),
         "ip6tables": lambda: cmd_iptables("ip6tables", args),
         "ufw": lambda: cmd_simple("ufw", args),

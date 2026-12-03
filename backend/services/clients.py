@@ -208,9 +208,10 @@ def get_client_list(viewer_ip=None):
 
     usage = device_usage.usage_by_mac()
 
-    from services import rate_limit
+    from services import rate_limit, weblog
 
     limits = rate_limit.get_settings()
+    web_log = weblog.get_settings()
 
     clients = []
     seen = set()
@@ -290,6 +291,7 @@ def get_client_list(viewer_ip=None):
         client["usage"] = usage.get(mac, 0)
         client["guest"] = str(client.get("interface") or "").endswith("-guest")
         client["speed_limit"] = rate_limit.device_state(limits, mac, client["guest"])
+        client["web_log"] = weblog.device_state(web_log, mac, client.get("interface") or "", limits)
 
         if client["blocked"]:
             client["state"] = "Blocked"
@@ -299,7 +301,8 @@ def get_client_list(viewer_ip=None):
     return {
         "clients": clients,
         "dhcp_enabled": is_dhcp_enabled(dhcp),
-        "speed_limits": rate_limit.public_groups(limits)
+        "speed_limits": rate_limit.public_groups(limits),
+        "web_log": {"bases": weblog.BASES}
     }
 
 
