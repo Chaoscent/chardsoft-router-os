@@ -73,9 +73,11 @@ window.Page.clients = {
         this.dhcpEnabled = data.dhcp_enabled;
         this.speedDefaults = data.speed_limits || null;
 
-        speedDefaultsBtn.title = this.speedDefaults
-            ? `Default: ${this.speedDefaults.label}`
-            : "";
+        const defaultGroup = this.groups().find(g => g.builtin);
+
+        speedDefaultsBtn.title = defaultGroup ? `Default: ${defaultGroup.label}` : "";
+
+        this.fillGroupFilter();
 
         this.clients = data.clients;
 
@@ -124,7 +126,11 @@ window.Page.clients = {
             case "guest": return client.guest;
             case "limited": return speed.mode !== "none" && Boolean(speed.down || speed.up);
             case "restricted": return client.blocked || Boolean(client.internet_time?.paused);
-            default: return true;
+            default:
+                // "group:<id>": the devices in that group, put there or automatically.
+                if (filter.startsWith("group:")) return speed.mode !== "own" && speed.mode !== "none"
+                    && speed.group === filter.slice("group:".length);
+                return true;
         }
 
     },
@@ -182,6 +188,7 @@ window.Page.clients = {
 
             const tags = [
                 client.guest ? "Guest" : "",
+                client.speed_limit?.mode === "group" ? client.speed_limit.group_name : "",
                 client.reservation ? "Reserved IP" : "",
                 client.is_you ? "This device" : ""
             ].filter(Boolean).join(" · ");
@@ -226,11 +233,53 @@ window.Page.clients = {
 
     },
 
+    // "Show" gets one choice per group; rebuilt only when the groups change
+    // (rebuilding would close the list while it is open).
+    groupFilterKey: "",
+
+    fillGroupFilter() {
+
+        const groups = this.groups();
+        const key = groups.map(g => `${g.id}:${g.name}`).join("|");
+
+        if (key === this.groupFilterKey) return;
+
+        this.groupFilterKey = key;
+
+        [...clientFilterInput.options].filter(o => o.value.startsWith("group:")).forEach(o => o.remove());
+
+        // Only worth it with groups besides Default.
+        if (groups.length > 1) {
+            groups.forEach(group => {
+                const option = document.createElement("option");
+                option.value = `group:${group.id}`;
+                option.textContent = `Group: ${group.name}`;
+                clientFilterInput.appendChild(option);
+            });
+        }
+
+        // A saved group filter waits for the groups to arrive.
+        const wanted = this.savedGroupFilter || this.view.filter;
+
+        if ([...clientFilterInput.options].some(o => o.value === wanted)) {
+            this.view.filter = wanted;
+        } else if (this.view.filter.startsWith("group:")) {
+            this.view.filter = "all";
+        }
+
+        this.savedGroupFilter = null;
+
+        clientFilterInput.value = this.view.filter;
+        ChardsoftSelect.refresh(clientFilterInput);
+
+    },
+
     loadView() {
 
         try {
             const saved = JSON.parse(localStorage.getItem(this.VIEW_KEY) || "{}");
             if ([...clientFilterInput.options].some(o => o.value === saved.filter)) this.view.filter = saved.filter;
+            if (String(saved.filter || "").startsWith("group:")) this.savedGroupFilter = saved.filter;
             if ([...clientSortInput.options].some(o => o.value === saved.sort)) this.view.sort = saved.sort;
         } catch {}
 
@@ -327,7 +376,11 @@ window.Page.clients = {
         const speed = client.speed_limit || {};
 
         inspectorSpeed.textContent = speed.label || "No limit";
-        speedDevice.textContent = speed.mode === "default" ? "Speed limit" : "Speed limit (own)";
+        speedDevice.textContent = {
+            group: `Speed limit (${speed.group_name})`,
+            own: "Speed limit (own)",
+            none: "Speed limit (none)"
+        }[speed.mode] || "Speed limit";
 
         reserveDevice.textContent = client.reservation
             ? `Edit Reservation (${client.reservation.ip})`
@@ -842,9 +895,24 @@ window.Page.clients = {
 
     },
 
+    groups() {
+
+        return this.speedDefaults?.groups || [];
+
+    },
+
+    groupName(id) {
+
+        return this.groups().find(g => g.id === id)?.name || "Default";
+
+    },
+
     showSpeedFields() {
 
-        speedOwnFields.classList.toggle("hidden", this.speedMode() !== "own");
+        const mode = this.speedMode();
+
+        speedOwnFields.classList.toggle("hidden", mode !== "own");
+        speedGroupField.classList.toggle("hidden", mode !== "group");
 
     },
 
@@ -852,16 +920,35 @@ window.Page.clients = {
 
         const client = this.currentClient;
         const speed = client.speed_limit || { mode: "default", down: 0, up: 0 };
-        const defaults = this.speedDefaults || {};
         const own = speed.mode === "own";
 
-        // What "default" means for this device (guests may have their own).
-        const fallback = client.guest && defaults.guest_label ? defaults.guest_label : defaults.label;
+        // The group the device is in automatically (guests may have one).
+        const guestGroup = this.speedDefaults?.guest_group;
+        const auto = this.groups().find(g => g.id === (client.guest && guestGroup ? guestGroup : "default"));
 
         speedTitle.textContent = `Speed limit for ${client.hostname}`;
-        speedDefaultChoice.textContent = `Use the default${client.guest && defaults.guest_label ? " for guests" : ""} (${!fallback || fallback === "No limit" ? "no limit" : fallback})`;
+        speedDefaultChoice.textContent = auto
+            ? `Automatic: ${auto.name} (${auto.label === "No limit" ? "no limit" : auto.label})`
+            : "Automatic";
 
-        document.querySelector(`input[name="speedMode"][value="${speed.mode}"]`).checked = true;
+        // Groups other than Default to choose from.
+        const extra = this.groups().filter(g => !g.builtin);
+
+        speedGroupChoice.classList.toggle("hidden", !extra.length);
+
+        speedGroupInput.replaceChildren(...extra.map(group => {
+            const option = document.createElement("option");
+            option.value = group.id;
+            option.textContent = `${group.name} (${group.label === "No limit" ? "no limit" : group.label})`;
+            return option;
+        }));
+
+        speedGroupInput.value = speed.mode === "group" ? speed.group : extra[0]?.id || "";
+        ChardsoftSelect.refresh(speedGroupInput);
+
+        const mode = speed.mode === "group" && !extra.length ? "default" : speed.mode;
+
+        document.querySelector(`input[name="speedMode"][value="${mode}"]`).checked = true;
 
         speedDown.value = own ? this.toMbit(speed.down) : "";
         speedUp.value = own ? this.toMbit(speed.up) : "";
@@ -889,6 +976,7 @@ window.Page.clients = {
         const data = await this.request("/api/clients/speed-limit", {
             mac: this.currentClient.mac,
             mode,
+            group: speedGroupInput.value,
             down: speedDown.value.trim(),
             up: speedUp.value.trim(),
             name: this.deviceName(this.currentClient)
@@ -909,17 +997,102 @@ window.Page.clients = {
 
     },
 
+    // ------------------------------------------------------------
+    // Groups (the "Speed limits" button)
+    // ------------------------------------------------------------
+
+    groupRow(group = { id: "", name: "", down: 0, up: 0, devices: 0, builtin: false }) {
+
+        const row = document.createElement("div");
+
+        row.className = "speed-group-row";
+        row.dataset.id = group.id;
+
+        const field = (cls, label, value) => `
+            <div class="speed-input ${cls}">
+                <input class="setting-input" type="number" min="0" step="any" inputmode="decimal"
+                    placeholder="No limit" autocomplete="off" aria-label="${label}" value="${value}">
+                <span>Mbit/s</span>
+            </div>`;
+
+        row.innerHTML = `
+            <div class="speed-group-name">
+                ${group.builtin
+                    ? `<strong>Default</strong>`
+                    : `<input class="setting-input" type="text" maxlength="32" placeholder="e.g. Kids"
+                           autocomplete="off" aria-label="Group name" value="${this.escape(group.name)}">`}
+                <small>${group.builtin ? "Every device not in a group" : group.devices
+                    ? `${group.devices} device${group.devices === 1 ? "" : "s"}` : "No devices yet"}</small>
+            </div>
+            ${field("speed-group-down", "Download", this.toMbit(group.down))}
+            ${field("speed-group-up", "Upload", this.toMbit(group.up))}
+            ${group.builtin ? `<span class="speed-group-spacer"></span>`
+                : `<button type="button" class="icon-btn speed-group-remove" title="Delete group" aria-label="Delete group">×</button>`}
+        `;
+
+        row.querySelector(".speed-group-remove")?.addEventListener("click", () => {
+            row.remove();
+            this.fillGuestGroups();
+        });
+
+        row.querySelector(".speed-group-name input")?.addEventListener("input", () => this.fillGuestGroups());
+
+        speedGroupList.appendChild(row);
+
+        return row;
+
+    },
+
+    readGroups() {
+
+        return [...speedGroupList.querySelectorAll(".speed-group-row")].map(row => ({
+            id: row.dataset.id || null,
+            name: row.dataset.id === "default"
+                ? "Default"
+                : row.querySelector(".speed-group-name input").value.trim(),
+            down: row.querySelector(".speed-group-down input").value.trim(),
+            up: row.querySelector(".speed-group-up input").value.trim()
+        }));
+
+    },
+
+    // Choices for guest Wi-Fi: the groups as they are in the dialog now.
+    // New groups have no id yet: they go by name.
+    fillGuestGroups() {
+
+        const before = guestGroupInput.value;
+
+        const options = this.readGroups()
+            .filter(g => g.id !== "default" && g.name)
+            .map(g => ({ value: g.id || g.name, label: g.name }));
+
+        guestGroupInput.replaceChildren(
+            ...[{ value: "", label: "Default, like every device" }, ...options].map(o => {
+                const option = document.createElement("option");
+                option.value = o.value;
+                option.textContent = o.label;
+                return option;
+            })
+        );
+
+        guestGroupInput.value = options.some(o => o.value === before) ? before : "";
+        ChardsoftSelect.refresh(guestGroupInput);
+
+    },
+
     openSpeedDefaults() {
 
-        const defaults = this.speedDefaults || { default: { down: 0, up: 0 }, guest: null };
+        speedGroupList.replaceChildren();
 
-        defaultDown.value = this.toMbit(defaults.default.down);
-        defaultUp.value = this.toMbit(defaults.default.up);
+        const groups = this.groups().length
+            ? this.groups()
+            : [{ id: "default", name: "Default", down: 0, up: 0, devices: 0, builtin: true }];
 
-        guestOwnLimit.checked = Boolean(defaults.guest);
-        guestDown.value = defaults.guest ? this.toMbit(defaults.guest.down) : "";
-        guestUp.value = defaults.guest ? this.toMbit(defaults.guest.up) : "";
-        guestFields.classList.toggle("hidden", !guestOwnLimit.checked);
+        groups.forEach(group => this.groupRow(group));
+
+        this.fillGuestGroups();
+        guestGroupInput.value = this.speedDefaults?.guest_group || "";
+        ChardsoftSelect.refresh(guestGroupInput);
 
         speedDefaultsStatus.textContent = "";
 
@@ -935,15 +1108,27 @@ window.Page.clients = {
 
     async saveSpeedDefaults() {
 
+        const groups = this.readGroups();
+        const removed = this.groups().filter(g => !g.builtin && g.devices && !groups.some(n => n.id === g.id));
+
+        if (removed.length) {
+
+            const confirmed = await ChardsoftModal.confirm({
+                title: `Delete ${removed.map(g => g.name).join(", ")}?`,
+                subtitle: "Their devices go back to the Default group.",
+                confirmText: "Delete"
+            });
+
+            if (!confirmed) return;
+
+        }
+
         saveSpeedDefaultsBtn.disabled = true;
         speedDefaultsStatus.textContent = "Saving...";
 
-        const data = await this.request("/api/clients/speed-defaults", {
-            down: defaultDown.value.trim(),
-            up: defaultUp.value.trim(),
-            guest: guestOwnLimit.checked
-                ? { down: guestDown.value.trim(), up: guestUp.value.trim() }
-                : null
+        const data = await this.request("/api/clients/speed-groups", {
+            groups,
+            guest_group: guestGroupInput.value || null
         });
 
         saveSpeedDefaultsBtn.disabled = false;
@@ -978,11 +1163,17 @@ window.Page.clients = {
             if (e.target === speedModal) this.closeSpeedModal();
         };
 
+        ChardsoftSelect.enhance(speedGroupInput);
+        ChardsoftSelect.enhance(guestGroupInput);
+
         speedDefaultsBtn.onclick = () => this.openSpeedDefaults();
         closeSpeedDefaultsModal.onclick = () => this.closeSpeedDefaults();
         cancelSpeedDefaultsBtn.onclick = () => this.closeSpeedDefaults();
         saveSpeedDefaultsBtn.onclick = () => this.saveSpeedDefaults();
-        guestOwnLimit.onchange = () => guestFields.classList.toggle("hidden", !guestOwnLimit.checked);
+        speedGroupAdd.onclick = () => {
+            this.groupRow().querySelector(".speed-group-name input").focus();
+            this.fillGuestGroups();
+        };
 
         speedDefaultsModal.onclick = e => {
             if (e.target === speedDefaultsModal) this.closeSpeedDefaults();

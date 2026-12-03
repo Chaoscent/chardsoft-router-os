@@ -61,7 +61,7 @@ Networking-first installation.
 * DHCP (dnsmasq, one range per interface)
 * DNS (dnsmasq)
 * Routes (routing tables and rules in plain words, your own static routes)
-* Clients (block, pause the internet, weekly offline times such as a bedtime, speed limits: a default per device, one for guests, and per device)
+* Clients (block, pause the internet, weekly offline times such as a bedtime, speed limits by group: Default, your own groups, one for guests, or per device)
 * Firewall (ufw)
 * VPN (WireGuard and OpenVPN, servers and clients)
 * Logs (and a notification bell for warnings and notable events)
@@ -313,7 +313,7 @@ A ready-made sudoers file will ship with the installer.
 | 🧪 | DHCP page (dnsmasq, one range per interface, follows the Wi-Fi, static leases, active leases) |
 | 🧪 | DNS page (dnsmasq, upstream providers, local records, blocklist, lookup) |
 | 🧪 | Clients page (reserve DHCP IP, block device, ping, Wake-on-LAN) |
-| 🧪 | Speed limits (default, guest default, per device; tested in network namespaces, not yet on the Pi) |
+| 🧪 | Speed limits (groups, guest group, per device; tested in network namespaces, not yet on the Pi) |
 | 🧪 | Firewall page (ufw, default policies, rules) |
 | 🧪 | Routing & NAT (IP forwarding, masquerading to the WAN, MSS clamping) |
 | 🧪 | IPv6 for the LAN (own prefix per LAN, router advertisements, NAT66; off by default) |

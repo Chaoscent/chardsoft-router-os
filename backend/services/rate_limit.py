@@ -1,9 +1,13 @@
 """
 Speed limits per device (Clients page).
 
-A default limit applies to every device on its own (each gets the full
-amount, it is not shared), with an optional separate default for guest
-Wi-Fi devices. A device can have its own limit or none at all instead.
+Devices are limited by group. The "Default" group applies to every
+device without anything else set; the admin adds more groups (e.g.
+"Kids", "Streaming"), each with its own download and upload limit, and
+puts devices in them. Guest Wi-Fi devices can get a group of their own
+automatically. A device can also have its own limit, or none at all.
+A group's limit applies to each of its devices on its own: it is not
+shared between them.
 Only internet traffic is limited: traffic to the router (dashboard, DNS,
 apps) and between your own devices is not.
 
@@ -35,13 +39,19 @@ the packets that were queued at that moment.
 
 Settings (area "rate_limits", rates in kbit/s, 0 = no limit):
 
-    default: {down, up}
-    guest:   {down, up} or None (guests get the default)
-    devices: [{mac, name, down, up}]     own limit; 0/0 = no limit
+    groups:      [{id, name, down, up}]   "default" always first
+    guest_group: id of the group guest Wi-Fi devices get, or None
+    devices:     [{mac, name, group}]      in a group (not "default")
+               | [{mac, name, down, up}]   own limit; 0/0 = no limit
+
+Settings from before groups ({default, guest, devices}) are converted
+when read (migrate): a guest limit becomes the group "Guest Wi-Fi".
 """
 
+import copy
 import ipaddress
 import json
+import re
 import threading
 import time
 from shutil import which
@@ -77,7 +87,17 @@ FORGET_SECONDS = 24 * 3600
 ALWAYS_LOCAL_V4 = ("224.0.0.0/4", "255.255.255.255/32")
 ALWAYS_LOCAL_V6 = ("fe80::/10", "ff00::/8")
 
-EMPTY = {"default": {"down": 0, "up": 0}, "guest": None, "devices": []}
+DEFAULT_GROUP = "default"
+
+MAX_GROUPS = 16
+
+GROUP_ID_RE = re.compile(r"^(default|g[0-9]{1,4})$")
+
+EMPTY = {
+    "groups": [{"id": DEFAULT_GROUP, "name": "Default", "down": 0, "up": 0}],
+    "guest_group": None,
+    "devices": []
+}
 
 _lock = threading.Lock()
 
@@ -129,16 +149,86 @@ def _pair(data):
     return {"down": _kbit(data.get("down", 0)), "up": _kbit(data.get("up", 0))}
 
 
+def migrate(data):
+    """Settings from before groups ({default, guest, devices}) as groups."""
+
+    if not isinstance(data, dict) or "groups" in data:
+        return data
+
+    default = data.get("default") if isinstance(data.get("default"), dict) else {}
+    groups = [{"id": DEFAULT_GROUP, "name": "Default", "down": default.get("down", 0), "up": default.get("up", 0)}]
+    guest_group = None
+
+    if isinstance(data.get("guest"), dict):
+        groups.append({"id": "g1", "name": "Guest Wi-Fi", "down": data["guest"].get("down", 0),
+                       "up": data["guest"].get("up", 0)})
+        guest_group = "g1"
+
+    return {"groups": groups, "guest_group": guest_group, "devices": data.get("devices", [])}
+
+
+def _group_name(name):
+
+    name = str(name or "").strip()
+
+    if not name or len(name) > 32 or any(ord(c) < 0x20 for c in name):
+        raise ValueError("Group names are 1-32 characters.")
+
+    return name
+
+
 def validate_settings(data):
     """(True, clean settings) or (False, message)."""
+
+    data = migrate(data)
 
     if not isinstance(data, dict):
         return False, "Invalid settings."
 
     try:
 
-        default = _pair(data.get("default", EMPTY["default"]))
-        guest = None if data.get("guest") is None else _pair(data["guest"])
+        groups = data.get("groups")
+
+        if not isinstance(groups, list) or not groups:
+            return False, "Invalid groups."
+
+        if len(groups) > MAX_GROUPS:
+            return False, f"At most {MAX_GROUPS} groups."
+
+        clean_groups, ids, names = [], set(), set()
+
+        for group in groups:
+
+            if not isinstance(group, dict):
+                return False, "Invalid group."
+
+            gid = group.get("id")
+
+            if not isinstance(gid, str) or not GROUP_ID_RE.fullmatch(gid) or gid in ids:
+                return False, "Invalid group id."
+
+            name = "Default" if gid == DEFAULT_GROUP else _group_name(group.get("name"))
+
+            if name.lower() in names:
+                return False, f"There are two groups named {name}."
+
+            ids.add(gid)
+            names.add(name.lower())
+            clean_groups.append({"id": gid, "name": name, **_pair(group)})
+
+        if DEFAULT_GROUP not in ids:
+            return False, "The Default group is missing."
+
+        # Default first, the others in the order they were made.
+        clean_groups.sort(key=lambda g: g["id"] != DEFAULT_GROUP)
+
+        guest_group = data.get("guest_group")
+
+        if guest_group == DEFAULT_GROUP:
+            guest_group = None
+
+        if guest_group is not None and guest_group not in ids:
+            return False, "The guest group does not exist."
 
         devices = data.get("devices", [])
 
@@ -146,7 +236,7 @@ def validate_settings(data):
             return False, "Invalid settings."
 
         if len(devices) > MAX_DEVICES:
-            return False, f"At most {MAX_DEVICES} devices with their own limit."
+            return False, f"At most {MAX_DEVICES} devices with their own setting."
 
         clean, seen = [], set()
 
@@ -169,12 +259,21 @@ def validate_settings(data):
                 return False, "Invalid device name."
 
             seen.add(mac)
-            clean.append({"mac": mac, "name": name, **_pair(device)})
+
+            if "group" in device:
+
+                if device["group"] not in ids or device["group"] == DEFAULT_GROUP:
+                    return False, f"{name or mac}: unknown group."
+
+                clean.append({"mac": mac, "name": name, "group": device["group"]})
+
+            else:
+                clean.append({"mac": mac, "name": name, **_pair(device)})
 
     except ValueError as e:
         return False, str(e)
 
-    return True, {"default": default, "guest": guest, "devices": clean}
+    return True, {"groups": clean_groups, "guest_group": guest_group, "devices": clean}
 
 
 def get_settings():
@@ -182,9 +281,14 @@ def get_settings():
     ok, clean = validate_settings(load_settings(SETTINGS, EMPTY))
 
     if not ok:
-        return {"default": dict(EMPTY["default"]), "guest": None, "devices": []}
+        return copy.deepcopy(EMPTY)
 
     return clean
+
+
+def find_group(settings, gid):
+
+    return next((g for g in settings["groups"] if g["id"] == gid), None)
 
 
 def mbit_to_kbit(value):
@@ -233,52 +337,89 @@ def describe(pair):
 
 def limits_set(settings):
 
-    pairs = [settings["default"], settings["guest"] or {}, *settings["devices"]]
+    pairs = [*settings["groups"], *(d for d in settings["devices"] if "group" not in d)]
 
     return any(p.get("down") or p.get("up") for p in pairs)
 
 
-def default_for(settings, guest):
+def auto_group(settings, guest):
+    """The group a device without its own setting is in."""
 
-    if guest and settings["guest"] is not None:
-        return settings["guest"]
+    if guest and settings["guest_group"]:
+        return find_group(settings, settings["guest_group"]) or find_group(settings, DEFAULT_GROUP)
 
-    return settings["default"]
+    return find_group(settings, DEFAULT_GROUP)
+
+
+def rates_for(settings, mac, guest=False):
+    """(down, up) in kbit/s for a device, (0, 0) for no limit."""
+
+    entry = next((d for d in settings["devices"] if d["mac"] == mac), None)
+
+    if entry and "group" in entry:
+        group = find_group(settings, entry["group"])
+        return (group["down"], group["up"]) if group else (0, 0)
+
+    if entry:
+        return entry["down"], entry["up"]
+
+    group = auto_group(settings, guest)
+
+    return group["down"], group["up"]
 
 
 def device_state(settings, mac, guest=False):
     """
-    {mode: "default"/"own"/"none", down, up (what applies, kbit/s),
-    label} for the Clients page.
+    {mode: "default"/"group"/"own"/"none", group (id or None),
+    group_name, down, up (what applies, kbit/s), label} for the page.
     """
 
-    own = next((d for d in settings["devices"] if d["mac"] == mac), None)
+    entry = next((d for d in settings["devices"] if d["mac"] == mac), None)
 
-    if own:
-        pair = {"down": own["down"], "up": own["up"]}
+    if entry and "group" in entry:
+
+        group = find_group(settings, entry["group"])
+        pair = {"down": group["down"], "up": group["up"]}
+
+        return {"mode": "group", "group": group["id"], "group_name": group["name"], **pair,
+                "label": f"{describe(pair)} ({group['name']})"}
+
+    if entry:
+
+        pair = {"down": entry["down"], "up": entry["up"]}
         mode = "own" if pair["down"] or pair["up"] else "none"
         label = describe(pair) if mode == "own" else "No limit (this device)"
-        return {"mode": mode, **pair, "label": label}
 
-    pair = dict(default_for(settings, guest))
+        return {"mode": mode, "group": None, "group_name": None, **pair, "label": label}
 
+    group = auto_group(settings, guest)
+    pair = {"down": group["down"], "up": group["up"]}
     label = describe(pair)
 
-    if pair["down"] or pair["up"]:
-        label = f"{label} ({'guest ' if guest and settings['guest'] is not None else ''}default)"
+    if pair["down"] or pair["up"] or group["id"] != DEFAULT_GROUP:
+        label = f"{label} ({group['name']})"
 
-    return {"mode": "default", **pair, "label": label}
+    return {"mode": "default", "group": group["id"], "group_name": group["name"], **pair, "label": label}
 
 
-def public_defaults(settings=None):
+def public_groups(settings=None):
+    """The groups for the page, with how many devices each has."""
 
     settings = settings or get_settings()
 
+    counts = {}
+
+    for device in settings["devices"]:
+        if "group" in device:
+            counts[device["group"]] = counts.get(device["group"], 0) + 1
+
     return {
-        "default": settings["default"],
-        "guest": settings["guest"],
-        "label": describe(settings["default"]),
-        "guest_label": None if settings["guest"] is None else describe(settings["guest"])
+        "groups": [
+            {**group, "label": describe(group), "devices": counts.get(group["id"], 0),
+             "builtin": group["id"] == DEFAULT_GROUP}
+            for group in settings["groups"]
+        ],
+        "guest_group": settings["guest_group"]
     }
 
 
@@ -296,80 +437,150 @@ def _save(settings):
     return transaction.change(SETTINGS, clean)
 
 
-def set_defaults(down, up, guest=None):
-    """Rates in Mbit/s from the page. guest: None or {"down", "up"}."""
+def next_group_id(used):
+
+    number = 1
+
+    while f"g{number}" in used:
+        number += 1
+
+    return f"g{number}"
+
+
+def set_groups(groups, guest_group=None):
+    """
+    The groups as the page edits them (rates in Mbit/s). Groups without
+    an id are new; groups left out are deleted, and their devices go
+    back to the default. guest_group: an id, a new group's name, or None.
+    """
+
+    if not isinstance(groups, list):
+        return transaction.result(False, "Invalid groups.")
+
+    settings = get_settings()
+    known = {g["id"] for g in settings["groups"]}
+    used = set(known)
+    clean, new_names = [], {}
 
     try:
-        default = {"down": mbit_to_kbit(down), "up": mbit_to_kbit(up)}
-        guest = None if guest is None else {
-            "down": mbit_to_kbit(guest.get("down")),
-            "up": mbit_to_kbit(guest.get("up"))
-        } if isinstance(guest, dict) else False
+
+        for group in groups:
+
+            if not isinstance(group, dict):
+                return transaction.result(False, "Invalid group.")
+
+            gid = group.get("id")
+
+            if gid and gid not in known:
+                return transaction.result(False, "Unknown group.")
+
+            if not gid:
+                gid = next_group_id(used)
+                used.add(gid)
+                new_names[str(group.get("name") or "").strip()] = gid
+
+            clean.append({
+                "id": gid,
+                "name": "Default" if gid == DEFAULT_GROUP else _group_name(group.get("name")),
+                "down": mbit_to_kbit(group.get("down")),
+                "up": mbit_to_kbit(group.get("up"))
+            })
+
     except ValueError as e:
         return transaction.result(False, str(e))
 
-    if guest is False:
-        return transaction.result(False, "Invalid guest limit.")
+    if not any(g["id"] == DEFAULT_GROUP for g in clean):
+        return transaction.result(False, "The Default group cannot be deleted.")
 
-    settings = get_settings()
-    settings["default"], settings["guest"] = default, guest
+    kept = {g["id"] for g in clean}
+
+    # A group made in the same save can be the guest group by its name.
+    if guest_group in new_names:
+        guest_group = new_names[guest_group]
+
+    if guest_group is not None and guest_group not in kept:
+        return transaction.result(False, "Choose an existing group for guest Wi-Fi devices.")
+
+    moved = [d for d in settings["devices"] if "group" in d and d["group"] not in kept]
+
+    settings["groups"] = clean
+    settings["guest_group"] = guest_group
+    settings["devices"] = [d for d in settings["devices"] if "group" not in d or d["group"] in kept]
 
     outcome = _save(settings)
 
     if outcome["success"]:
-        outcome["message"] = (
-            f"Default speed limit: {describe(default)}." if default["down"] or default["up"]
-            else "No default speed limit."
-        )
+        count = len(clean) - 1
+        outcome["message"] = f"Saved: Default and {count} more group{'s' if count != 1 else ''}." if count else "Saved."
+        if moved:
+            outcome["message"] += f" {len(moved)} device{'s' if len(moved) != 1 else ''} went back to Default."
 
     return outcome
 
 
-def set_device(mac, mode, down=None, up=None, name=""):
-    """mode: "default" (no own limit), "own" (down/up in Mbit/s) or "none"."""
+def set_device(mac, mode, down=None, up=None, name="", group=None):
+    """
+    mode: "default" (the automatic group), "group" (group id), "own"
+    (down/up in Mbit/s) or "none".
+    """
 
     mac = normalize_mac(mac)
 
     if not mac:
         return transaction.result(False, "Invalid MAC address.")
 
-    if mode not in ("default", "own", "none"):
+    if mode not in ("default", "group", "own", "none"):
         return transaction.result(False, "Choose a speed limit.")
 
-    pair = {"down": 0, "up": 0}
-
-    if mode == "own":
-
-        try:
-            pair = {"down": mbit_to_kbit(down), "up": mbit_to_kbit(up)}
-        except ValueError as e:
-            return transaction.result(False, str(e))
-
-        if not pair["down"] and not pair["up"]:
-            return transaction.result(False, "Enter a download or upload limit, or choose No limit.")
-
     settings = get_settings()
-    devices = [d for d in settings["devices"] if d["mac"] != mac]
+    name = str(name or "").strip()[:64]
+    entry = None
 
-    if mode != "default":
-        devices.append({"mac": mac, "name": str(name or "").strip()[:64], **pair})
+    if mode == "group":
 
-    settings["devices"] = devices
+        found = find_group(settings, group)
+
+        if not found or found["id"] == DEFAULT_GROUP:
+            return transaction.result(False, "Choose a group.")
+
+        entry = {"mac": mac, "name": name, "group": found["id"]}
+
+    elif mode in ("own", "none"):
+
+        pair = {"down": 0, "up": 0}
+
+        if mode == "own":
+
+            try:
+                pair = {"down": mbit_to_kbit(down), "up": mbit_to_kbit(up)}
+            except ValueError as e:
+                return transaction.result(False, str(e))
+
+            if not pair["down"] and not pair["up"]:
+                return transaction.result(False, "Enter a download or upload limit, or choose No limit.")
+
+        entry = {"mac": mac, "name": name, **pair}
+
+    settings["devices"] = [d for d in settings["devices"] if d["mac"] != mac] + ([entry] if entry else [])
 
     outcome = _save(settings)
 
     if outcome["success"]:
-        outcome["message"] = {
-            "default": "The default speed limit applies.",
-            "none": "No speed limit for this device.",
-            "own": f"Speed limit: {describe(pair)}."
-        }[mode]
+
+        if mode == "group":
+            outcome["message"] = f"In group {find_group(settings, entry['group'])['name']}."
+        elif mode == "own":
+            outcome["message"] = f"Speed limit: {describe(entry)}."
+        elif mode == "none":
+            outcome["message"] = "No speed limit for this device."
+        else:
+            outcome["message"] = "The automatic group applies."
 
     return outcome
 
 
 def named_devices():
-    """{mac: name} of devices with their own limit (listed even when offline)."""
+    """{mac: name} of devices with their own setting (listed even when offline)."""
 
     return {d["mac"]: d["name"] for d in get_settings()["devices"]}
 
@@ -459,20 +670,23 @@ def build_plan(settings, interfaces, seen):
     """{iface: {mac: (down, up)}} for every limited device and interface."""
 
     plan = {}
-    own = {d["mac"]: (d["down"], d["up"]) for d in settings["devices"]}
+
+    # Devices with a group or limit of their own are ready on every
+    # interface before they show up.
+    chosen = {d["mac"]: rates_for(settings, d["mac"]) for d in settings["devices"]}
 
     for iface in interfaces:
 
         entries = {}
         guest = is_guest_interface(iface)
-        pair = default_for(settings, guest)
 
         for mac, places in seen.items():
-            if iface in places and mac not in own and (pair["down"] or pair["up"]):
-                entries[mac] = (pair["down"], pair["up"])
+            if iface in places and mac not in chosen:
+                rates = rates_for(settings, mac, guest)
+                if rates != (0, 0):
+                    entries[mac] = rates
 
-        # Own limits are ready on every interface before the device shows up.
-        for mac, rates in own.items():
+        for mac, rates in chosen.items():
             if rates != (0, 0):
                 entries[mac] = rates
 

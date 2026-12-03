@@ -276,6 +276,11 @@
                     <span id="speedDefaultChoice">Use the default</span>
                 </label>
 
+                <label id="speedGroupChoice" class="pause-choice">
+                    <input type="radio" name="speedMode" value="group">
+                    <span>Group</span>
+                </label>
+
                 <label class="pause-choice">
                     <input type="radio" name="speedMode" value="own">
                     <span>Own limit</span>
@@ -285,6 +290,15 @@
                     <input type="radio" name="speedMode" value="none">
                     <span>No limit</span>
                 </label>
+
+            </div>
+
+            <div id="speedGroupField" class="speed-fields hidden">
+
+                <div class="setting-field">
+                    <label for="speedGroupInput">Group</label>
+                    <select id="speedGroupInput" class="setting-input"></select>
+                </div>
 
             </div>
 
@@ -330,75 +344,42 @@
 
 </div>
 
-<!-- Default speed limits (services/rate_limit.py) -->
+<!-- Speed limit groups (services/rate_limit.py) -->
 
 <div id="speedDefaultsModal" class="modal-overlay hidden">
 
-    <div class="modal">
+    <div class="modal speed-groups-modal">
 
         <div class="modal-header">
 
-            <h2>Default speed limits</h2>
+            <h2>Speed limit groups</h2>
 
             <button id="closeSpeedDefaultsModal" class="icon-btn" type="button">×</button>
 
         </div>
 
         <p class="modal-subtitle">
-            Every device gets this much on its own; devices do not share it.
-            Leave a field empty for no limit. A device's own limit (in its
-            sidebar) comes first. Only the internet is limited.
+            Default applies to every device you have not put in a group. Each
+            device in a group gets the group's limit on its own; devices do not
+            share it. Leave a field empty for no limit. Only the internet is limited.
         </p>
 
         <div class="modal-body">
 
-            <div class="speed-fields">
-
-                <div class="setting-field">
-                    <label for="defaultDown">Download</label>
-                    <div class="speed-input">
-                        <input id="defaultDown" class="setting-input" type="number" min="0" step="any"
-                            inputmode="decimal" placeholder="No limit" autocomplete="off">
-                        <span>Mbit/s</span>
-                    </div>
-                </div>
-
-                <div class="setting-field">
-                    <label for="defaultUp">Upload</label>
-                    <div class="speed-input">
-                        <input id="defaultUp" class="setting-input" type="number" min="0" step="any"
-                            inputmode="decimal" placeholder="No limit" autocomplete="off">
-                        <span>Mbit/s</span>
-                    </div>
-                </div>
-
+            <div class="speed-group-head" aria-hidden="true">
+                <span>Group</span>
+                <span>Download</span>
+                <span>Upload</span>
+                <span></span>
             </div>
 
-            <label class="check-item speed-guest-check">
-                <input id="guestOwnLimit" type="checkbox">
-                <span>Different limit for guest Wi-Fi devices</span>
-            </label>
+            <div id="speedGroupList" class="speed-group-list"></div>
 
-            <div id="guestFields" class="speed-fields hidden">
+            <button id="speedGroupAdd" class="secondary-btn speed-group-add" type="button">Add group</button>
 
-                <div class="setting-field">
-                    <label for="guestDown">Guest download</label>
-                    <div class="speed-input">
-                        <input id="guestDown" class="setting-input" type="number" min="0" step="any"
-                            inputmode="decimal" placeholder="No limit" autocomplete="off">
-                        <span>Mbit/s</span>
-                    </div>
-                </div>
-
-                <div class="setting-field">
-                    <label for="guestUp">Guest upload</label>
-                    <div class="speed-input">
-                        <input id="guestUp" class="setting-input" type="number" min="0" step="any"
-                            inputmode="decimal" placeholder="No limit" autocomplete="off">
-                        <span>Mbit/s</span>
-                    </div>
-                </div>
-
+            <div class="setting-field speed-guest-field">
+                <label for="guestGroupInput">Guest Wi-Fi devices</label>
+                <select id="guestGroupInput" class="setting-input"></select>
             </div>
 
             <div id="speedDefaultsStatus" class="setting-status" role="status"></div>

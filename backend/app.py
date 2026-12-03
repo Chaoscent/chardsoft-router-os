@@ -3512,7 +3512,8 @@ def client_speed_limit_api():
         return safe_apply_response(
                 rate_limit.set_device(
                         data.get("mac"), data.get("mode"),
-                        data.get("down"), data.get("up"), data.get("name")
+                        data.get("down"), data.get("up"), data.get("name"),
+                        data.get("group")
                 )
         )
 
@@ -3520,16 +3521,16 @@ def client_speed_limit_api():
 
 
 
-@app.route("/api/clients/speed-defaults", methods=["POST"])
+@app.route("/api/clients/speed-groups", methods=["POST"])
 
 @login_required
 
-def client_speed_defaults_api():
+def client_speed_groups_api():
 
         data = request.get_json(silent=True) or {}
 
         return safe_apply_response(
-                rate_limit.set_defaults(data.get("down"), data.get("up"), data.get("guest"))
+                rate_limit.set_groups(data.get("groups"), data.get("guest_group"))
         )
 
 

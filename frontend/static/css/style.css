@@ -3451,6 +3451,69 @@ a.setup-open{
     margin-top:var(--space-3);
 }
 
+/* Speed limit groups: name, download, upload, delete */
+.speed-groups-modal{
+    width:min(720px, 100%);
+}
+
+.speed-group-head,
+.speed-group-row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 150px 150px var(--control-height);
+    gap:var(--space-2);
+    align-items:center;
+}
+
+.speed-group-head{
+    padding-bottom:var(--space-1);
+    font-size:var(--text-xs);
+    color:var(--color-text-muted);
+}
+
+.speed-group-list{
+    display:flex;
+    flex-direction:column;
+    gap:var(--space-2);
+}
+
+.speed-group-name{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    min-width:0;
+}
+
+.speed-group-name small{
+    font-size:var(--text-xs);
+    color:var(--color-text-muted);
+}
+
+.speed-group-add{
+    margin-top:var(--space-2);
+}
+
+.speed-guest-field{
+    margin-top:var(--space-3);
+}
+
+@media (max-width:600px){
+
+    .speed-group-head{
+        display:none;
+    }
+
+    .speed-group-row{
+        grid-template-columns:1fr 1fr var(--control-height);
+        padding-bottom:var(--space-2);
+        border-bottom:var(--hairline) solid var(--color-border);
+    }
+
+    .speed-group-name{
+        grid-column:1 / -1;
+    }
+
+}
+
 .schedule-list{
     display:flex;
     flex-direction:column;

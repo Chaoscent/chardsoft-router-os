@@ -41,8 +41,16 @@ GUEST = "AA:BB:CC:DD:EE:03"
 LOCAL = (("192.168.0.0/24",) + rl.ALWAYS_LOCAL_V4, rl.ALWAYS_LOCAL_V6)
 
 
-def settings(down=0, up=0, guest=None, devices=()):
+def old(down=0, up=0, guest=None, devices=()):
+    """Settings as saved before groups."""
     return {"default": {"down": down, "up": up}, "guest": guest, "devices": list(devices)}
+
+
+def settings(down=0, up=0, guest=None, devices=()):
+    """The same, as groups (what the router reads them as)."""
+    ok, clean = rl.validate_settings(old(down, up, guest, devices))
+    assert ok, clean
+    return clean
 
 
 class SettingsTests(unittest.TestCase):
@@ -59,16 +67,16 @@ class SettingsTests(unittest.TestCase):
                 rl.mbit_to_kbit(bad)
 
     def test_validate(self):
-        ok, clean = rl.validate_settings(settings(20000, 5000, devices=[{"mac": PHONE.lower(), "down": 0, "up": 0}]))
+        ok, clean = rl.validate_settings(old(20000, 5000, devices=[{"mac": PHONE.lower(), "down": 0, "up": 0}]))
         self.assertTrue(ok)
         self.assertEqual(clean["devices"][0], {"mac": PHONE, "name": "", "down": 0, "up": 0})
 
         for bad in (
-            settings(50),                                     # below 100 kbit/s
-            settings(20000, "5"),                             # not a number
-            settings(devices=[{"mac": "nope"}]),
-            settings(devices=[{"mac": PHONE}, {"mac": PHONE.lower()}]),
-            {**settings(), "guest": {"down": -1, "up": 0}},
+            old(50),                                          # below 100 kbit/s
+            old(20000, "5"),                                  # not a number
+            old(devices=[{"mac": "nope"}]),
+            old(devices=[{"mac": PHONE}, {"mac": PHONE.lower()}]),
+            {**old(), "guest": {"down": -1, "up": 0}},
         ):
             self.assertFalse(rl.validate_settings(bad)[0], bad)
 
@@ -83,11 +91,11 @@ class SettingsTests(unittest.TestCase):
 
         other = rl.device_state(s, GUEST)
         self.assertEqual((other["mode"], other["down"]), ("default", 20000))
-        self.assertIn("(default)", other["label"])
+        self.assertIn("(Default)", other["label"])
 
         guest = rl.device_state(s, GUEST, guest=True)
         self.assertEqual(guest["down"], 5000)
-        self.assertIn("guest default", guest["label"])
+        self.assertIn("(Guest Wi-Fi)", guest["label"])
 
         self.assertEqual(rl.device_state(settings(), PHONE)["label"], "No limit")
 
@@ -100,6 +108,63 @@ class SettingsTests(unittest.TestCase):
         self.assertIn("rate_limits", areas.AREAS)
         self.assertFalse(areas.AREAS["rate_limits"].confirm)
         self.assertIn("rate_limits", backup.get_validators())
+
+
+class GroupTests(unittest.TestCase):
+
+    def test_migration(self):
+        s = settings(20000, 5000, guest={"down": 2000, "up": 0}, devices=[{"mac": PHONE, "down": 0, "up": 0}])
+        self.assertEqual(s["groups"], [
+            {"id": "default", "name": "Default", "down": 20000, "up": 5000},
+            {"id": "g1", "name": "Guest Wi-Fi", "down": 2000, "up": 0}])
+        self.assertEqual(s["guest_group"], "g1")
+        self.assertEqual(s["devices"], [{"mac": PHONE, "name": "", "down": 0, "up": 0}])
+        self.assertIsNone(settings(1000)["guest_group"])
+
+    def kids(self, **extra):
+        return {"groups": [{"id": "default", "name": "Default", "down": 0, "up": 0},
+                           {"id": "g1", "name": "Kids", "down": 10000, "up": 2000}],
+                "guest_group": None,
+                "devices": [{"mac": PHONE, "name": "Tablet", "group": "g1"}], **extra}
+
+    def test_group_members_get_the_group_limit(self):
+        ok, s = rl.validate_settings(self.kids())
+        self.assertTrue(ok, s)
+        self.assertEqual(rl.rates_for(s, PHONE), (10000, 2000))
+        self.assertEqual(rl.rates_for(s, LAPTOP), (0, 0))
+
+        state = rl.device_state(s, PHONE)
+        self.assertEqual((state["mode"], state["group"], state["group_name"]), ("group", "g1", "Kids"))
+        self.assertEqual(state["label"], "↓ 10 Mbit/s · ↑ 2 Mbit/s (Kids)")
+
+        # Ready on every interface, even before the device is seen.
+        plan = rl.build_plan(s, ["wlan0", "eth0"], {})
+        self.assertEqual(plan, {"wlan0": {PHONE: (10000, 2000)}, "eth0": {PHONE: (10000, 2000)}})
+
+        groups = rl.public_groups(s)
+        self.assertEqual([g["devices"] for g in groups["groups"]], [0, 1])
+        self.assertTrue(groups["groups"][0]["builtin"])
+
+    def test_rejected(self):
+        k = self.kids()
+        for bad in (
+            {**k, "groups": [k["groups"][1]]},                                   # no Default
+            {**k, "groups": k["groups"] + [{"id": "g2", "name": "kids"}]},        # name twice
+            {**k, "groups": k["groups"] + [{"id": "x1", "name": "X"}]},           # bad id
+            {**k, "groups": k["groups"] + [{"id": "g2", "name": ""}]},            # no name
+            {**k, "devices": [{"mac": PHONE, "group": "g9"}]},                    # unknown group
+            {**k, "devices": [{"mac": PHONE, "group": "default"}]},               # Default is automatic
+            {**k, "guest_group": "g9"},
+        ):
+            self.assertFalse(rl.validate_settings(bad)[0], bad)
+
+    def test_default_is_always_first_and_named_default(self):
+        k = self.kids()
+        k["groups"] = list(reversed(k["groups"]))
+        k["groups"][1]["name"] = "Renamed"
+        ok, s = rl.validate_settings(k)
+        self.assertTrue(ok)
+        self.assertEqual([g["name"] for g in s["groups"]], ["Default", "Kids"])
 
 
 class PlanTests(unittest.TestCase):
@@ -310,10 +375,39 @@ class SyncTests(unittest.TestCase):
         self.assertTrue(rl.set_device(PHONE, "default")["success"])
         self.assertEqual(rl.get_settings()["devices"], [])
 
-        outcome = rl.set_defaults("", "", {"down": "2", "up": "1"})
+        outcome = rl.set_groups([{"id": "default", "down": "", "up": ""},
+                                 {"name": "Guests", "down": "2", "up": "1"}], "Guests")
         self.assertTrue(outcome["success"], outcome)
-        self.assertEqual(outcome["message"], "No default speed limit.")
-        self.assertEqual(rl.get_settings()["guest"], {"down": 2000, "up": 1000})
+        saved = rl.get_settings()
+        self.assertEqual(saved["groups"][1], {"id": "g1", "name": "Guests", "down": 2000, "up": 1000})
+        self.assertEqual(saved["guest_group"], "g1")
+
+
+class GroupSaveTests(SyncTests):
+
+    def test_device_in_group_then_group_deleted(self):
+        outcome = rl.set_groups([{"id": "default", "down": "20", "up": "5"},
+                                 {"name": "Kids", "down": "10", "up": ""}], None)
+        self.assertTrue(outcome["success"], outcome)
+
+        outcome = rl.set_device(PHONE, "group", group="g1", name="Tablet")
+        self.assertTrue(outcome["success"], outcome)
+        self.assertEqual(outcome["message"], "In group Kids.")
+        self.assertEqual(rl.rates_for(rl.get_settings(), PHONE), (10000, 0))
+
+        self.assertFalse(rl.set_device(PHONE, "group", group="default")["success"])
+        self.assertFalse(rl.set_device(PHONE, "group", group="g7")["success"])
+
+        # Deleting Kids: the tablet goes back to Default.
+        outcome = rl.set_groups([{"id": "default", "down": "20", "up": "5"}], None)
+        self.assertTrue(outcome["success"], outcome)
+        self.assertIn("1 device went back to Default", outcome["message"])
+        self.assertEqual(rl.get_settings()["devices"], [])
+        self.assertEqual(rl.rates_for(rl.get_settings(), PHONE), (20000, 5000))
+
+    def test_default_cannot_be_deleted(self):
+        self.assertFalse(rl.set_groups([{"name": "Kids", "down": "1"}], None)["success"])
+        self.assertFalse(rl.set_groups([{"id": "default"}], "Nope")["success"])
 
 
 class RootHelperTests(unittest.TestCase):

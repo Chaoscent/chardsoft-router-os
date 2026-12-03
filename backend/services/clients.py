@@ -299,7 +299,7 @@ def get_client_list(viewer_ip=None):
     return {
         "clients": clients,
         "dhcp_enabled": is_dhcp_enabled(dhcp),
-        "speed_limits": rate_limit.public_defaults(limits)
+        "speed_limits": rate_limit.public_groups(limits)
     }
 
 
