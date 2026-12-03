@@ -3816,6 +3816,20 @@ def apps_addon_install_api():
 
 
 
+@app.route("/api/apps/addon/update", methods=["POST"])
+
+@login_required
+
+def apps_addon_update_api():
+
+        ok, message = router_apps.update_addon()
+
+        return jsonify({"success": ok, "message": message}), 200 if ok else 400
+
+
+
+
+
 @app.route("/api/apps/addon/remove", methods=["POST"])
 
 @login_required

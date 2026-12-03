@@ -171,17 +171,22 @@
         </div>
 
 
-        <!-- Remove the addon (only while it is installed) -->
+        <!-- Update or remove the addon (only while it is installed) -->
 
         <div id="appsAddonRemove" class="card hidden">
 
-            <span>Remove Apps Addon</span>
+            <span>Apps Addon</span>
+
+            <p id="appsAddonVersion" class="setting-hint"></p>
 
             <p class="setting-hint">
-                Removes all apps and the App Manager. App data and Docker are kept unless selected below. The router is not affected, and the addon can be reinstalled at any time.
+                Update installs the latest App Manager and app catalog; installed apps keep running
+                (update their images per app). Remove deletes all apps and the App Manager; app data
+                and Docker are kept unless selected.
             </p>
 
             <div class="setting-row">
+                <button id="appsAddonUpdateButton" class="secondary-btn">Update Apps Addon</button>
                 <button id="appsAddonRemoveButton" class="save-btn danger-btn">Remove Apps Addon…</button>
             </div>
 

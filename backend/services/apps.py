@@ -81,6 +81,7 @@ ACTION_LABELS = {
     "update": "Updating",
     "remove": "Removing",
     "addon": "Installing the Apps Addon",
+    "addon_update": "Updating the Apps Addon",
     "addon_remove": "Removing the Apps Addon"
 }
 
@@ -398,6 +399,22 @@ def install_addon():
         return False, "The addon installer is missing (deploy/install-apps.sh)."
 
     return start_job("addon", None, None, [ADDON_INSTALLER])
+
+
+def update_addon():
+    """
+    Runs the addon installer again: it updates the App Manager and the
+    catalog; installed apps keep running (their images are updated per
+    app with "Update").
+    """
+
+    if not addon_installed():
+        return False, "The Apps Addon is not installed."
+
+    if not os.path.isfile(ADDON_INSTALLER):
+        return False, "The addon installer is missing (deploy/install-apps.sh)."
+
+    return start_job("addon_update", None, None, [ADDON_INSTALLER])
 
 
 def remove_addon(delete_data=False, purge=False):

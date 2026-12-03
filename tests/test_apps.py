@@ -170,5 +170,31 @@ class AddonRemoveTests(unittest.TestCase):
         self.assertIn("not installed", message)
 
 
+
+class AddonUpdateTests(unittest.TestCase):
+
+    def test_runs_the_installer_again(self):
+        started = {}
+
+        def start_job(action, app_id, name, cmd, after=None, cleanup=None):
+            started.update(action=action, cmd=cmd)
+            return True, "started"
+
+        with mock.patch.multiple(apps, addon_installed=lambda: True, start_job=start_job), \
+                mock.patch.object(apps.os.path, "isfile", return_value=True):
+            ok, _ = apps.update_addon()
+
+        self.assertTrue(ok)
+        self.assertEqual(started["action"], "addon_update")
+        # The same installer, without arguments (the sudoers rule allows only that).
+        self.assertEqual([os.path.basename(started["cmd"][0])] + started["cmd"][1:], ["install-apps.sh"])
+
+    def test_not_installed(self):
+        with mock.patch.object(apps, "addon_installed", lambda: False):
+            ok, message = apps.update_addon()
+        self.assertFalse(ok)
+        self.assertIn("not installed", message)
+
+
 if __name__ == "__main__":
     unittest.main()

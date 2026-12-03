@@ -186,6 +186,7 @@ window.Page.apps = {
             add: "Adding", install: "Installing", start: "Starting", stop: "Stopping",
             restart: "Restarting", update: "Updating", remove: "Removing",
             addon: "Installing the Apps Addon",
+            addon_update: "Updating the Apps Addon",
             addon_remove: "Removing the Apps Addon"
         }[action] || action;
 
@@ -202,7 +203,12 @@ window.Page.apps = {
 
         appsAddonRemove.classList.toggle("hidden", !addon.installed);
 
+        appsAddonVersion.textContent = addon.installed
+            ? `Installed version: ${addon.version || "unknown"}${addon.docker ? ` · Docker ${addon.docker}` : ""}${addon.compose ? ` · Compose ${addon.compose}` : ""}`
+            : "";
+
         appsAddonRemoveButton.disabled = this.jobRunning();
+        appsAddonUpdateButton.disabled = this.jobRunning();
 
         if (!addon.installed && !addon.can_install) {
             appsAddonStatus.textContent = "The addon installer (deploy/install-apps.sh) is missing.";
@@ -440,6 +446,31 @@ window.Page.apps = {
         if (!res) return;
 
         appsAddonStatus.textContent = res.data.success ? "" : res.data.message;
+
+        this.closedJob = null;
+
+        await this.refresh();
+
+    },
+
+
+    async updateAddon() {
+
+        const confirmed = await ChardsoftModal.confirm({
+            title: "Update Apps Addon",
+            subtitle: "Downloads the latest App Manager and app catalog (about a minute, needs internet). Installed apps keep running.",
+            confirmText: "Update"
+        });
+
+        if (!confirmed) return;
+
+        appsAddonRemoveStatus.textContent = "Starting...";
+
+        const res = await this.post("/api/apps/addon/update");
+
+        if (!res) return;
+
+        appsAddonRemoveStatus.textContent = res.data.success ? "" : res.data.message;
 
         this.closedJob = null;
 
@@ -773,6 +804,7 @@ window.Page.apps = {
         appsAddonInstall.onclick = () => this.installAddon();
 
         appsAddonRemoveButton.onclick = () => this.removeAddon();
+        appsAddonUpdateButton.onclick = () => this.updateAddon();
 
         document.querySelectorAll("[data-custom-mode]").forEach(button => {
             button.onclick = () => this.setCustomMode(button.dataset.customMode);
