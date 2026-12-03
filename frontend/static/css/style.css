@@ -3413,6 +3413,15 @@ a.setup-open{
     accent-color:var(--color-accent);
 }
 
+/* Clients page: search, filter and sort above the table */
+.client-filters{
+    margin-bottom:var(--space-3);
+}
+
+.client-count{
+    margin-top:var(--space-2);
+}
+
 /* Speed limits (Clients page) */
 .speed-fields{
     display:flex;

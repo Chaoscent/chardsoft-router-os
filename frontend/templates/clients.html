@@ -14,6 +14,39 @@
 
         <div class="card">
 
+            <div class="settings-grid client-filters">
+
+                <div class="setting-field">
+                    <label for="clientSearchInput">Search</label>
+                    <input id="clientSearchInput" class="setting-input" type="search"
+                        placeholder="Name, IP, MAC or vendor" autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="setting-field">
+                    <label for="clientFilterInput">Show</label>
+                    <select id="clientFilterInput" class="setting-input">
+                        <option value="all">All devices</option>
+                        <option value="online">Online</option>
+                        <option value="offline">Offline</option>
+                        <option value="guest">Guest Wi-Fi</option>
+                        <option value="limited">With a speed limit</option>
+                        <option value="restricted">Blocked or paused</option>
+                    </select>
+                </div>
+
+                <div class="setting-field">
+                    <label for="clientSortInput">Sort by</label>
+                    <select id="clientSortInput" class="setting-input">
+                        <option value="status">Status (online first)</option>
+                        <option value="name">Name (A–Z)</option>
+                        <option value="ip">IP address</option>
+                        <option value="usage">Data used (most first)</option>
+                        <option value="interface">Interface</option>
+                    </select>
+                </div>
+
+            </div>
+
             <!-- Scrolls sideways on narrow screens, not the whole page. -->
             <div class="table-scroll">
 
@@ -34,6 +67,8 @@
                 </table>
 
             </div>
+
+            <p id="clientCount" class="setting-hint client-count"></p>
 
         </div>
 

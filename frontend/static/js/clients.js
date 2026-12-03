@@ -8,6 +8,14 @@ window.Page.clients = {
     dhcpEnabled: false,
     speedDefaults: null,
 
+    // The last list from the router, and how it is shown.
+    clients: [],
+    view: { search: "", filter: "all", sort: "status" },
+    VIEW_KEY: "chardsoft-clients-view",
+
+    // Online first, then idle, ..., blocked last.
+    STATE_ORDER: { Online: 0, Idle: 1, Delay: 2, Probe: 2, Paused: 3, Offline: 5, Failed: 5, Incomplete: 5, Blocked: 6 },
+
     escape(value) {
 
         return ChardsoftSelect.escape(value);
@@ -69,16 +77,102 @@ window.Page.clients = {
             ? `Default: ${this.speedDefaults.label}`
             : "";
 
+        this.clients = data.clients;
+
+        // The open device keeps its live data, even when filtered out.
+        if (this.selected) {
+            this.currentClient = this.clients.find(c => c.mac === this.selected) || this.currentClient;
+        }
+
+        this.renderTable();
+
+        // Keep the open inspector in sync with live data.
+        if (this.currentClient) {
+            this.renderInspector();
+        }
+
+    },
+
+    // ------------------------------------------------------------
+    // Filter and sort
+    // ------------------------------------------------------------
+
+    isOnline(client) {
+
+        return ["Online", "Idle", "Delay", "Probe"].includes(client.state);
+
+    },
+
+    matches(client) {
+
+        const { search, filter } = this.view;
+
+        if (search) {
+
+            const text = [client.hostname, client.ip, client.mac, client.vendor, client.interface]
+                .join(" ").toLowerCase();
+
+            if (!search.toLowerCase().split(/\s+/).every(word => text.includes(word))) return false;
+
+        }
+
+        const speed = client.speed_limit || {};
+
+        switch (filter) {
+            case "online": return this.isOnline(client) && !client.blocked;
+            case "offline": return !this.isOnline(client) && !client.blocked;
+            case "guest": return client.guest;
+            case "limited": return speed.mode !== "none" && Boolean(speed.down || speed.up);
+            case "restricted": return client.blocked || Boolean(client.internet_time?.paused);
+            default: return true;
+        }
+
+    },
+
+    ipNumber(ip) {
+
+        const parts = String(ip || "").split(".").map(Number);
+
+        return parts.length === 4 && parts.every(n => n >= 0 && n <= 255)
+            ? ((parts[0] * 256 + parts[1]) * 256 + parts[2]) * 256 + parts[3]
+            : Infinity;
+
+    },
+
+    compare(a, b) {
+
+        const name = (x, y) => {
+            // Unknown devices after the named ones.
+            const ux = x.hostname === "Unknown", uy = y.hostname === "Unknown";
+            if (ux !== uy) return ux ? 1 : -1;
+            return x.hostname.localeCompare(y.hostname, undefined, { sensitivity: "base", numeric: true });
+        };
+
+        const ip = (x, y) => this.ipNumber(x.ip) - this.ipNumber(y.ip) || 0;
+
+        switch (this.view.sort) {
+            case "name": return name(a, b) || ip(a, b);
+            case "ip": return ip(a, b) || name(a, b);
+            case "usage": return (b.usage || 0) - (a.usage || 0) || name(a, b);
+            case "interface": return String(a.interface || "~").localeCompare(String(b.interface || "~")) || name(a, b);
+            default: return (this.STATE_ORDER[a.state] ?? 4) - (this.STATE_ORDER[b.state] ?? 4) || name(a, b);
+        }
+
+    },
+
+    renderTable() {
+
+        const shown = this.clients.filter(client => this.matches(client)).sort((a, b) => this.compare(a, b));
+
         clientTable.innerHTML = "";
 
-        data.clients.forEach(client => {
+        shown.forEach(client => {
 
             const row = document.createElement("tr");
 
             // Blocked devices may have no IP; select by MAC.
             if (this.selected === client.mac) {
                 row.classList.add("selected");
-                this.currentClient = client;
             }
 
             const badge = client.blocked
@@ -113,10 +207,70 @@ window.Page.clients = {
 
         });
 
-        // Keep the open inspector in sync with live data.
-        if (this.currentClient) {
-            this.renderInspector();
+        if (!shown.length) {
+
+            const row = document.createElement("tr");
+
+            row.className = "empty-row";
+            row.innerHTML = `<td colspan="5">${this.clients.length ? "No devices match." : "No devices yet."}</td>`;
+
+            clientTable.appendChild(row);
+
         }
+
+        const filtered = this.view.search || this.view.filter !== "all";
+
+        clientCount.textContent = filtered
+            ? `Showing ${shown.length} of ${this.clients.length} device${this.clients.length === 1 ? "" : "s"}.`
+            : `${this.clients.length} device${this.clients.length === 1 ? "" : "s"}.`;
+
+    },
+
+    loadView() {
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(this.VIEW_KEY) || "{}");
+            if ([...clientFilterInput.options].some(o => o.value === saved.filter)) this.view.filter = saved.filter;
+            if ([...clientSortInput.options].some(o => o.value === saved.sort)) this.view.sort = saved.sort;
+        } catch {}
+
+        clientFilterInput.value = this.view.filter;
+        clientSortInput.value = this.view.sort;
+
+    },
+
+    saveView() {
+
+        // The search is not kept: an old search hiding devices confuses.
+        try {
+            localStorage.setItem(this.VIEW_KEY, JSON.stringify({ filter: this.view.filter, sort: this.view.sort }));
+        } catch {}
+
+    },
+
+    initView() {
+
+        this.loadView();
+
+        ChardsoftSelect.enhance(clientFilterInput);
+        ChardsoftSelect.enhance(clientSortInput);
+
+        clientSearchInput.addEventListener("input", () => {
+            this.view.search = clientSearchInput.value.trim();
+            this.renderTable();
+        });
+
+        clientFilterInput.onchange = () => {
+            this.view.filter = clientFilterInput.value;
+            this.saveView();
+            this.renderTable();
+        };
+
+        clientSortInput.onchange = () => {
+            this.view.sort = clientSortInput.value;
+            this.saveView();
+            this.renderTable();
+        };
 
     },
 
@@ -808,6 +962,8 @@ window.Page.clients = {
     },
 
     init() {
+
+        this.initView();
 
         speedDevice.onclick = () => this.openSpeedModal();
         closeSpeedModal.onclick = () => this.closeSpeedModal();

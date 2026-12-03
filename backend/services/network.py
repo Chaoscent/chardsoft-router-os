@@ -1555,22 +1555,83 @@ def apply_lan_config(
 # Client intelligence
 # -------------------------------------------------------------------
 
-def lookup_hostname(ip):
+# Names dnsmasq knows for addresses without a lease name: {ip: (name, time)}.
+_ptr_cache = {}
 
-    output = run([
-        "getent",
-        "hosts",
-        ip
-    ])
+PTR_CACHE_SECONDS = 300
 
-    if output:
 
-        parts = output.split()
+def local_names():
+    """
+    ({MAC: name}, {IP: name}) from the router's own DHCP: the names
+    devices sent with their lease, and the reservations' hostnames.
+    """
 
-        if len(parts) >= 2:
-            return parts[1]
+    from services import dhcp
 
-    return "Unknown"
+    by_mac, by_ip = {}, {}
+
+    try:
+        for reservation in dhcp.get_dhcp_settings()["reservations"]:
+            if reservation.get("hostname"):
+                by_mac[reservation["mac"].upper()] = reservation["hostname"]
+                by_ip[reservation["ip"]] = reservation["hostname"]
+    except Exception:
+        pass
+
+    # A name the device sends itself comes first.
+    try:
+        for lease in dhcp.get_dhcp_leases():
+            if lease["hostname"]:
+                by_mac[lease["mac"]] = lease["hostname"]
+                by_ip[lease["ip"]] = lease["hostname"]
+    except Exception:
+        pass
+
+    return by_mac, by_ip
+
+
+def lookup_hostname(ip, names=None, mac=""):
+    """
+    A device's name: its DHCP lease or reservation, else what the
+    router's own dnsmasq answers for its address (static devices in
+    /etc/hosts or DNS records). Not the system resolver: that asks the
+    modem or ISP, which know nothing of the LAN (every device showed
+    "Unknown", one slow lookup each).
+    """
+
+    by_mac, by_ip = names if names is not None else local_names()
+
+    name = by_mac.get(str(mac).upper()) or by_ip.get(ip)
+
+    if name:
+        return name
+
+    cached = _ptr_cache.get(ip)
+
+    if cached and time.time() - cached[1] < PTR_CACHE_SECONDS:
+        return cached[0]
+
+    name = "Unknown"
+
+    try:
+
+        from services.dns import dns_query
+
+        reverse = ipaddress.ip_address(ip).reverse_pointer
+        result = dns_query(reverse, "PTR", timeout=0.3)
+
+        for answer in result.get("answers", []):
+            if answer.get("type") == "PTR" and answer.get("value"):
+                name = str(answer["value"]).rstrip(".").split(".")[0] or "Unknown"
+                break
+
+    except Exception:
+        pass
+
+    _ptr_cache[ip] = (name, time.time())
+
+    return name
 
 
 def lookup_vendor(mac):
@@ -1596,6 +1657,9 @@ def get_clients():
 
     if not output:
         return clients
+
+    # Read once for all devices, not once per device.
+    names = local_names()
 
     for line in output.splitlines():
 
@@ -1635,7 +1699,7 @@ def get_clients():
         clients.append({
 
             "hostname":
-                alias or lookup_hostname(ip),
+                alias or lookup_hostname(ip, names, mac),
 
             "ip":
                 ip,
