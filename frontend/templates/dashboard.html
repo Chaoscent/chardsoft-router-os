@@ -237,7 +237,7 @@
 
         <div class="card">
             <span>RAM usage</span>
-            <div class="card-value" data-field="ram">--</div>
+            <div class="card-value ram-value" data-field="ram">--</div>
         </div>
 
         <div class="card">
@@ -266,6 +266,7 @@
         </button>
         <span class="widget-edit-name"></span>
         <span class="widget-edit-width"></span>
+        <button class="secondary-btn widget-edit-option hidden" type="button"></button>
         <button class="icon-btn widget-edit-hide" type="button">
             <span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/x.svg') }})" aria-hidden="true"></span>
         </button>
@@ -290,6 +291,10 @@
 
             <div class="layout-interface">
                 <select class="setting-input" aria-label="Interface"></select>
+            </div>
+
+            <div class="layout-ram">
+                <select class="setting-input" aria-label="RAM usage shown as"></select>
             </div>
 
             <div class="layout-width">

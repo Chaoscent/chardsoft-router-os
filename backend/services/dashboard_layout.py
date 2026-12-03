@@ -24,6 +24,9 @@ INTERFACE_RE = re.compile(r"^[A-Za-z0-9_.@-]{0,15}$")
 
 ID_RE = re.compile(r"^[a-z0-9-]{1,32}$")
 
+# The System widget's RAM: "percent" (45.2%) or "used" (1.2 GB / 7.9 GB).
+RAM_MODES = ("percent", "used")
+
 
 DEFAULT_LAYOUT = [
     {"id": "summary", "type": "summary", "width": 12, "hidden": False},
@@ -31,7 +34,7 @@ DEFAULT_LAYOUT = [
     {"id": "usage", "type": "usage", "width": 6, "hidden": False},
     {"id": "traffic-wan", "type": "traffic", "width": 9, "hidden": False, "interface": ""},
     {"id": "interfaces", "type": "interfaces", "width": 3, "hidden": False},
-    {"id": "system", "type": "system", "width": 12, "hidden": False},
+    {"id": "system", "type": "system", "width": 12, "hidden": False, "ram": "percent"},
 ]
 
 
@@ -94,6 +97,15 @@ def validate_layout(layout):
                 raise ValueError("Invalid interface name.")
 
             entry["interface"] = interface
+
+        if kind == "system":
+
+            ram = widget.get("ram", "percent")
+
+            if ram not in RAM_MODES:
+                raise ValueError("Invalid RAM display.")
+
+            entry["ram"] = ram
 
         clean.append(entry)
 

@@ -58,6 +58,12 @@ window.Page.dashboard = {
         gnss: [3, 4, 6, 8, 12]
     },
 
+    // The System widget's RAM: value for the select, label.
+    RAM_MODES: [
+        { value: "percent", label: "RAM in %" },
+        { value: "used", label: "RAM in GB" }
+    ],
+
     WIDTH_LABELS: {
         3: "Quarter",
         4: "Third",
@@ -182,6 +188,7 @@ window.Page.dashboard = {
             const item = { widget, element };
 
             if (widget.type === "traffic") this.setUpGraph(item);
+            if (widget.type === "system") this.setUpSystem(item);
             if (widget.type === "status") this.setUpStatus(item);
             if (this.editing) this.addEditChrome(item);
 
@@ -258,6 +265,18 @@ window.Page.dashboard = {
         if (data.in_view) parts.push(`${data.heard} of ${data.in_view} satellites heard`);
 
         widget.querySelector(".gnss-detail").textContent = parts.join(" · ");
+
+    },
+
+
+    /** RAM as a percentage or as used of total, as the widget says. */
+    setUpSystem(item) {
+
+        const ram = item.element.querySelector(".ram-value");
+        const used = item.widget.ram === "used";
+
+        ram.dataset.field = used ? "ram_used" : "ram";
+        ram.title = used ? "Used of total (the page cache is not counted)" : "";
 
     },
 
@@ -1075,6 +1094,22 @@ window.Page.dashboard = {
         hide.setAttribute("aria-label", `${verb} ${name}`);
         hide.onclick = () => this.hideWidget(widget);
 
+        // The System widget: RAM in % or in GB, one click to switch.
+        if (widget.type === "system") {
+
+            const option = chrome.querySelector(".widget-edit-option");
+            const current = widget.ram === "used" ? "used" : "percent";
+
+            option.classList.remove("hidden");
+            option.textContent = this.RAM_MODES.find(m => m.value === current).label;
+            option.title = "Show RAM usage as a percentage or as used of total";
+            option.onclick = () => {
+                widget.ram = current === "used" ? "percent" : "used";
+                this.renderEditing();
+            };
+
+        }
+
         item.grip.addEventListener("pointerdown", event => this.startDrag(event, item));
         item.grip.addEventListener("keydown", event => this.moveByKey(event, item));
 
@@ -1594,6 +1629,23 @@ window.Page.dashboard = {
             } else {
 
                 interfaceBox.remove();
+
+            }
+
+            const ramBox = row.querySelector(".layout-ram");
+
+            if (widget.type === "system") {
+
+                const select = ramBox.querySelector("select");
+
+                ChardsoftSelect.enhance(select);
+                this.fillSelect(select, this.RAM_MODES, widget.ram === "used" ? "used" : "percent");
+
+                select.onchange = () => { widget.ram = select.value; };
+
+            } else {
+
+                ramBox.remove();
 
             }
 

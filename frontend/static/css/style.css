@@ -2363,7 +2363,8 @@ td.mono{
     margin-left:auto;
 }
 
-.layout-interface{
+.layout-interface,
+.layout-ram{
     width:150px;
 }
 
@@ -2518,6 +2519,14 @@ td.mono{
     white-space:nowrap;
 }
 
+.widget-edit-option{
+    flex:none;
+    height:var(--control-height-sm);
+    min-height:0;
+    padding:0 var(--space-2);
+    font-size:var(--text-xs);
+}
+
 .widget-edit-hide{
     flex:none;
     width:var(--control-height-sm);
@@ -2604,6 +2613,7 @@ td.mono{
     }
 
     .layout-interface,
+    .layout-ram,
     .layout-width{
         flex:1 1 0;
         min-width:0;

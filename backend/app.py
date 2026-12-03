@@ -98,6 +98,8 @@ from services.system import (
 
         get_ram,
 
+        get_ram_used,
+
         get_cpu_load,
 
         reboot_system,
@@ -1170,6 +1172,9 @@ def dashboard_api():
                 "cpu_temp": get_cpu_temp(),
 
                 "ram": get_ram(),
+
+                # The same, absolute (the System widget's choice).
+                "ram_used": get_ram_used(),
 
                 "time": get_time(),
 

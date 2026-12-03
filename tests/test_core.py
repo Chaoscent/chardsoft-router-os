@@ -230,6 +230,27 @@ class LayoutTests(unittest.TestCase):
             with self.assertRaises(ValueError, msg=repr(layout)[:80]):
                 dashboard_layout.validate_layout(layout)
 
+    def test_ram_display(self):
+        layout = dashboard_layout.default_layout()
+        system = next(w for w in layout if w["type"] == "system")
+        self.assertEqual(system["ram"], "percent")
+
+        system["ram"] = "used"
+        self.assertEqual(next(w for w in dashboard_layout.validate_layout(layout) if w["type"] == "system")["ram"], "used")
+
+        # Saved before the option existed: percent.
+        del system["ram"]
+        self.assertEqual(next(w for w in dashboard_layout.validate_layout(layout) if w["type"] == "system")["ram"], "percent")
+
+        system["ram"] = "bytes"
+        with self.assertRaises(ValueError):
+            dashboard_layout.validate_layout(layout)
+
+    def test_ram_used_text(self):
+        from services import system as system_service
+        self.assertEqual(system_service.format_memory(512 * 1024 ** 2), "512 MB")
+        self.assertEqual(system_service.format_memory(int(7.9 * 1024 ** 3)), "7.9 GB")
+
     def test_unknown_keys_are_dropped(self):
         layout = self.valid(evil="<script>")
         self.assertNotIn("evil", dashboard_layout.validate_layout(layout)[1])

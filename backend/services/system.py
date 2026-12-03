@@ -109,6 +109,26 @@ def get_ram():
     return f"{psutil.virtual_memory().percent:.1f}%"
 
 
+def format_memory(size):
+    """Bytes as "512 MB" or "1.2 GB" (powers of 1024, as free shows them)."""
+
+    if size >= 1024 ** 3:
+        return f"{size / 1024 ** 3:.1f} GB"
+
+    return f"{size / 1024 ** 2:.0f} MB"
+
+
+def get_ram_used():
+    """
+    "1.2 GB / 7.9 GB": used as in the percentage (all but what is
+    available, so the page cache does not count as used).
+    """
+
+    memory = psutil.virtual_memory()
+
+    return f"{format_memory(memory.total - memory.available)} / {format_memory(memory.total)}"
+
+
 # Primes psutil: the first non-blocking reading is always 0.
 psutil.cpu_percent(interval=None)
 
