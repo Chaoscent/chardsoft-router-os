@@ -150,7 +150,7 @@ class HotplugTests(unittest.TestCase):
         wifi_hotplug.check()
         with mock.patch.object(wifi, "max_access_points", lambda name: 0):
             self.plug("wlan2", OTHER)
-        self.assertTrue(any(level == "warning" and "cannot send" in m for level, _, m in self.events))
+        self.assertTrue(any(level == "warning" and "access point mode" in m for level, _, m in self.events))
 
     def test_another_adapter_under_the_name_stays_off(self):
         self.plug("wlan1", AXML)

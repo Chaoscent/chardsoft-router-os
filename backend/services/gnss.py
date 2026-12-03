@@ -544,7 +544,7 @@ def apply():
     location = read_location(index)
 
     if on and location is not None and not can_receive(location):
-        return False, "This modem has no GNSS receiver that ModemManager can use."
+        return False, "This modem has no GNSS receiver supported by ModemManager."
 
     ok, out = switch(index, on, location)
 
@@ -554,7 +554,7 @@ def apply():
     if on:
         start_watch()
 
-    return True, "GNSS on. The first position can take a few minutes." if on else "GNSS off."
+    return True, "GNSS enabled. The first fix can take a few minutes." if on else "GNSS off."
 
 
 # ------------------------------------------------------------------
@@ -710,7 +710,7 @@ def describe(state, settings, location, has_modem, now):
         return {**view, "level": "no_modem", "message": "No modem found."}
 
     if location is not None and location["capabilities"] and not can_receive(location):
-        return {**view, "level": "unsupported", "message": "This modem has no GNSS receiver that ModemManager can use."}
+        return {**view, "level": "unsupported", "message": "This modem has no GNSS receiver supported by ModemManager."}
 
     if not settings["enabled"]:
         return view
@@ -722,7 +722,7 @@ def describe(state, settings, location, has_modem, now):
         return {**view, "level": "starting", "message": f"Waiting for the receiver's NMEA port ({location['port_error']})."}
 
     if state is None:
-        return {**view, "level": "starting", "message": "Starting the receiver. The first sentences take a few seconds."}
+        return {**view, "level": "starting", "message": "Starting the receiver; NMEA data follows within a few seconds."}
 
     in_view = sum(c["in_view"] for c in state["constellations"].values())
     heard = sum(c["heard"] for c in state["constellations"].values())
@@ -765,8 +765,8 @@ def describe(state, settings, location, has_modem, now):
 
     if not heard:
         return {**view, "level": "searching",
-                "message": "No satellites heard yet. The modem needs an antenna on its GNSS port, "
-                           "and a window or the open sky; indoors it often hears nothing."}
+                "message": "No satellites received yet. The modem needs an antenna on its GNSS port "
+                           "and a view of the sky; reception indoors is often poor."}
 
     return {**view, "level": "searching",
             "message": f"Searching: {heard} satellite{'s' if heard != 1 else ''} heard, no position yet. "

@@ -110,7 +110,7 @@ def _clean_schedule(rule):
         raise ValueError("Times look like 22:00.")
 
     if start == end:
-        raise ValueError("An offline time must end at another time than it starts.")
+        raise ValueError("Start and end of an offline time must differ.")
 
     return {
         "days": sorted(set(days)),
@@ -297,7 +297,7 @@ def device_state(device, now_ts=None):
         return state
 
     if not clock:
-        return {**state, "label": "Allowed (offline times wait until the router's clock is set)"}
+        return {**state, "label": "Allowed (offline times apply once the router's clock is set)"}
 
     end = current_window(schedules, now)
 
@@ -512,7 +512,7 @@ def pause(mac, choice, name=""):
         return transaction.result(False, "Choose how long to pause.")
 
     if until != -1 and not clock_is_set():
-        return transaction.result(False, "The router's clock is not set yet. Pause until you resume instead.")
+        return transaction.result(False, "The router's clock is not set yet. Choose \"Until I resume it\" instead.")
 
     devices = get_settings()["devices"]
     device = _entry(devices, mac, _name(name))

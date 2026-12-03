@@ -306,7 +306,7 @@ def ensure_tool():
         return False, f"The pmtiles tool could not be downloaded: {e}"
 
     if hashlib.sha256(archive).hexdigest() != digest:
-        return False, "The pmtiles tool did not match its checksum; it was not used."
+        return False, "The pmtiles tool failed checksum verification and was not used."
 
     try:
         with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:

@@ -136,7 +136,7 @@ def _kbit(value):
         raise ValueError("Invalid speed limit.")
 
     if value != 0 and not MIN_KBIT <= value <= MAX_KBIT:
-        raise ValueError("Speed limits go from 0.1 to 10000 Mbit/s.")
+        raise ValueError("Speed limits must be between 0.1 and 10000 Mbit/s.")
 
     return value
 
@@ -303,15 +303,15 @@ def mbit_to_kbit(value):
     try:
         mbit = float(value)
     except (TypeError, ValueError):
-        raise ValueError("Speed limits are numbers in Mbit/s.")
+        raise ValueError("Speed limits must be numbers in Mbit/s.")
 
     if mbit != mbit or mbit < 0 or mbit > MAX_KBIT / 1000:
-        raise ValueError("Speed limits go from 0.1 to 10000 Mbit/s.")
+        raise ValueError("Speed limits must be between 0.1 and 10000 Mbit/s.")
 
     kbit = int(round(mbit * 1000))
 
     if kbit and kbit < MIN_KBIT:
-        raise ValueError("Speed limits go from 0.1 to 10000 Mbit/s.")
+        raise ValueError("Speed limits must be between 0.1 and 10000 Mbit/s.")
 
     return kbit
 
@@ -388,7 +388,7 @@ def device_state(settings, mac, guest=False):
 
         pair = {"down": entry["down"], "up": entry["up"]}
         mode = "own" if pair["down"] or pair["up"] else "none"
-        label = describe(pair) if mode == "own" else "No limit (this device)"
+        label = describe(pair) if mode == "own" else "No limit (exempt)"
 
         return {"mode": mode, "group": None, "group_name": None, **pair, "label": label}
 

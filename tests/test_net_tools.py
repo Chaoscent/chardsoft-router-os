@@ -114,9 +114,9 @@ class PingTests(unittest.TestCase):
         self.assertIn("2 of 4 answers lost", r["summary"])
 
     def test_no_answer_and_bad_name(self):
-        self.assertIn("No answer", nt.explain_ping(nt.parse_ping(PING_NONE), PING_NONE)["summary"])
+        self.assertIn("No response", nt.explain_ping(nt.parse_ping(PING_NONE), PING_NONE)["summary"])
         out = "ping: nope.invalid: Name or service not known"
-        self.assertIn("could not be found", nt.explain_ping(nt.parse_ping(out), out)["summary"])
+        self.assertIn("Host not found", nt.explain_ping(nt.parse_ping(out), out)["summary"])
 
 
 class TracerouteTests(unittest.TestCase):

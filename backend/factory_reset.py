@@ -217,4 +217,4 @@ def factory_reset(username, password):
 
     threading.Thread(target=run_reset, name="factory-reset", daemon=True).start()
 
-    return True, "Erasing all settings. The router reboots in a moment."
+    return True, "Erasing all settings. The router will reboot shortly."

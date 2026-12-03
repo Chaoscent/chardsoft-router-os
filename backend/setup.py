@@ -93,22 +93,22 @@ def _modem_problem(data):
     """(verdict, message) for a modem WAN that is not online, or None."""
 
     if data["state"] == "absent":
-        return "no_modem", "No modem was found. Plug in the modem (or use Ethernet as the internet connection on the Network page)."
+        return "no_modem", "No modem found. Connect a modem, or use Ethernet as the internet connection (Network page)."
 
     if data["state"] == "no_modemmanager":
-        return "no_modemmanager", "A modem is plugged in, but ModemManager is not installed. Run the installer again."
+        return "no_modemmanager", "A modem is connected, but ModemManager is not installed. Run the installer again."
 
     if data["state"] == "not_ready":
         return "modem_starting", "The modem is starting. Check again in a minute."
 
     if data.get("lock") in ("sim-pin", "ph-sim-pin", "ph-net-pin"):
-        return "sim_pin", "The SIM card waits for its PIN. Enter it on the Modem page after setup."
+        return "sim_pin", "The SIM requires a PIN. Enter it on the Modem page after setup."
 
     if data.get("lock") == "sim-puk":
-        return "sim_blocked", "The SIM card is blocked. Unblock it with its PUK in a phone first."
+        return "sim_blocked", "The SIM is blocked. Enter the PUK on the Modem page after setup."
 
     if data.get("connection") != "activated":
-        return "data_off", "The modem is ready. Switch on mobile data on the Modem page after setup."
+        return "data_off", "The modem is ready. Enable mobile data on the Modem page after setup."
 
     return None
 
@@ -156,7 +156,7 @@ def get_internet_check():
     elif problem:
         verdict, message = problem
     else:
-        verdict, message = "offline", "The connection is up, but the internet cannot be reached yet."
+        verdict, message = "offline", "The connection is up, but the internet is not reachable yet."
 
     result.update(verdict=verdict, message=message)
 

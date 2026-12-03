@@ -197,7 +197,7 @@ def can_reboot():
     ok, _ = run_command(["sudo", "-n", "-l", *privileged(["systemctl", "reboot"])[2:]])
 
     if not ok:
-        return False, "The app is not allowed to reboot (passwordless sudo for systemctl is missing)."
+        return False, "The app is not permitted to reboot (passwordless sudo for systemctl is missing)."
 
     return True, "OK"
 

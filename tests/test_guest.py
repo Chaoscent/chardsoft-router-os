@@ -72,7 +72,7 @@ class MainPasswordTests(Radios):
     def test_missing_password_is_named(self):
         ok, message = wifi.validate_network({**network(), "password": ""})
         self.assertFalse(ok)
-        self.assertIn("password is missing", message)
+        self.assertIn("Enter a Wi-Fi password", message)
 
     def test_short_password_says_the_length(self):
         ok, message = wifi.validate_network({**network(), "password": "short"})

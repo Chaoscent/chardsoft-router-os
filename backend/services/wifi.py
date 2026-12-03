@@ -593,7 +593,7 @@ def validate_network(data, settings=None):
     password = str(net.get("password") or "")
 
     if security != "open" and not password:
-        return False, "The Wi-Fi password is missing: enter one (8-63 characters), or choose Open as security."
+        return False, "Enter a Wi-Fi password (8-63 characters) or set security to Open."
 
     if security != "open" and not PASSPHRASE_RE.fullmatch(password):
         return False, (
@@ -650,7 +650,7 @@ def validate_network(data, settings=None):
         return False, "Country must be a two-letter code, e.g. US or DE."
 
     if enabled and not country:
-        return False, "Set the country first: it decides which channels are allowed."
+        return False, "Set the country first; it determines the allowed channels."
 
     bridged = bridges_interface(interface)
 
@@ -737,16 +737,16 @@ def validate_guest(net, interface, enabled, band, main_ssid, settings):
         return True, clean
 
     if not enabled:
-        return False, "Turn on the main network of this radio first: the guest network runs next to it."
+        return False, "Enable the main network of this radio first; the guest network runs alongside it."
 
     if not ssid.strip():
         return False, "Guest network: the name cannot be empty."
 
     if ssid == main_ssid:
-        return False, "The guest network needs a name of its own."
+        return False, "The guest network needs a different name."
 
     if security != "open" and not password:
-        return False, "Guest network: enter a password, or choose Open."
+        return False, "Guest network: enter a password or set security to Open."
 
     if band == "6" and security != "wpa3":
         return False, "Guest network: 6 GHz requires WPA3 Personal."
@@ -756,7 +756,7 @@ def validate_guest(net, interface, enabled, band, main_ssid, settings):
     if limit is not None and limit < 2:
         return False, (
             f"{interface} can only send one network at a time, so there is no room for a guest network. "
-            "A USB Wi-Fi adapter can run it on its own radio."
+            "A USB Wi-Fi adapter can provide it on a separate radio."
         )
 
     ok, result = validate_address(clean["address"], clean["prefix"], guest_interface(interface),

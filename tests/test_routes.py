@@ -87,7 +87,7 @@ class ParseTests(unittest.TestCase):
         self.assertIsNone(routes.parse_route(""))
 
     def test_explain(self):
-        self.assertIn("not on any network", routes.explain("Error: Nexthop has invalid gateway."))
+        self.assertIn("not in any network", routes.explain("Error: Nexthop has invalid gateway."))
         self.assertIn("does not exist", routes.explain('Cannot find device "wg0"'))
 
 
@@ -166,7 +166,7 @@ class SyncTests(unittest.TestCase):
         states = {r["destination"]: (r["state"], r["detail"]) for r in status["routes"]}
         self.assertEqual(states["10.20.0.0/16"][0], "off")
         self.assertEqual(states["10.30.0.0/16"][0], "waiting")
-        self.assertIn("not on any network", states["10.30.0.0/16"][1])
+        self.assertIn("not in any network", states["10.30.0.0/16"][1])
         self.assertEqual(ip.table, {})
 
 

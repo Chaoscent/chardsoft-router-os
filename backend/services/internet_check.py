@@ -96,17 +96,17 @@ def modem_step(data):
     label = "Modem"
 
     if data["state"] == "absent":
-        return step("modem", label, False, "No modem found. Plug it in, or use Ethernet as the internet connection.",
+        return step("modem", label, False, "No modem found. Connect one, or use Ethernet (WAN) as the internet connection.",
                     link("Network page", "#/network"))
 
     if data["state"] == "no_modemmanager":
-        return step("modem", label, False, "A modem is plugged in, but ModemManager is missing. Run the installer again.")
+        return step("modem", label, False, "A modem is connected, but ModemManager is missing. Run the installer again.")
 
     if data["state"] == "not_ready":
         return step("modem", label, False, "The modem is starting. This takes up to a minute.")
 
     if data.get("lock") == "sim-puk":
-        return step("modem", label, False, "The SIM is blocked. Unblock it with its PUK in a phone, then put it back.")
+        return step("modem", label, False, "The SIM is blocked. Enter the PUK on the Modem page.")
 
     if data.get("lock") in ("sim-pin", "ph-sim-pin", "ph-net-pin"):
         return step("modem", label, False, "The SIM waits for its PIN.", link("Enter PIN", "#/modem"))
@@ -118,11 +118,11 @@ def modem_step(data):
         return step("modem", label, False, "Mobile data is connecting.")
 
     if data.get("connection") != "activated":
-        return step("modem", label, False, "Mobile data is on, but not connected. A restart of the modem often helps.",
+        return step("modem", label, False, "Mobile data is enabled but not connected. Restarting the modem often helps.",
                     fix_button("restart_modem", "Restart modem"))
 
     if data.get("data_dropped"):
-        return step("modem", label, False, "The modem is connected but drops everything it receives.",
+        return step("modem", label, False, "The modem is connected but discards all received data.",
                     fix_button("restart_modem", "Restart modem"))
 
     carrier = data.get("carrier") or "the carrier"
@@ -167,7 +167,7 @@ def run_check():
 
     if not settings["forwarding"] or not settings["nat"]:
         steps.append(step("sharing", "Sharing with your devices", False,
-                          "Forwarding or NAT is switched off, so devices cannot use the router's internet.",
+                          "Forwarding or NAT is disabled, so devices have no internet access.",
                           link("Firewall page", "#/firewall")))
     else:
         steps.append(step("sharing", "Sharing with your devices", True, "Forwarding and NAT are on."))
@@ -194,12 +194,12 @@ def run_check():
         # The router finds names, the DNS server it gives its devices
         # does not (no upstream servers, or they do not answer).
         steps.append(step("dns", "Names (DNS)", False,
-                          "The router finds names, but its DNS server for your devices does not, "
-                          "so websites do not open on them. Check the upstream servers.",
+                          "Name resolution works on the router, but not through its DNS server for your devices, "
+                          "so websites do not load on them. Check the upstream servers.",
                           link("DNS page", "#/dns")))
     else:
         steps.append(step("dns", "Names (DNS)", dns,
-                          "Names are found." if dns else "Names cannot be looked up, so websites do not open.",
+                          "Names are found." if dns else "DNS resolution fails, so websites do not load.",
                           None if dns or not (v4 or v6) else link("DNS page", "#/dns")))
 
     # 5. IPv4 for devices on an IPv6-only plan.
@@ -208,8 +208,8 @@ def run_check():
     if wanted is True:
         active = clat.is_active()
         steps.append(step("clat", "IPv4 for devices", active,
-                          "Your plan is IPv6 only; the router translates IPv4 for your devices." if active
-                          else "Your plan is IPv6 only, and the IPv4 translation (CLAT) is not running.",
+                          "Your mobile network is IPv6-only; IPv4 is translated for your devices (CLAT)." if active
+                          else "Your mobile network is IPv6-only, and the IPv4 translation (CLAT) is not running.",
                           None if active else fix_button("repair", "Repair")))
 
     # 6. Devices' route out.
@@ -217,7 +217,7 @@ def run_check():
         ok = wan_routing.verify()
         steps.append(step("lan_routing", "Route for your devices", ok,
                           f"Devices' traffic leaves through {wan}." if ok
-                          else "The route for your devices is out of date.",
+                          else "The route for LAN devices is outdated.",
                           None if ok else fix_button("repair", "Repair")))
 
     # The headline: the first problem, else online.
@@ -254,7 +254,7 @@ def fix(kind):
 
         if kind == "restart_modem":
             ok = modem_watchdog.reset_modem("restarted from the dashboard", automatic=False)
-            return (True, "The modem restarts. It reconnects within a minute.") if ok \
+            return (True, "Restarting the modem; it reconnects within a minute.") if ok \
                 else (False, "The modem could not be restarted.")
 
         if kind == "mobile_on":
@@ -269,7 +269,7 @@ def fix(kind):
 
         if kind == "resume":
             data_usage.resume()
-            return True, "Devices are online again until the next billing period."
+            return True, "Internet access restored until the next billing period."
 
         if kind == "repair":
             ok, message = routing.apply_routing()

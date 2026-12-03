@@ -128,7 +128,7 @@ def _start(interface):
     time.sleep(START_SETTLE)
 
     if not wifi.is_hostapd_running(interface):
-        return False, wifi.get_hostapd_error(interface) or "The access point stopped right after starting."
+        return False, wifi.get_hostapd_error(interface) or "The access point stopped immediately after starting."
 
     return True, message
 
@@ -145,7 +145,7 @@ def _announce(interface, mac):
         return
 
     if info["access_points"] == 0:
-        advice = "It cannot send a Wi-Fi network (no access point mode), so the router cannot use it."
+        advice = "It does not support access point mode and cannot be used."
         level = "warning"
     else:
         advice = "Set up its network on the Wi-Fi page."

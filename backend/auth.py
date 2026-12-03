@@ -158,7 +158,7 @@ def sign_out_device(sid):
     user = session.get("user")
 
     if not sid or sid == session.get("sid"):
-        return False, "This is the device you are using: use Sign out."
+        return False, "This is your current session; use Sign out instead."
 
     if not sessions.check(sid, user):
         return False, "That device is already signed out."
@@ -326,7 +326,7 @@ def enable_two_factor(username, secret, code):
     step = totp.matching_step(secret, code)
 
     if step is None:
-        return False, "Wrong code. Check the time on your phone and try the newest code."
+        return False, "Incorrect code. Check your phone's clock and use the current code."
 
     users = load_users()
 

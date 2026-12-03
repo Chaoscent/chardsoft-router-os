@@ -274,10 +274,10 @@ def choose_modem(device_id):
     if get_modem_settings()["enabled"]:
         ok, result = apply_modem_settings()
         message += " " + str(result)
-        log_event("modem", f"Modem chosen: {modem_name(target)}. {result}")
+        log_event("modem", f"Modem selected: {modem_name(target)}. {result}")
         return {"success": ok, "message": message}
 
-    log_event("modem", f"Modem chosen: {modem_name(target)}.")
+    log_event("modem", f"Modem selected: {modem_name(target)}.")
 
     return {"success": True, "message": message}
 
@@ -1236,7 +1236,7 @@ def unlock_sim(pin, remember=True, confirm=False):
         if not ok:
 
             if not code_was_wrong(output, before, retries_of(after_data.get("pin_retries"))):
-                return {"success": False, "message": "The modem did not take the PIN now. Try again in a moment."}
+                return {"success": False, "message": "The modem did not accept the PIN right now. Try again shortly."}
 
             return pin_failure("Wrong PIN.", after_data)
 
@@ -1294,7 +1294,7 @@ def auto_unlock():
                 auto_unlock_state["held"] = True
                 log_event(
                     "modem",
-                    "The SIM asks for its PIN with one attempt left: the saved PIN is not used. "
+                    "The SIM requires its PIN with one attempt left; the saved PIN is not used. "
                     "Enter it on the Modem page.",
                     level="warning"
                 )
@@ -1430,7 +1430,7 @@ def set_pin_lock(enabled, pin, remember=True, confirm=False):
         remember_pin(pin if enabled and remember else "")
 
     if enabled:
-        return {"success": True, "message": "PIN on: the SIM asks for it at every start."}
+        return {"success": True, "message": "PIN enabled: the SIM requires it at every start."}
 
     return {"success": True, "message": "PIN off."}
 
@@ -1516,7 +1516,7 @@ def unblock_sim(puk, new_pin, remember=True, confirm=False):
         if not ok:
 
             if not code_was_wrong(output, before, retries_of(after_data.get("puk_retries"))):
-                return {"success": False, "message": "The modem did not take the PUK now. Try again in a moment."}
+                return {"success": False, "message": "The modem did not accept the PUK right now. Try again shortly."}
 
             return pin_failure("Wrong PUK.", after_data, field="puk_retries")
 

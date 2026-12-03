@@ -231,7 +231,7 @@ def sanitize_wireguard(text):
             return False, "Every [Peer] needs PublicKey and AllowedIPs.", None
 
     if not any("Endpoint" in dict(p["items"]) for p in peers):
-        return False, "No [Peer] has an Endpoint to connect to.", None
+        return False, "No [Peer] has an Endpoint.", None
 
     return True, sections, dropped
 
@@ -899,7 +899,7 @@ def clear_stale_dns():
 
     if removed:
         from services.logs import log_event
-        log_event("vpn", f"Removed the DNS servers of a VPN tunnel that is no longer up ({', '.join(removed)}): the router's own DNS works again.", "warning")
+        log_event("vpn", f"Removed stale DNS servers of VPN tunnel {', '.join(removed)}; DNS resolution restored.", "warning")
 
     return removed
 
@@ -1040,7 +1040,7 @@ def set_kill_switch(profile_id, enabled):
         return False, "Profile not found."
 
     if enabled and not profile.get("full_tunnel"):
-        return False, "Turn on All traffic first: the kill switch only works with it."
+        return False, "Enable All traffic first; the kill switch requires it."
 
     profile["kill_switch"] = enabled
 

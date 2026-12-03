@@ -639,7 +639,7 @@ def decrypt_backup(raw, password):
         kdf = encryption["kdf"]
 
         if encryption["cipher"] != CIPHER or kdf.get("name") != "scrypt":
-            return False, "This backup uses an encryption this router does not know."
+            return False, "This backup uses an unsupported encryption method."
 
         # A forged header must not make the router spend minutes or
         # gigabytes on the key.
@@ -656,7 +656,7 @@ def decrypt_backup(raw, password):
     try:
         plain = AESGCM(_derive_key(password, salt, kdf)).decrypt(nonce, sealed, _header_bytes(header))
     except (InvalidTag, ValueError):
-        return False, "Wrong password, or the backup file was changed."
+        return False, "Incorrect password, or the backup file was modified."
 
     try:
         return True, json.loads(plain)
@@ -716,7 +716,7 @@ def parse_backup(raw, password=None):
         return False, "The backup is incomplete."
 
     if raw.get("checksum") != checksum(content):
-        return False, "The backup file was changed or damaged (checksum mismatch)."
+        return False, "The backup file was modified or is corrupt (checksum mismatch)."
 
     # Settings from an older Router OS are brought to this version's
     # format before they are checked and restored.
@@ -726,7 +726,7 @@ def parse_backup(raw, password=None):
     except ValueError as e:
         return False, str(e)
     except (TypeError, KeyError, AttributeError):
-        return False, "The backup's settings could not be updated to this version."
+        return False, "The backup's settings could not be migrated to this version."
 
     return True, raw
 

@@ -346,7 +346,7 @@ def sample():
         # The very first look finds every device "new": not worth a word.
         if not first:
             for mac in added:
-                log_event("clients", f"New device on your network: {names.get(mac) or mac}.", notify=True)
+                log_event("clients", f"New device connected: {names.get(mac) or mac}.", notify=True)
 
         slots = {mac: d["slot"] for mac, d in state["devices"].items()}
 

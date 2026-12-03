@@ -139,7 +139,7 @@ def add_key(text):
     key = parse_key(text)
 
     if not key or text.split()[0] not in KEY_TYPES:
-        return False, "That is not a public key. Paste the line from the .pub file, e.g. ssh-ed25519 AAAA... name"
+        return False, "Not a valid public key. Paste the contents of the .pub file, e.g. ssh-ed25519 AAAA... name"
 
     kind, blob, comment = key
     comment = re.sub(r"[^\w .@+:-]", "", comment)[:100]
@@ -174,7 +174,7 @@ def remove_key(print_):
     left = sum(1 for line in keep if parse_key(line))
 
     if left == 0 and get_status().get("password_login") is False:
-        return False, "This is the last key and password login is off: SSH would let nobody in. Turn password login on first."
+        return False, "This is the last key and password login is disabled, so nobody could log in via SSH. Enable password login first."
 
     try:
         _write_lines(keep)
@@ -232,7 +232,7 @@ def get_status():
 def set_password_login(on):
 
     if not on and not list_keys():
-        return False, "Add a key first: without password login, SSH only lets keys in."
+        return False, "Add a key first: without password login, SSH accepts keys only."
 
     content = (
         "# Chardsoft Router OS (System page): password login for SSH.\n"
@@ -277,5 +277,5 @@ def set_enabled(on):
     if not ok:
         return False, output or "SSH could not be changed."
 
-    return True, "SSH is on." if on else "SSH is off. Open SSH sessions stay until they end."
+    return True, "SSH is on." if on else "SSH disabled. Open sessions stay active until they end."
 

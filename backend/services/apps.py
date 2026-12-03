@@ -116,7 +116,7 @@ def cli_json(*args):
     try:
         return True, json.loads(output)
     except ValueError:
-        return False, "The App Manager gave an unexpected answer."
+        return False, "Unexpected response from the App Manager."
 
 
 # -------------------------------------------------------------------
@@ -368,7 +368,7 @@ def start_job(action, app_id, name, cmd, after=None, cleanup=None):
     with _job_lock:
 
         if _job and not _job["done"]:
-            return False, "Another app change is running. Wait until it is done."
+            return False, "Another app operation is in progress. Try again when it has finished."
 
         _job = {
             "id": int(time.time() * 1000),
@@ -533,7 +533,7 @@ def check_custom(data):
     definition = custom_definition(data)
 
     if not APP_ID_RE.fullmatch(definition["id"]):
-        return False, "Give the app a name (letters or digits)."
+        return False, "Enter an app name (letters and digits)."
 
     path = _definition_file(definition)
 
@@ -557,7 +557,7 @@ def add_custom(data, accept_risks=False):
     definition = custom_definition(data)
 
     if not APP_ID_RE.fullmatch(definition["id"]):
-        return False, "Give the app a name (letters or digits)."
+        return False, "Enter an app name (letters and digits)."
 
     path = _definition_file(definition)
 

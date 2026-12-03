@@ -107,7 +107,7 @@ def reset_modem(reason, automatic=True):
     elif ok:
         log_event("modem", f"Modem restarted automatically: {reason}. It reconnects within a minute.", notify=True)
     else:
-        log_event("modem", f"The modem's data link is stuck ({reason}), but restarting it failed: {output}", level="warning")
+        log_event("modem", f"The modem's data link stalled ({reason}), but the restart failed: {output}", level="warning")
 
     return ok
 

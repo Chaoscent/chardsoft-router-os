@@ -150,8 +150,8 @@ def get_update_info():
         "managed": managed,
         "can_update": managed and os.path.isfile(UPDATE_SCRIPT),
         "reason": None if managed else (
-            "Installed from an own clone: update it with git pull and install.sh."
-            if record else "No install record: install with install.sh to get updates here."
+            "Installed from a custom clone: update with git pull and install.sh."
+            if record else "No install record found: install with install.sh to enable updates here."
         ),
         "status": get_update_status()
     }
@@ -206,10 +206,10 @@ def check_for_update():
         data = _get_json(url)
     except urllib.error.HTTPError as error:
         if error.code == 403:
-            return False, "GitHub refused the check for now (rate limit). Try again in an hour."
+            return False, "GitHub rate limit reached. Try again in an hour."
         return False, f"GitHub answered {error.code}."
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
-        return False, "GitHub could not be reached. Is the router online?"
+        return False, "GitHub is unreachable. Check the router's internet connection."
 
     latest = data.get("sha") if isinstance(data, dict) else None
 
@@ -248,7 +248,7 @@ def start_update():
     info = get_update_info()
 
     if not info["can_update"]:
-        return False, info["reason"] or "The updater is not installed (run install.sh once)."
+        return False, info["reason"] or "The updater is not installed (run install.sh)."
 
     if (info["status"] or {}).get("state") == "running":
         return False, "An update is already running."
@@ -269,7 +269,7 @@ def set_channel(channel):
     info = get_update_info()
 
     if not info["can_update"]:
-        return False, info["reason"] or "The updater is not installed (run install.sh once)."
+        return False, info["reason"] or "The updater is not installed (run install.sh)."
 
     if not info["channel"]:
         return False, f"The branch {info['branch']} has no release channel."
@@ -278,7 +278,7 @@ def set_channel(channel):
         return True, "No change."
 
     if (info["status"] or {}).get("state") == "running":
-        return False, "An update is running; change the channel afterwards."
+        return False, "An update is in progress; change the channel afterwards."
 
     ok, result = run_command(privileged([UPDATE_SCRIPT, "channel", channel]))
 

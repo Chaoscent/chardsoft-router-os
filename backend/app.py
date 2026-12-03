@@ -4267,7 +4267,7 @@ def account_2fa_recovery_api():
         if not ok:
                 return jsonify({"success": False, "message": result}), 400
 
-        log_event("auth", f"New recovery codes made for {session['user']}.")
+        log_event("auth", f"New recovery codes generated for {session['user']}.")
 
         return jsonify({"success": True, "recovery_codes": result})
 

@@ -103,7 +103,7 @@ def is_allowed_address(address):
     interface = arrival_interface(address)
 
     if interface is None:
-        return False, "Your connection could not be traced to an interface."
+        return False, "Your connection could not be assigned to an interface."
 
     # The modem stays internet side even while eth0 is the WAN.
     if interface == get_wan_interface() or interface.startswith("wwan"):

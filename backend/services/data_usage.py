@@ -93,7 +93,7 @@ def validate_settings(data):
     day = data.get("billing_day", 1)
 
     if isinstance(day, bool) or not isinstance(day, int) or not 1 <= day <= 28:
-        return False, "The plan starts over on a day from 1 to 28."
+        return False, "The billing day must be between 1 and 28."
 
     warn = data.get("warn_percent", 80)
 
@@ -226,7 +226,7 @@ def _roll_period(state, today, settings):
 
     state.update(empty_state(start), history=history[:HISTORY_PERIODS], last=state["last"])
 
-    log_event("data", f"New billing period from {start.isoformat()}: the mobile data count starts at zero.", notify=True)
+    log_event("data", f"New billing period from {start.isoformat()}; mobile data count reset.", notify=True)
 
     return True
 
@@ -291,8 +291,8 @@ def _check_limit(state, settings):
         state["warned"] = True
 
         if settings["block_at_limit"]:
-            log_event("data", f"Data limit of {settings['limit_gb']} GB reached: devices on your network are offline "
-                              f"until the next period, or until you resume on the dashboard.", level="warning")
+            log_event("data", f"Data limit of {settings['limit_gb']} GB reached: internet access for devices stopped "
+                              f"until the next period or until resumed on the dashboard.", level="warning")
         else:
             log_event("data", f"Data limit of {settings['limit_gb']} GB reached.", level="warning")
 
@@ -505,7 +505,7 @@ def resume():
 
         _save(force=True)
 
-    log_event("data", "Internet resumed over the data limit until the next billing period.", level="warning")
+    log_event("data", "Internet access resumed beyond the data limit until the next billing period.", level="warning")
 
     sample()
 

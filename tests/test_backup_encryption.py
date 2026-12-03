@@ -63,7 +63,7 @@ class Encryption(unittest.TestCase):
         ok, message = backup.parse_backup(json.dumps(sealed), "wrong horse")
 
         self.assertFalse(ok)
-        self.assertIn("Wrong password", message)
+        self.assertIn("Incorrect password", message)
 
     def test_header_tampering_detected(self):
 

@@ -115,8 +115,8 @@ class RouteEventTests(unittest.TestCase):
         self.up = True
         routes.sync()
         self.assertEqual(self.messages(), [
-            "Your route to 10.20.0.0/16 works again.",
-            "Your route to 10.20.0.0/16 stopped working: The gateway is not on any network the router is connected to.",
+            "Route to 10.20.0.0/16 is up again.",
+            "Route to 10.20.0.0/16 is down: The gateway is not in any network connected to the router.",
         ])
         self.assertTrue(logs.get_events()[0].get("notify"))
 
@@ -146,7 +146,7 @@ class NewDeviceTests(unittest.TestCase):
 
         seen[0] = {"AA:BB:CC:DD:EE:01", "AA:BB:CC:DD:EE:02"}
         device_usage.sample()
-        self.assertEqual([e["message"] for e in logs.get_events()], ["New device on your network: Tablet."])
+        self.assertEqual([e["message"] for e in logs.get_events()], ["New device connected: Tablet."])
 
 
 if __name__ == "__main__":

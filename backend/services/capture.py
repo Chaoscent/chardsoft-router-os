@@ -60,13 +60,13 @@ def build_filter(options, viewer=None):
         try:
             parts.append(f"host {ipaddress.ip_address(host)}")
         except ValueError:
-            raise CaptureError("The device is an IP address, e.g. 192.168.1.20.")
+            raise CaptureError("Enter the device as an IP address, e.g. 192.168.1.20.")
 
     port = str(options.get("port") or "").strip()
 
     if port:
         if not port.isdigit() or not 1 <= int(port) <= 65535:
-            raise CaptureError("The port is a number from 1 to 65535.")
+            raise CaptureError("Port must be a number from 1 to 65535.")
         parts.append(f"port {int(port)}")
 
     protocol = str(options.get("protocol") or "")
@@ -80,7 +80,7 @@ def build_filter(options, viewer=None):
 
     if custom:
         if not FILTER_RE.fullmatch(custom) or custom.startswith("-"):
-            raise CaptureError("The capture filter has characters it cannot have.")
+            raise CaptureError("The capture filter contains invalid characters.")
         parts.append(f"({custom})")
 
     # The browser's own connection to the dashboard (and SSH) stays out.
@@ -194,7 +194,7 @@ def _stop(process):
 def start(options, viewer=None):
 
     if not available():
-        raise CaptureError("tcpdump is not installed (run install.sh once to add it).")
+        raise CaptureError("tcpdump is not installed (run install.sh to add it).")
 
     interface = str(options.get("interface") or "any")
 

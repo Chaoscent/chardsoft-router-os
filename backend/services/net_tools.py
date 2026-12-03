@@ -75,7 +75,7 @@ def clean_target(text):
         return target
 
     if target.startswith("-") or not HOST_RE.fullmatch(target):
-        raise ToolError("That is neither an IP address nor a host name.")
+        raise ToolError("Not a valid IP address or hostname.")
 
     return target.rstrip(".")
 
@@ -119,10 +119,10 @@ def clean_port(value):
     try:
         port = int(str(value).strip())
     except ValueError:
-        raise ToolError("The port is a number from 1 to 65535.")
+        raise ToolError("Port must be a number from 1 to 65535.")
 
     if not 1 <= port <= 65535:
-        raise ToolError("The port is a number from 1 to 65535.")
+        raise ToolError("Port must be a number from 1 to 65535.")
 
     return port
 
@@ -153,19 +153,19 @@ def name_problem(output):
 
     if "Name or service not known" in text or "unknown host" in text or "Temporary failure in name resolution" in text \
             or "No address associated" in text or "Cannot resolve" in text:
-        return "The name could not be found. Check the spelling, or try the name lookup."
+        return "Host not found. Check the spelling or use DNS lookup."
 
     if "Address family for hostname not supported" in text:
-        return "The name has no address of the chosen IP version."
+        return "The hostname has no address for the selected IP version."
 
     if "Network is unreachable" in text or "connect: Invalid argument" in text:
-        return "The router has no route to that address. With IPv6, the connection may have no IPv6."
+        return "No route to that address. For IPv6, the connection may not support IPv6."
 
     if "Cannot assign requested address" in text:
-        return "The chosen interface has no address of that IP version."
+        return "The selected interface has no address for that IP version."
 
     if "SO_BINDTODEVICE" in text or "Operation not permitted" in text:
-        return "The router may not send from that interface."
+        return "Sending from that interface is not permitted."
 
     return None
 
@@ -207,7 +207,7 @@ def explain_ping(data, output):
         return result(False, name_problem(output) or "The ping could not start.", **data)
 
     if not received:
-        return result(False, "No answer. The device is off or unreachable, or it ignores pings (many servers and phones do).",
+        return result(False, "No response. The host is offline, unreachable or ignores pings (common for servers and phones).",
                       **data)
 
     speed = f"{data['avg']:.0f} ms on average" if data["avg"] is not None and data["avg"] >= 1 \
@@ -251,7 +251,7 @@ def hop_note(address):
         return "Carrier network (shared addresses)"
 
     if ip.is_private:
-        return "Private network (your other router or the carrier's)"
+        return "Private network (local or carrier router)"
 
     return ""
 
@@ -308,11 +308,11 @@ def explain_traceroute(data, output):
     answered = [h for h in hops if h["address"]]
 
     if not answered:
-        return result(False, "No hop answered, not even the first. The internet connection seems down.", **data)
+        return result(False, "No hop responded, not even the first. The internet connection appears to be down.", **data)
 
     return result(False,
                   f"The last answer came from hop {answered[-1]['hop']} ({answered[-1]['address']}). "
-                  "Further routers stay silent: normal for many servers, so if the website works, all is well.",
+                  "Further hops do not respond. This is common; if the destination is reachable, there is no problem.",
                   "warning", **data)
 
 
@@ -324,7 +324,7 @@ def run_traceroute(target, family, interface):
         command += ["-i", interface]
 
     if not which("traceroute"):
-        raise ToolError("traceroute is not installed. Run the installer again.")
+        raise ToolError("traceroute is not installed. Run an update to install it.")
 
     code, output = execute(command + [target], timeout=TRACE_HOPS * 3)
 
@@ -400,7 +400,7 @@ def run_lookup(target, family):
                       addresses=addresses, names=[], raw=output or "(blocked)")
 
     if not addresses:
-        return result(False, "The name was not found. Check the spelling; if every name fails, the DNS server "
+        return result(False, "Name not found. Check the spelling; if all lookups fail, the DNS server "
                              "is unreachable (see the dashboard's internet check).",
                       addresses=[], names=[], raw=output or "(no answer)")
 
@@ -605,7 +605,7 @@ def iperf_problem(text, port):
     text = text or ""
 
     if "busy" in text:
-        return "The server is busy with another test. Try again in a minute, or use another server."
+        return "The server is busy with another test. Try again shortly or choose another server."
 
     if "Connection refused" in text:
         return f"Nothing answers on port {port} there: no iperf3 server runs (start one with iperf3 -s)."
@@ -614,7 +614,7 @@ def iperf_problem(text, port):
         return f"The server did not answer. A firewall may block port {port}, or no iperf3 server runs there."
 
     if "No route to host" in text:
-        return "The router has no way to that address."
+        return "No route to that address."
 
     return name_problem(text) or f"iperf3: {text}"
 
@@ -651,7 +651,7 @@ def over_mobile(address):
 def run_iperf(target, family, port, direction):
 
     if not which("iperf3"):
-        raise ToolError("iperf3 is not installed. Run the installer again.")
+        raise ToolError("iperf3 is not installed. Run an update to install it.")
 
     command = ["iperf3", "-c", target, "-p", str(port), "-t", str(IPERF_SECONDS), "-J",
                "--connect-timeout", "5000", *family_flag(family)]
@@ -783,7 +783,7 @@ def start_server():
             return server_status()
 
         if not which("iperf3"):
-            raise ToolError("iperf3 is not installed. Run the installer again.")
+            raise ToolError("iperf3 is not installed. Run an update to install it.")
 
         from services import firewall
 
@@ -878,7 +878,7 @@ def run_tool(data):
         direction = clean_direction(data.get("direction")) if tool == "iperf" else None
 
         if not _lock.acquire(blocking=False):
-            return {"ok": False, "error": "Another test is still running. Wait for it to finish."}
+            return {"ok": False, "error": "Another test is still running."}
 
         try:
 

@@ -343,11 +343,11 @@ def sync():
         working = {key_of(r) for r in wanted} - set(waiting)
 
         for key in sorted(_working & set(waiting)):
-            log_event("routes", f"Your route to {key[0]} stopped working: {waiting[key]}", "warning")
+            log_event("routes", f"Route to {key[0]} is down: {waiting[key]}", "warning")
             _lost.add(key)
 
         for key in sorted(_lost & working):
-            log_event("routes", f"Your route to {key[0]} works again.", notify=True)
+            log_event("routes", f"Route to {key[0]} is up again.", notify=True)
 
         # Deleted or switched-off routes are not "lost" any more.
         _lost.intersection_update(set(waiting))
@@ -367,10 +367,10 @@ def explain(output):
     text = (output or "").strip()
 
     if "Nexthop has invalid gateway" in text or "Network is unreachable" in text:
-        return "The gateway is not on any network the router is connected to."
+        return "The gateway is not in any network connected to the router."
 
     if "Cannot find device" in text:
-        return "The interface does not exist (unplugged, or the VPN is down)."
+        return "The interface does not exist (disconnected, or the VPN is down)."
 
     if "No such device" in text or "Device for nexthop is not up" in text:
         return "The interface is down."
