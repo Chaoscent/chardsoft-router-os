@@ -458,7 +458,7 @@ Chardsoft Router OS Hardware Edition
 
 At v1, `VERSION` becomes `1.0.0`, the release branches are filled and the installers, the redirect on chardsoft.com and GitHub's default branch switch to `release/*` (see PLAN.md).
 
-**Current version:** `0.1.0-alpha`.
+**Current version:** `0.9.0`.
 
 ---
 
