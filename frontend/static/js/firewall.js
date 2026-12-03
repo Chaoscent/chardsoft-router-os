@@ -288,7 +288,7 @@ window.Page.firewall = {
 
             const confirmed = await ChardsoftModal.confirm({
                 title: "Remove essential rules?",
-                subtitle: "Unless your own rules allow it, LAN devices lose DHCP, DNS and internet access, and this page may become unreachable while the firewall is on.",
+                subtitle: "Unless your own rules allow it, LAN devices lose DHCP, DNS and internet access, and the dashboard may become unreachable.",
                 confirmText: "Remove"
             });
 
@@ -345,8 +345,7 @@ window.Page.firewall = {
                 </label>
 
                 <p class="modal-note">
-                    Keeps SSH and this page reachable from the LAN, and lets
-                    LAN devices keep using DHCP, DNS and the internet.
+                    Keeps SSH and the dashboard reachable from the LAN and allows DHCP, DNS and internet access for LAN devices.
                 </p>
 
                 <ul class="modal-list">
@@ -510,14 +509,14 @@ window.Page.firewall = {
         if (forwarding && nat) {
 
             let text = clat && clat.active
-                ? `LAN devices reach the internet through ${wan}; ${wan} has IPv6 only, so their IPv4 is translated (CLAT).`
-                : `LAN devices reach the internet through ${wan}.`;
+                ? `LAN devices use ${wan}, which is IPv6-only; IPv4 is translated by the CLAT.`
+                : `LAN devices use ${wan} for internet access.`;
 
             if (ipv6.enabled) {
                 const lans = ipv6.lans.map(l => `${l.interface} ${l.network}`).join(", ");
                 text += ipv6.wan_address
                     ? ` IPv6 on: ${lans || "no LAN served by DHCP yet"}.`
-                    : ` IPv6 is on, but ${wan} has no IPv6 address: devices use IPv4.`;
+                    : ` IPv6 is enabled, but ${wan} has no IPv6 address; devices use IPv4.`;
             }
 
             return text;

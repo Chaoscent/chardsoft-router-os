@@ -153,7 +153,7 @@ const Setup = {
         const net = this.internet;
 
         if (!net) {
-            message.textContent = "The check did not answer. You can go on and look at it later.";
+            message.textContent = "The check did not respond. You can continue and check later.";
             return;
         }
 
@@ -229,10 +229,10 @@ const Setup = {
         reconnect.textContent =
             this.wifiEnabled()
                 ? viaSetupWifi
-                    ? `This device will lose the setup Wi-Fi when "${this.$("setupSsid").value}" starts. Join that network, then open ${this.dashboardUrl()}.`
+                    ? `This device disconnects from the setup Wi-Fi when "${this.$("setupSsid").value}" starts. Join that network, then open ${this.dashboardUrl()}.`
                     : `Devices on the setup Wi-Fi need to join "${this.$("setupSsid").value}" afterwards.`
                 : viaSetupWifi
-                    ? "This device is on the setup Wi-Fi, which turns off after setup. Connect it with an Ethernet cable to reach the dashboard, or go back and set up Wi-Fi now."
+                    ? "This device is connected to the setup Wi-Fi, which is turned off after setup. Use an Ethernet cable to reach the dashboard, or go back and set up Wi-Fi now."
                     : "";
 
         reconnect.classList.toggle("hidden", !reconnect.textContent);
@@ -316,7 +316,7 @@ const Setup = {
             : this.wifiEnabled()
                 ? `Wi-Fi "${ssid}" is on. Devices on the setup Wi-Fi need to join it.`
                 : this.info.via_setup_wifi
-                    ? `The setup Wi-Fi turns off now. Connect by Ethernet and open the router's address on port ${new URL(url).port}.`
+                    ? `The setup Wi-Fi is turning off. Connect via Ethernet and open the router's address on port ${new URL(url).port}.`
                     : "You are signed in.";
 
         document.querySelector(".setup-open").href = url;

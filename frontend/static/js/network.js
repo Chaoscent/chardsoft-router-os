@@ -502,7 +502,7 @@ window.Page.network = {
 
         this.$("networkModalTitle").textContent = "Apply network changes";
         this.$("networkModalIntro").textContent =
-            "You're about to change the selected interface configuration.";
+            "The following changes will be applied:";
 
         body.innerHTML = "";
 
@@ -616,8 +616,8 @@ window.Page.network = {
     // ------------------------------------------------------------
 
     ROLE_INFO: {
-        lan: "LAN port: devices plug in here. The modem is the internet uplink.",
-        wan: "WAN port: the internet comes in here instead of through the modem."
+        lan: "LAN port for local devices; the modem provides internet.",
+        wan: "WAN port: internet uplink instead of the modem."
     },
 
     addRoleToggle(header) {
@@ -684,8 +684,8 @@ window.Page.network = {
             role === "wan" ? "Switch eth0 to WAN" : "Switch eth0 to LAN";
 
         this.$("networkModalIntro").textContent = role === "wan"
-            ? "eth0 becomes the internet uplink. It gets its address from the network it is plugged into, and internet traffic leaves through it instead of the modem."
-            : "eth0 becomes a LAN port again with its previous LAN address. Internet traffic goes back to the modem.";
+            ? "eth0 becomes the internet uplink: it gets its address via DHCP from the connected network, and internet traffic uses it instead of the modem."
+            : "eth0 becomes a LAN port with its previous address; internet traffic returns to the modem.";
 
         const rows = role === "wan"
             ? [
@@ -864,8 +864,8 @@ window.Page.network = {
         });
 
         this.$("lanBridgeInfo").textContent = this.lanBridgeDraft
-            ? "The chosen ports share one network and one DHCP range."
-            : "Each port works on its own; Wi-Fi gets no LAN address.";
+            ? "Selected ports share one network and DHCP range."
+            : "Ports are configured individually; Wi-Fi has no LAN address.";
 
         const ip = this.$("lanIpInput");
         const subnet = this.$("lanSubnetInput");
@@ -923,7 +923,7 @@ window.Page.network = {
         if (bridged && !note) {
             note = document.createElement("p");
             note.className = "bridge-note";
-            note.textContent = "Port of the LAN bridge (br0). Its address is set in the LAN card below.";
+            note.textContent = "Member of the LAN bridge (br0); its address is set in the LAN card.";
             card.node.querySelector(".interface-header > div").appendChild(note);
         }
 
@@ -974,7 +974,7 @@ window.Page.network = {
 
         this.$("networkModalIntro").textContent = lan.bridge
             ? `The router's LAN address becomes ${lan.ip}. Devices get addresses in this network from DHCP.`
-            : "Ethernet and Wi-Fi go back to working on their own.";
+            : "Ethernet and Wi-Fi interfaces are configured individually again.";
 
         const rows = lan.bridge
             ? [
@@ -1014,7 +1014,7 @@ window.Page.network = {
 
             const warning = document.createElement("p");
             warning.className = "modal-note";
-            warning.textContent = "If eth0 is plugged into another router (your home network), switch eth0 to WAN first, or this connection will drop.";
+            warning.textContent = "If eth0 is connected to another router, switch eth0 to WAN first, otherwise this connection drops.";
             body.appendChild(warning);
 
         }

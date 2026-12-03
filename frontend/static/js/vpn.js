@@ -343,7 +343,7 @@ window.Page.vpn = {
                 <td>
                     ${this.badge(profile.connected, profile.connected ? "Connected" : "Disconnected")}
                     ${profile.kill_switch_blocking
-                        ? '<br><small class="kill-switch-note">Kill switch: LAN has no internet until the tunnel is back</small>' : ""}
+                        ? '<br><small class="kill-switch-note">Kill switch active: LAN has no internet until the tunnel reconnects</small>' : ""}
                 </td>
                 <td>
                     <button class="table-btn" data-action="full-tunnel">
@@ -352,7 +352,7 @@ window.Page.vpn = {
                     <button class="table-btn" data-action="kill-switch"
                         ${profile.full_tunnel ? "" : "disabled"}
                         title="${profile.full_tunnel
-                            ? "Stop LAN internet when the tunnel drops, instead of bypassing the VPN"
+                            ? "Block LAN internet access when the tunnel drops instead of bypassing the VPN"
                             : "Needs All traffic"}">
                         Kill switch ${profile.kill_switch ? "on" : "off"}
                     </button>
@@ -583,7 +583,7 @@ window.Page.vpn = {
         const confirmed = await ChardsoftModal.confirm({
             title: "Revoke device",
             subtitle: `${client.name}'s certificate will be revoked. ` +
-                "It cannot connect again, even with its saved profile.",
+                "It can no longer connect, even with its saved profile.",
             confirmText: "Revoke"
         });
 
@@ -686,7 +686,7 @@ window.Page.vpn = {
 
         body.innerHTML = `
             <p class="modal-note">
-                The config contains the tunnel's keys. Enter your password to show it.
+                The config contains the tunnel's private keys. Enter your password to view it.
             </p>
             <label class="modal-field">
                 <span>Your password</span>
@@ -813,7 +813,7 @@ window.Page.vpn = {
             const confirmed = await ChardsoftModal.confirm({
                 title: `Connect to ${profile.name}`,
                 subtitle: (others ? "The current VPN connection will be closed. " : "") +
-                    "All traffic from the router and your network will go through this VPN.",
+                    "All traffic from the router and your network will use this VPN.",
                 confirmText: "Connect"
             });
 

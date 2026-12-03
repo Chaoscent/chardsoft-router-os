@@ -9,27 +9,27 @@ window.Page.tools = {
     // What each tool is for, and handy targets.
     TOOLS: {
         ping: {
-            hint: "Checks whether a device or server answers, and how fast. Many servers and phones ignore pings, so no answer is not always a problem.",
+            hint: "Checks whether a host responds and measures latency. Many servers and phones ignore pings, so no response does not necessarily indicate a problem.",
             quick: [["1.1.1.1", "Internet (IPv4)"], ["2606:4700:4700::1111", "Internet (IPv6)"]]
         },
         traceroute: {
-            hint: "Shows every router on the way to the destination, to find where a connection gets stuck. Takes up to a minute.",
+            hint: "Lists every hop to the destination to locate where a connection fails. Takes up to a minute.",
             quick: [["1.1.1.1", "Internet"]]
         },
         lookup: {
-            hint: "Looks up the addresses of a name, as your devices get them from the router. An address gives its name instead.",
+            hint: "Resolves a hostname via the router's DNS, as your devices see it. Enter an address for a reverse lookup.",
             quick: [["example.com", "example.com"]]
         },
         port: {
-            hint: "Checks whether the router can open a connection to a port, e.g. 443 for a website or 22 for SSH.",
+            hint: "Tests whether the router can open a TCP connection to a port, e.g. 443 (HTTPS) or 22 (SSH).",
             quick: []
         },
         route: {
-            hint: "Shows which interface and gateway the router uses for an address: handy to check a route of the Routes page.",
+            hint: "Shows the interface and gateway used for an address, e.g. to verify a static route.",
             quick: [["1.1.1.1", "Internet"]]
         },
         iperf: {
-            hint: "Measures the speed between the router and an iperf3 server: a computer on your network running \"iperf3 -s\", or a public server. Takes 10 s. Over mobile data a test can use several hundred MB of your data.",
+            hint: "Measures the speed between the router and an iperf3 server: a computer on your network running \"iperf3 -s\", or a public server. Takes 10 s; over mobile data a test can use several hundred MB.",
             quick: []
         }
     },
@@ -92,7 +92,7 @@ window.Page.tools = {
         const info = this.TOOLS[tool];
 
         toolHint.textContent = tool === "iperf" && this.iperf === false
-            ? "iperf3 is not installed on the router. Run the installer again (System page: update)."
+            ? "iperf3 is not installed. Run an update from the System page to install it."
             : info.hint;
 
         // Switching between the port check and iperf3: their usual port.
@@ -368,7 +368,7 @@ window.Page.tools = {
         if (!status.available) {
             speedServerPill.className = "status offline";
             speedServerPill.textContent = "Not installed";
-            speedServerText.textContent = "iperf3 is not installed on the router. Run the installer again (System page: update).";
+            speedServerText.textContent = "iperf3 is not installed. Run an update from the System page to install it.";
         } else if (status.running) {
             const left = Math.max(0, Math.round((status.until * 1000 - Date.now()) / 60000));
             speedServerPill.className = "status warning";
@@ -449,7 +449,7 @@ window.Page.tools = {
         this.capture = data;
 
         if (!data.available) {
-            captureState.textContent = "tcpdump is not installed yet: the next update of the router adds it.";
+            captureState.textContent = "tcpdump is not installed. The next update installs it.";
             captureStart.disabled = true;
             return;
         }
@@ -536,7 +536,7 @@ window.Page.tools = {
                 <input class="setting-input" type="password" autocomplete="current-password">
             </label>
             <p class="modal-note">
-                Only capture traffic you are allowed to look at. A new capture replaces the last file.
+                Only capture traffic you are authorized to inspect. A new capture replaces the previous file.
             </p>
         `;
 

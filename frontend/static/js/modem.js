@@ -25,10 +25,10 @@ async update(){
 
     modemNotice.textContent=
         d.state==="absent"
-            ?"No modem found. Plug in the modem; this page updates by itself."
+            ?"No modem found. Connect a modem; this page updates automatically."
             :d.state==="no_modemmanager"
-            ?`${d.model||"The modem"} was found, but ModemManager is not installed (sudo apt install modemmanager), so it cannot be used.`
-            :`${d.model||"The modem"} was found but does not answer yet. It can take a minute after startup.`;
+            ?`${d.model||"The modem"} detected, but ModemManager is not installed (sudo apt install modemmanager).`
+            :`${d.model||"The modem"} detected but not responding yet. This can take up to a minute after startup.`;
 
     carrier.textContent=show(d.carrier);
     network.textContent=d.state==="absent"?"No modem":show(d.network);
@@ -93,7 +93,7 @@ async chooseModem(){
 
     if(!await ChardsoftModal.confirm({
         title:`Use ${name}?`,
-        subtitle:"If mobile data is on, it moves to this modem: the internet over mobile data drops for up to a minute. If its SIM needs a PIN, enter it on this page afterwards.",
+        subtitle:"If mobile data is on, it switches to this modem, interrupting mobile internet for up to a minute. If the SIM requires a PIN, enter it on this page afterwards.",
         confirmText:"Use this modem"
     }))return;
 
@@ -127,7 +127,7 @@ renderDataLink(d){
 
     // Restarted by the watchdog in the last 15 minutes.
     const restarted=d.auto_restart&&Date.now()/1000-d.auto_restart<900
-        ?`The data link was stuck, so the modem was restarted automatically at ${new Date(d.auto_restart*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}.`
+        ?`The data link stalled; the modem was restarted automatically at ${new Date(d.auto_restart*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}.`
         :"";
 
     const show=d.data_dropped||sw.running||(sw.message&&sw.success===false)||restarted;
@@ -137,16 +137,16 @@ renderDataLink(d){
     if(!show)return;
 
     modemDataInfo.textContent=d.quectel&&d.usb_mode==="mbim"
-        ?`Mobile data is connected, but the modem's received data is discarded: ${d.rx_errors} received packets were dropped as errors. Quectel modems do this in MBIM mode on Linux. QMI mode fixes it; the modem restarts once (about a minute without mobile data).`
+        ?`Mobile data is connected, but ${d.rx_errors} received packets were dropped as errors. Quectel modems show this in MBIM mode on Linux; switching to QMI fixes it (one modem restart, about a minute without mobile data).`
         :d.data_dropped
-            ?`Mobile data is connected, but ${d.rx_errors} received packets were dropped as errors. The router restarts the modem by itself if this goes on.`
+            ?`Mobile data is connected, but ${d.rx_errors} received packets were dropped as errors. The modem is restarted automatically if this continues.`
             :restarted;
 
     modemSwitchQmi.classList.toggle("hidden",!(d.quectel&&d.usb_mode==="mbim"));
     modemSwitchQmi.disabled=!!sw.running;
 
     modemDataStatus.textContent=sw.running
-        ?"Switching... the modem restarts, this page updates by itself."
+        ?"Switching... the modem restarts and this page updates automatically."
         :sw.message||"";
 
 },
@@ -183,8 +183,8 @@ renderSim(d){
     simPinTitle.textContent=puk?"SIM blocked":"SIM PIN";
 
     simPinInfo.textContent=puk
-        ?`The SIM is blocked after three wrong PINs. Enter its PUK (8 digits, in the SIM card's papers or from your carrier) and a new PIN.${d.puk_retries?` ${d.puk_retries} PUK attempts left;`:""} After ten wrong PUKs the SIM is unusable for good.`
-        :`The SIM is locked. Enter its PIN to use mobile data${d.pin_retries?` (${d.pin_retries} attempts left)`:""}. It is sent once per click, never retried by itself.`;
+        ?`The SIM is blocked after three incorrect PINs. Enter the PUK (8 digits, from the SIM card documents or your carrier) and a new PIN.${d.puk_retries?` ${d.puk_retries} PUK attempts left;`:""} After ten incorrect PUKs the SIM is permanently disabled.`
+        :`The SIM is locked. Enter its PIN to use mobile data${d.pin_retries?` (${d.pin_retries} attempts left)`:""}. It is sent once per click and never retried automatically.`;
 
     simPinFields.classList.toggle("hidden",puk);
     simPukFields.classList.toggle("hidden",!puk);
@@ -205,8 +205,8 @@ renderSimLock(d){
     const on=d.pin_enabled;
 
     simLockInfo.textContent=(on
-        ?"The PIN is on: the SIM asks for it at every start. With \"Unlock at every start\" the router enters it by itself, once; a PIN the SIM rejects is forgotten, and the last attempt is always left to you."
-        :"The PIN is off: anyone with the SIM can use it in another device. Turning it on needs the SIM's current PIN (often 0000 or from the SIM card's papers).")
+        ?"The PIN is on: the SIM asks for it at every start. With \"Unlock at every start\" the router enters it automatically, once; a rejected PIN is discarded, and the last attempt is always left to you."
+        :"The PIN is disabled: anyone can use the SIM in another device. Enabling it requires the current PIN (often 0000, or see the SIM card documents).")
         +(d.pin_retries?` ${d.pin_retries} attempts left.`:"");
 
     simLockToggle.textContent=on?"Turn PIN off":"Turn PIN on";
@@ -327,7 +327,7 @@ async togglePinLock(){
 
         const confirmed=await ChardsoftModal.confirm({
             title:"Turn the SIM PIN off?",
-            subtitle:"Anyone who takes the SIM out can then use it in another device.",
+            subtitle:"Anyone can then use the SIM in another device.",
             confirmText:"Turn off"
         });
 
@@ -377,9 +377,9 @@ async loadMobile(){
     mobilePasswordInput.placeholder=this.mobile.password_saved?"Saved (leave empty to keep)":"Usually not needed";
 
     mobilePinNote.textContent=this.mobile.pin_saved
-        ?"The SIM PIN is saved: the router unlocks the SIM at every start."
+        ?"The SIM PIN is saved and entered automatically at startup."
         :this.mobile.pin_rejected
-        ?"The SIM rejected the saved PIN, so the router forgot it. Enter the PIN again."
+        ?"The SIM rejected the saved PIN, so it was discarded. Enter the PIN again."
         :"";
 
     mobileForgetPin.classList.toggle("hidden",!this.mobile.pin_saved);
@@ -499,13 +499,13 @@ async correctUsage(reset){
     const value=dataUsedInput.value.trim();
 
     if(!reset&&!(value!==""&&Number(value)>=0)){
-        dataUsedStatus.textContent="Enter the used data in GB, as your carrier's app shows it.";
+        dataUsedStatus.textContent="Enter the data used in GB, as shown by your carrier.";
         return;
     }
 
     if(reset&&!await ChardsoftModal.confirm({
         title:"Set the count to zero?",
-        subtitle:"The data used so far in this period is no longer counted.",
+        subtitle:"The data counted so far in this period is reset.",
         confirmText:"Set to zero"
     }))return;
 
@@ -611,7 +611,7 @@ renderGnss(data){
     gnssClock.textContent=data.clock_synchronized===true
         ?"Synchronised over the internet"
         :data.clock_synchronized===false
-            ?"Not synchronised yet: GNSS sets it with the next position"
+            ?"Not synchronized yet; set with the next GNSS fix"
             :data.set_clock?"—":"Internet time only";
 
 },
@@ -713,7 +713,7 @@ async clearTrack(){
 
     if(!await ChardsoftModal.confirm({
         title:"Clear the track?",
-        subtitle:"Every position recorded so far is deleted from the router.",
+        subtitle:"All recorded positions are deleted.",
         confirmText:"Clear"
     }))return;
 
@@ -796,12 +796,12 @@ renderMaps(data){
         mapsInfo.textContent=`${r.name}, ${data.details[r.maxzoom]?.toLowerCase()||`zoom ${r.maxzoom}`}: ${this.formatSize(data.size)}, OpenStreetMap of ${r.build.replace(".pmtiles","")}.${free}`;
     }else if(downloading){
         mapsInfo.textContent=data.stage==="tool"
-            ?`Preparing the download of ${data.country} (fetching the pmtiles tool and the list of builds)...`
+            ?`Preparing the download of ${data.country} (fetching the pmtiles tool and build list)...`
             :data.downloaded
                 ?`Downloading ${data.country}: ${this.formatSize(data.downloaded)} so far, ${Math.floor(data.seconds/60)} min.${free}`
-                :`Downloading ${data.country}, ${Math.floor(data.seconds/60)} min so far (the tool's progress is below).${free}`;
+                :`Downloading ${data.country}, ${Math.floor(data.seconds/60)} min so far (progress below).${free}`;
     }else{
-        mapsInfo.textContent=`None yet: the map shows the countries of the world only.${free}`;
+        mapsInfo.textContent=`None yet: the map shows country borders only.${free}`;
     }
 
     // A failed download keeps the map there was: the error shows either way.
@@ -834,7 +834,7 @@ async downloadMap(){
 
     if(!await ChardsoftModal.confirm({
         title:`Download the map of ${name.replace(" (where the router is)","")}?`,
-        subtitle:"This can take a while and uses the router's internet (mobile data counts towards your limit). A detailed map you already have is replaced when the new one is done.",
+        subtitle:"This can take a while and uses the router's internet connection (counts towards the mobile data limit). An existing detailed map is replaced once the download completes.",
         confirmText:"Download"
     }))return;
 
@@ -853,7 +853,7 @@ init(){
     mapsCountry.addEventListener("change",()=>{ this.mapsChosen=true; });
     mapsCancel.onclick=()=>this.mapsAction("/api/maps/cancel");
     mapsDelete.onclick=async()=>{
-        if(await ChardsoftModal.confirm({title:"Delete the detailed map?",subtitle:"The map shows the countries of the world only again.",confirmText:"Delete"}))
+        if(await ChardsoftModal.confirm({title:"Delete the detailed map?",subtitle:"The map now shows country borders only.",confirmText:"Delete"}))
             this.mapsAction("/api/maps/delete");
     };
 

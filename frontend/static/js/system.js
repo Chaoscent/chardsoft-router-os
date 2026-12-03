@@ -434,9 +434,7 @@ window.Page.system = {
                 <input id="backupPasswordRepeat" class="setting-input" type="password" autocomplete="new-password">
             </label>
             <p class="modal-note">
-                Recommended: the file then needs this password to restore.
-                Leave both empty to download it unencrypted, with every
-                password and VPN key readable in the file.
+                Recommended: restoring then requires this password. Leave both fields empty to download unencrypted; passwords and VPN keys are then readable in the file.
             </p>
         `;
 
@@ -506,7 +504,7 @@ window.Page.system = {
 
         backupStatus.textContent = password
             ? `✓ Downloaded ${name} (encrypted)`
-            : `✓ Downloaded ${name} (not encrypted: keep it somewhere safe)`;
+            : `✓ Downloaded ${name} (unencrypted: store it securely)`;
 
     },
 
@@ -553,7 +551,7 @@ window.Page.system = {
             title: "Encrypted backup",
             subtitle: retry
                 ? `Wrong password for ${fileName}. Try again.`
-                : `${fileName} is encrypted. Enter the password it was downloaded with.`,
+                : `${fileName} is encrypted. Enter the password used when downloading it.`,
             body,
             confirmText: "Open"
         });
@@ -678,14 +676,14 @@ window.Page.system = {
         const warnings = [];
 
         if (areas.includes("users")) {
-            warnings.push("The login password changes to the one in the backup.");
+            warnings.push("The login password is replaced by the one from the backup.");
         }
 
         if (areas.includes("openvpn") && this.backupSummary.certificates === "ok") {
-            warnings.push("OpenVPN devices set up on this router stop working; use the profiles from the backup.");
+            warnings.push("OpenVPN clients created on this router stop working; use the profiles from the backup.");
         }
 
-        warnings.push("Network, firewall, WiFi and similar settings wait for you to keep them, or revert automatically.");
+        warnings.push("Network, firewall, Wi-Fi and similar settings must be confirmed, otherwise they revert automatically.");
 
         body.innerHTML = `
             <p class="modal-note">${labels.map(l => this.escape(l)).join(", ")}</p>
@@ -753,8 +751,8 @@ window.Page.system = {
         const confirmed = await ChardsoftModal.confirm({
             title: "Reboot the router?",
             subtitle: pending
-                ? "Unconfirmed changes (" + pending.areas.map(a => a.label).join(", ") + ") will be reverted. Devices lose their connection for about a minute."
-                : "Devices lose their connection for about a minute.",
+                ? "Unconfirmed changes (" + pending.areas.map(a => a.label).join(", ") + ") will be reverted. Devices are offline for about a minute."
+                : "Devices are offline for about a minute.",
             confirmText: "Reboot"
         });
 
@@ -833,7 +831,7 @@ window.Page.system = {
         const confirmed = await ChardsoftModal.confirm({
             title: enable ? "Turn on the web shell?" : "Turn off the web shell?",
             subtitle: enable
-                ? "Anyone who signs in to this dashboard and knows your password can then run any command on the router."
+                ? "Anyone who can sign in to the dashboard can then run any command on the router."
                 : "Open shells keep running until they are closed or time out.",
             body,
             confirmText: enable ? "Turn on" : "Turn off"
@@ -884,10 +882,7 @@ window.Page.system = {
 
         body.innerHTML = `
             <p class="modal-note">
-                The router turns off and stays off: nobody can reach it over
-                the network, a VPN or Wi-Fi until someone at the router turns
-                it on again (the Pi 5's power button, or unplug the power and
-                plug it in again). Unconfirmed changes are reverted.
+                The router stays off and is unreachable via network, VPN and Wi-Fi until it is switched on locally (Pi 5 power button, or disconnect and reconnect power). Unconfirmed changes are reverted.
             </p>
             <label class="modal-field">
                 <span>Your password</span>
@@ -897,7 +892,7 @@ window.Page.system = {
 
         const confirmed = await ChardsoftModal.confirm({
             title: "Shut down the router?",
-            subtitle: "Only do this if you or someone else can get to the router.",
+            subtitle: "Only continue if someone can physically access the router.",
             body,
             confirmText: "Shut down",
             // Turning it off stays a deliberate click.
@@ -931,7 +926,7 @@ window.Page.system = {
             // The router may already be going down.
         }
 
-        rebootStatus.textContent = "The router is shutting down. Wait about 20 seconds (the Pi's green light stops flashing) before you unplug it.";
+        rebootStatus.textContent = "The router is shutting down. Wait about 20 seconds, until the Pi's green LED stops flashing, before unplugging it.";
 
     },
 
@@ -941,9 +936,7 @@ window.Page.system = {
 
         body.innerHTML = `
             <p class="modal-note">
-                All settings, the admin account, VPN keys and certificates are
-                erased. Wi-Fi, DHCP, DNS and VPNs turn off, then the router
-                reboots and opens the setup Wi-Fi. This cannot be undone.
+                All settings, the admin account, VPN keys and certificates are erased. Wi-Fi, DHCP, DNS and VPNs are stopped, then the router reboots into the setup Wi-Fi. This cannot be undone.
             </p>
             <label class="modal-field">
                 <span>Your password</span>
@@ -953,7 +946,7 @@ window.Page.system = {
 
         const confirmed = await ChardsoftModal.confirm({
             title: "Erase everything?",
-            subtitle: "Download a backup first if you may want your settings back.",
+            subtitle: "Download a backup first if you might need your settings again.",
             body,
             confirmText: "Erase and reboot",
             // Erasing everything stays a deliberate click.
@@ -1040,7 +1033,7 @@ window.Page.system = {
         }
 
         status.textContent =
-            "The router has not come back after 5 minutes. Check its power and network, then reload this page.";
+            "The router is still unreachable after 5 minutes. Check power and network, then reload this page.";
 
     },
 
@@ -1164,9 +1157,7 @@ window.Page.system = {
                 <input id="updatePasswordInput" class="setting-input" type="password" autocomplete="current-password">
             </label>
             <p class="modal-note">
-                The settings are backed up first. The dashboard restarts and
-                is away for a few minutes. If the new version does not start,
-                the current one comes back by itself.
+                Settings are backed up first. The dashboard restarts and is unavailable for a few minutes. If the new version fails to start, the current version is restored automatically.
             </p>
         `;
 
@@ -1262,8 +1253,8 @@ window.Page.system = {
             </label>
             <p class="modal-note">
                 ${channel === "stable"
-                    ? "From now on the router only gets finished releases. If Stable is older than the version installed now, nothing changes until Stable is newer."
-                    : "From now on the router gets every change as soon as it is published. These are tested less and can break things."}
+                    ? "The router will only receive stable releases. If Stable is older than the installed version, nothing changes until a newer Stable release is available."
+                    : "The router will receive every change as soon as it is published. These builds are less tested and may break things."}
                 Nothing is installed until you choose Update now.
             </p>
         `;
@@ -1322,7 +1313,7 @@ window.Page.system = {
                 const res = await fetch("/api/system/update/status");
                 if (res.ok) status = (await res.json()).status;
             } catch {
-                updateStatus.textContent = "Restarting... the dashboard is back in a moment.";
+                updateStatus.textContent = "Restarting... the dashboard will be back shortly.";
                 return;
             }
 
@@ -1429,7 +1420,7 @@ window.Page.system = {
 
         const note = document.createElement("p");
         note.className = "modal-note";
-        note.textContent = "Each code signs you in once instead of the app code, e.g. when your phone is lost. Write them down or save them now: they are not shown again.";
+        note.textContent = "Each code replaces the app code for one sign-in, e.g. if your phone is lost. Save them now; they are not shown again.";
 
         const list = document.createElement("div");
         list.className = "recovery-codes";
@@ -1454,8 +1445,8 @@ window.Page.system = {
                 `Router: ${host}`,
                 `Made: ${new Date().toLocaleString()}`,
                 "",
-                "Each code signs you in once instead of the code from the app.",
-                "New codes from the System page make these stop working.",
+                "Each code can be used once instead of the app code.",
+                "Generating new codes on the System page invalidates these.",
                 "",
                 ...codes,
                 ""
@@ -1492,7 +1483,7 @@ window.Page.system = {
 
             const password = await this.askPassword({
                 title: "Turn off two-step login",
-                subtitle: "Signing in needs only the password again.",
+                subtitle: "Sign-in requires only the password again.",
                 confirmText: "Turn off"
             });
 
@@ -1648,7 +1639,7 @@ window.Page.system = {
 
         if (!status.keys.length) {
             const empty = document.createElement("li");
-            empty.textContent = "No keys yet: SSH only works with the password.";
+            empty.textContent = "No keys added: SSH accepts password login only.";
             sshKeys.appendChild(empty);
         }
 
@@ -1708,7 +1699,7 @@ window.Page.system = {
 
         body.innerHTML = `
             <label class="modal-field">
-                <span>Public key (the line from the .pub file)</span>
+                <span>Public key (contents of the .pub file)</span>
                 <textarea class="setting-input" rows="4" spellcheck="false" placeholder="ssh-ed25519 AAAA... laptop"></textarea>
             </label>
             <label class="modal-field">
@@ -1719,7 +1710,7 @@ window.Page.system = {
 
         const confirmed = await ChardsoftModal.confirm({
             title: "Add an SSH key",
-            subtitle: `It can sign in as ${this.ssh?.account || "the router's account"}.`,
+            subtitle: `It can log in as ${this.ssh?.account || "the router's account"}.`,
             body,
             confirmText: "Add key"
         });
@@ -1747,8 +1738,8 @@ window.Page.system = {
 
         return this.sshChange(on ? "disable" : "enable", on ? {
             title: "Turn SSH off",
-            subtitle: "No new SSH logins, also not after a reboot.",
-            note: "Open SSH sessions stay until they end. The dashboard keeps working, and you can turn SSH on here again.",
+            subtitle: "New SSH logins are refused, also after a reboot.",
+            note: "Open sessions stay active until they end. SSH can be re-enabled here at any time.",
             confirmText: "Turn off"
         } : {
             title: "Turn SSH on",
@@ -1765,12 +1756,12 @@ window.Page.system = {
 
         return this.sshChange(off ? "password-off" : "password-on", off ? {
             title: "Keys only",
-            subtitle: "SSH stops taking passwords; only the keys listed here get in.",
-            note: "Make sure your key works first. Open SSH sessions stay.",
+            subtitle: "SSH no longer accepts passwords; only the keys listed here can log in.",
+            note: "Make sure your key works first. Open sessions stay active.",
             confirmText: "Turn password login off"
         } : {
             title: "Turn password login on",
-            subtitle: "SSH takes the account's password again, besides keys.",
+            subtitle: "SSH accepts the account password again, in addition to keys.",
             confirmText: "Turn on"
         });
 
@@ -1848,7 +1839,7 @@ window.Page.system = {
 
         await ChardsoftModal.notice({
             title: "Signed-in devices",
-            subtitle: "Browsers signed in to this dashboard. Devices sign out by themselves after the session times.",
+            subtitle: "Browsers signed in to this dashboard. Sessions expire after the configured timeouts.",
             body: list,
             confirmText: "Close"
         });
@@ -1860,7 +1851,7 @@ window.Page.system = {
 
         const confirmed = await ChardsoftModal.confirm({
             title: "Sign out everywhere else",
-            subtitle: "Every other browser has to sign in again. This one stays signed in.",
+            subtitle: "All other browsers must sign in again; this one stays signed in.",
             confirmText: "Sign out the others"
         });
 

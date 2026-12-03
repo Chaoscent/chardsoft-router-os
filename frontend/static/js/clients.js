@@ -569,7 +569,7 @@ window.Page.clients = {
 
         reserveSubtitle.textContent = this.dhcpEnabled
             ? `${client.hostname} always gets this address.`
-            : "The DHCP server is off. The reservation takes effect once it is on.";
+            : "The DHCP server is off; the reservation applies once it is enabled.";
 
         reserveIpField.value = reservation ? reservation.ip : client.ip;
         reserveNameField.value = reservation
@@ -665,13 +665,10 @@ window.Page.clients = {
 
         body.innerHTML = client.is_you
             ? `<p class="modal-warning">
-                   This is the device you are using right now. You will lose
-                   access to this page. If you do not confirm within the
-                   countdown, the block is undone automatically.
+                   This is your current device and you will lose access to the dashboard. Without confirmation before the countdown ends, the block is reverted automatically.
                </p>`
             : `<p class="modal-note">
-                   It loses access to the internet and to the router until
-                   you unblock it, whichever address it uses.
+                   The device loses access to the internet and the router until unblocked, regardless of its IP address.
                </p>`;
 
         const confirmed = await ChardsoftModal.confirm({
@@ -742,8 +739,8 @@ window.Page.clients = {
         `).join("") + `
             <p class="modal-note">
                 ${client.is_you
-                    ? "This is your device: it loses the internet, but this page keeps working."
-                    : "It keeps its address and can still reach the router."}
+                    ? "This is your current device: it loses internet access, but the dashboard stays reachable."
+                    : "The device keeps its address and can still reach the router."}
             </p>`;
 
         const confirmed = await ChardsoftModal.confirm({
@@ -812,7 +809,7 @@ window.Page.clients = {
         const rows = scheduleList.querySelectorAll(".schedule-row").length;
 
         if (!rows && !empty) {
-            scheduleList.insertAdjacentHTML("afterbegin", `<p class="schedule-empty">No offline times: the internet is always on.</p>`);
+            scheduleList.insertAdjacentHTML("afterbegin", `<p class="schedule-empty">No offline times set.</p>`);
         } else if (rows && empty) {
             empty.remove();
         }
@@ -1115,7 +1112,7 @@ window.Page.clients = {
 
             const confirmed = await ChardsoftModal.confirm({
                 title: `Delete ${removed.map(g => g.name).join(", ")}?`,
-                subtitle: "Their devices go back to the Default group.",
+                subtitle: "Their devices are moved to Default.",
                 confirmText: "Delete"
             });
 

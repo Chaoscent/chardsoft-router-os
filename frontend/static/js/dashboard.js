@@ -276,7 +276,7 @@ window.Page.dashboard = {
         const used = item.widget.ram === "used";
 
         ram.dataset.field = used ? "ram_used" : "ram";
-        ram.title = used ? "Used of total (the page cache is not counted)" : "";
+        ram.title = used ? "Used / total, excluding page cache" : "";
 
     },
 
@@ -608,7 +608,7 @@ window.Page.dashboard = {
 
         if (data.auto_restart) {
             const at = new Date(data.auto_restart * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            message += ` The modem's data link got stuck and was restarted automatically at ${at}.`;
+            message += ` The modem's data link stalled and was restarted automatically at ${at}.`;
         }
 
         widget.querySelector(".status-message").textContent = message;
@@ -685,7 +685,7 @@ window.Page.dashboard = {
         if (action.fix === "restart_modem") {
             const go = await ChardsoftModal.confirm({
                 title: "Restart the modem?",
-                subtitle: "Mobile data is gone for about a minute while it restarts.",
+                subtitle: "Mobile data is unavailable for about a minute during the restart.",
                 confirmText: "Restart modem"
             });
             if (!go) return;
@@ -694,7 +694,7 @@ window.Page.dashboard = {
         if (action.fix === "resume") {
             const go = await ChardsoftModal.confirm({
                 title: "Go over the data limit?",
-                subtitle: "Devices get the internet again until the next billing period. Your carrier may charge extra or slow the connection down.",
+                subtitle: "Internet access is restored until the next billing period. Your carrier may charge extra or throttle the connection.",
                 confirmText: "Resume anyway"
             });
             if (!go) return;
@@ -811,14 +811,14 @@ window.Page.dashboard = {
             parts.push(`Today ${this.formatBytes(data.today)}.`);
         }
 
-        parts.push(`Starts over on ${this.formatDate(data.period_end)} (${data.days_left} day${data.days_left === 1 ? "" : "s"}).`);
+        parts.push(`Resets on ${this.formatDate(data.period_end)} (${data.days_left} day${data.days_left === 1 ? "" : "s"}).`);
 
         if (data.level === "blocked") {
-            parts.unshift("Limit reached: devices on your network are offline.");
+            parts.unshift("Limit reached: internet access for devices is stopped.");
         } else if (data.level === "limit") {
             parts.unshift(data.resumed ? "Over the limit (resumed by hand)." : "Limit reached.");
         } else if (data.limit && data.projected > data.limit) {
-            parts.push(`At this rate about ${this.formatBytes(data.projected)} by then.`);
+            parts.push(`Projected: about ${this.formatBytes(data.projected)} by then.`);
         }
 
         widget.querySelector(".usage-detail").textContent = parts.join(" ");
@@ -979,10 +979,10 @@ window.Page.dashboard = {
 
         // Widths follow the pointer only where the 12 columns are shown.
         dashboardTrayHint.textContent = this.canResize()
-            ? "Drag a widget by its handle to move it, and its right edge to change its width. "
-              + "With the keyboard: the arrow keys on the handle or on the edge."
-            : "Drag a widget by its handle to move it (or the arrow keys on the handle). "
-              + "This screen stacks the widgets; set their widths in the list view or on a wider screen.";
+            ? "Drag the handle to move a widget and its right edge to resize it. "
+              + "Keyboard: arrow keys on the handle or edge."
+            : "Drag the handle to move a widget (or use the arrow keys). "
+              + "Widgets are stacked on narrow screens; set widths in the list view or on a wider screen.";
 
     },
 
@@ -1102,7 +1102,7 @@ window.Page.dashboard = {
 
             option.classList.remove("hidden");
             option.textContent = this.RAM_MODES.find(m => m.value === current).label;
-            option.title = "Show RAM usage as a percentage or as used of total";
+            option.title = "Show RAM usage as percentage or used / total";
             option.onclick = () => {
                 widget.ram = current === "used" ? "percent" : "used";
                 this.renderEditing();

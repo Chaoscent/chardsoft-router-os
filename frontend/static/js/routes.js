@@ -256,7 +256,7 @@ window.Page.routes = {
 
         const go = await ChardsoftModal.confirm({
             title: `Delete the route to ${route.destination}?`,
-            subtitle: "Traffic for this network then follows the router's other routes again.",
+            subtitle: "Traffic for this network then uses the remaining routes.",
             confirmText: "Delete"
         });
 

@@ -114,7 +114,7 @@ window.Page.wifi = {
         if (!network.enabled || (guest && !radio.enabled)) {
             ChardsoftModal.notice({
                 title: "This Wi-Fi is off",
-                subtitle: "Switch it on and save first; the QR code shows the saved network."
+                subtitle: "Enable and save it first; the QR code reflects the saved network."
             });
             return;
         }
@@ -131,7 +131,7 @@ window.Page.wifi = {
 
         } catch {
 
-            ChardsoftModal.notice({ title: "No QR code", subtitle: "The router could not make the QR code. Try again." });
+            ChardsoftModal.notice({ title: "No QR code", subtitle: "The QR code could not be generated. Try again." });
             return;
 
         }
@@ -172,10 +172,10 @@ window.Page.wifi = {
         ChardsoftModal.notice({
             title: `Join ${network.ssid}`,
             subtitle: changed
-                ? "Shows the saved network. Save & apply to use the name and password you just typed."
+                ? "Shows the saved network. Save & apply to use the name and password entered."
                 : guest
-                    ? "Point a phone's camera at the code to join. Guests get the internet only. Print it or keep it on a screen for visitors."
-                    : "Point a phone's camera at the code to join. Anyone who can see it can join this Wi-Fi.",
+                    ? "Scan with a phone camera to join. Guests get internet access only. Print it or display it for visitors."
+                    : "Scan with a phone camera to join. Anyone who can see the code can join this network.",
             body,
             confirmText: "Done"
         });
@@ -290,7 +290,7 @@ window.Page.wifi = {
         const unsupported = max !== null && max !== undefined && max < 2;
 
         wifiGuestUnsupported.textContent = unsupported
-            ? `${this.selected} can send only one network at a time, so it has no room for a guest network. A USB Wi-Fi adapter can run one on its own radio.`
+            ? `${this.selected} supports only one network at a time, so a guest network is not possible. A USB Wi-Fi adapter can provide one on a separate radio.`
             : "";
         wifiGuestUnsupported.classList.toggle("hidden", !unsupported);
 
@@ -608,7 +608,7 @@ window.Page.wifi = {
         wifiAddressHint.textContent = bridged
             ? `${iface} is a port of the LAN bridge: the access point joins br0 and uses the LAN address from the Network page.`
             : network
-                ? `Wi-Fi clients reach the router at ${wifiAddressInput.value.trim()}. When the access point is on, DHCP serves ${iface} in ${network} by itself (DHCP page).`
+                ? `Wi-Fi clients reach the router at ${wifiAddressInput.value.trim()}. While the access point is on, DHCP serves ${network} on ${iface} automatically (DHCP page).`
                 : "Enter the router's address and prefix, e.g. 10.42.0.1 and 24.";
 
     },
@@ -667,7 +667,7 @@ window.Page.wifi = {
         if (settings.security !== "open") {
 
             if (!settings.password)
-                return problem(wifiPasswordInput, "The Wi-Fi password is missing: enter one (8-63 characters), or choose Open as security.");
+                return problem(wifiPasswordInput, "Enter a Wi-Fi password (8-63 characters) or set security to Open.");
 
             if (settings.password.length < 8 || settings.password.length > 63)
                 return problem(wifiPasswordInput, "The Wi-Fi password must be 8-63 characters.");
@@ -677,7 +677,7 @@ window.Page.wifi = {
             return problem(wifiSsidInput, "The network name is missing.");
 
         if (settings.guest.enabled && settings.guest.security !== "open" && !settings.guest.password)
-            return problem(wifiGuestPasswordInput, "The guest network's password is missing: enter one, or choose Open.");
+            return problem(wifiGuestPasswordInput, "Enter a guest network password or set security to Open.");
 
         return null;
 

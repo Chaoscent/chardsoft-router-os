@@ -210,7 +210,7 @@ window.Page.apps = {
 
         const problem = !addon.installed ? ""
             : addon.error ? `The App Manager reports: ${addon.error}`
-            : !addon.docker_running ? "Docker is not running, so apps are stopped. Start it on the router: sudo systemctl start docker"
+            : !addon.docker_running ? "Docker is not running; all apps are stopped. Start it with: sudo systemctl start docker"
             : "";
 
         appsNotice.textContent = problem;
@@ -240,8 +240,8 @@ window.Page.apps = {
         if (customAddress.textContent === "--") this.showCustomAddress();
 
         appsNamesHint.textContent =
-            `Apps are reached by name, e.g. https://<app>.${base_domain}/, from every device in your network. ` +
-            `Install the router's certificate (System page) and browsers trust them without warnings.`;
+            `Apps are available by name from every device in your network, e.g. https://<app>.${base_domain}/. ` +
+            `Install the router's certificate (System page) to avoid browser warnings.`;
 
     },
 
@@ -298,7 +298,7 @@ window.Page.apps = {
             : "";
 
         const ram = app.low_ram && !app.installed
-            ? `This router has ${this.gigabytes(this.data.board_ram_mb)} of memory; ${this.escape(app.name)} needs ${this.gigabytes(app.min_ram_mb)} to run well. It may be slow or make the router run out of memory.`
+            ? `This router has ${this.gigabytes(this.data.board_ram_mb)} of memory; ${this.escape(app.name)} needs ${this.gigabytes(app.min_ram_mb)} for good performance. It may run slowly or exhaust the router's memory.`
             : "";
 
         card.innerHTML = `
@@ -371,7 +371,7 @@ window.Page.apps = {
 
             const confirmed = await ChardsoftModal.confirm({
                 title: `Remove ${app.name}`,
-                subtitle: "The app stops and is removed. Without the box below, its data stays on the router for a later install.",
+                subtitle: "The app is stopped and removed. Its data is kept for a later reinstall unless selected below.",
                 body: box,
                 confirmText: "Remove"
             });
@@ -386,7 +386,7 @@ window.Page.apps = {
 
             const confirmed = await ChardsoftModal.confirm({
                 title: `Install ${app.name} anyway?`,
-                subtitle: `${app.name} needs ${this.gigabytes(app.min_ram_mb)} of memory to run well; this router has ${this.gigabytes(this.data.board_ram_mb)}. Other apps and the router itself may slow down. You can remove it again later.`,
+                subtitle: `${app.name} needs ${this.gigabytes(app.min_ram_mb)} of memory for good performance; this router has ${this.gigabytes(this.data.board_ram_mb)}. Other apps and the router may slow down.`,
                 confirmText: "Install anyway"
             });
 
@@ -398,7 +398,7 @@ window.Page.apps = {
 
             const confirmed = await ChardsoftModal.confirm({
                 title: `Update ${app.name}`,
-                subtitle: "Downloads the newest version and restarts the app. It is unavailable for a moment.",
+                subtitle: "Downloads the latest version and restarts the app (briefly unavailable).",
                 confirmText: "Update"
             });
 
@@ -427,7 +427,7 @@ window.Page.apps = {
 
         const confirmed = await ChardsoftModal.confirm({
             title: "Install Apps Addon",
-            subtitle: "Installs Docker Engine, Docker Compose and the App Manager. This takes a few minutes and needs internet.",
+            subtitle: "Installs Docker Engine, Docker Compose and the App Manager (a few minutes, needs internet).",
             confirmText: "Install"
         });
 
@@ -454,11 +454,11 @@ window.Page.apps = {
         body.innerHTML = `
             <label class="check-item">
                 <input type="checkbox" data-option="delete">
-                <span>Also delete all app data (files, accounts, settings of every app)</span>
+                <span>Also delete all app data (files, accounts and settings of all apps)</span>
             </label>
             <label class="check-item">
                 <input type="checkbox" data-option="purge">
-                <span>Also remove Docker with all its images (only if the addon installed it)</span>
+                <span>Also remove Docker and all images (only if installed by the addon)</span>
             </label>
         `;
 
@@ -473,7 +473,7 @@ window.Page.apps = {
 
         const confirmed = await ChardsoftModal.confirm({
             title: "Remove Apps Addon",
-            subtitle: "Every app stops and is removed, and the App Manager is uninstalled.",
+            subtitle: "All apps are stopped and removed, and the App Manager is uninstalled.",
             body,
             confirmText: "Remove"
         });
@@ -635,7 +635,7 @@ window.Page.apps = {
         }
 
         if (check.warnings.length) {
-            parts.push(`<div class="modal-warning"><strong>These settings could harm the router:</strong>${this.list(check.warnings)}</div>`);
+            parts.push(`<div class="modal-warning"><strong>These settings could affect the router:</strong>${this.list(check.warnings)}</div>`);
         }
 
         if (!check.errors.length) {
@@ -688,7 +688,7 @@ window.Page.apps = {
         customStatus.textContent = check.errors.length
             ? "Fix the problems above, then check again."
             : check.warnings.length
-                ? `${check.warnings.length} risky setting${check.warnings.length === 1 ? "" : "s"}: adding asks you to accept them.`
+                ? `${check.warnings.length} risky setting${check.warnings.length === 1 ? "" : "s"} must be accepted before adding.`
                 : "✓ No problems found.";
 
         return check;
@@ -713,13 +713,13 @@ window.Page.apps = {
                 <div class="modal-warning">${this.list(check.warnings)}</div>
                 <label class="check-item">
                     <input type="checkbox">
-                    <span>I understand that these settings can break the router or make it reachable from outside.</span>
+                    <span>I understand that these settings can break the router or expose it to the internet.</span>
                 </label>
             `;
 
             const confirmed = await ChardsoftModal.confirm({
                 title: `Add ${name} with risky settings?`,
-                subtitle: "The router runs the app as written. Only do this for apps you trust.",
+                subtitle: "The app runs exactly as configured. Only accept this for apps you trust.",
                 body,
                 confirmText: "Add anyway"
             });
@@ -727,7 +727,7 @@ window.Page.apps = {
             if (!confirmed) return;
 
             if (!body.querySelector("input").checked) {
-                customStatus.textContent = "Not added: tick the box to accept the risky settings.";
+                customStatus.textContent = "Not added: accept the risky settings first.";
                 return;
             }
 

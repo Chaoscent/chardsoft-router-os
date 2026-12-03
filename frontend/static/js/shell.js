@@ -72,7 +72,7 @@ window.Page.shell = {
 
         if (window.matchMedia(this.MOBILE_QUERY).matches) {
             this.notice("Not available on this device",
-                "The shell needs a computer with a keyboard. Open the dashboard on a computer to use it.");
+                "The shell requires a computer with a keyboard.");
             return;
         }
 
@@ -88,7 +88,7 @@ window.Page.shell = {
 
         if (!status.enabled) {
             this.notice("The shell is turned off",
-                "Turn it on in the System page (Maintenance > Web Shell). It is off by default because commands run on the router itself.",
+                "Enable it on the System page (Maintenance → Web Shell). It is disabled by default because it allows running commands on the router.",
                 true);
             return;
         }

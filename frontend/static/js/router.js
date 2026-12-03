@@ -52,8 +52,8 @@ document.addEventListener("DOMContentLoaded", ()=>{
             ChardsoftModal.notice({
                 title: `${link.textContent.trim()} is not available on mobile`,
                 subtitle: link.dataset.mobileTitle
-                    ? `${link.dataset.mobileTitle}. Open the dashboard on a computer to use it.`
-                    : "Open the dashboard on a computer to use it."
+                    ? `${link.dataset.mobileTitle}. Available on a computer only.`
+                    : "Available on a computer only."
             });
 
         });
