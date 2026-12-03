@@ -305,7 +305,7 @@ migrate_names() {
         warn "The Apps Addon was installed under the old names: install it again from the System page."
     fi
 
-    info "Done. Access points, DHCP and IPv4 for devices come back when the dashboard starts."
+    info "Done. Access points, DHCP and IPv4 for devices resume when the dashboard starts."
 }
 
 
@@ -423,7 +423,7 @@ resolves() {
 
 keep_name_resolution() {
 
-    step "Keeping the router's own name resolution"
+    step "Preserving the router's DNS resolution"
 
     # Installing dnsmasq makes it the system's DNS server (it registers
     # 127.0.0.1 with openresolv after starting). On a router it serves
@@ -521,7 +521,7 @@ get_code() {
     if [[ -d $INSTALL_DIR/.git ]] && [[ -n $(find "$INSTALL_DIR" ! -user root -print -quit) ]]; then
         local old
         old="$INSTALL_DIR.user-owned-$(date +%Y%m%d-%H%M%S)"
-        warn "$INSTALL_DIR belongs to $APP_USER; moving it to $old and getting a fresh copy."
+        warn "$INSTALL_DIR belongs to $APP_USER; moving it to $old and cloning a fresh copy."
         mv "$INSTALL_DIR" "$old"
     fi
 
@@ -665,7 +665,7 @@ setup_country() {
 
         else
 
-            info "Wi-Fi stays off until a country is set: it decides the allowed channels."
+            info "Wi-Fi stays off until a country is set; it determines the allowed channels."
             info "Country codes:"
             echo
             show_countries
@@ -768,7 +768,7 @@ modem_mode() {
 
     step "Modem: switching to QMI mode"
 
-    info "Quectel modems lose their received data in MBIM mode on Linux."
+    info "Quectel modems drop received data in MBIM mode on Linux."
 
     if "$INSTALL_DIR/deploy/modem-usb-mode.sh" qmi | sed 's/^/    /'; then
         info "Switch back with: sudo $INSTALL_DIR/deploy/modem-usb-mode.sh mbim"
@@ -787,7 +787,7 @@ check_ports() {
     other=$(ss -H -lunp 2>/dev/null | grep -E ':(53|67) ' | grep -v dnsmasq || true)
 
     if [[ -n $other ]]; then
-        warn "Another program uses port 53 or 67 (dnsmasq will clash with it):"
+        warn "Another program is using port 53 or 67 (conflicts with dnsmasq):"
         echo "$other" | sed 's/^/      /' >&2
     fi
 
@@ -796,7 +796,7 @@ check_ports() {
     web=$(ss -H -ltnp 2>/dev/null | grep -E ':(80|443) ' | grep -v caddy || true)
 
     if [[ -n $web ]]; then
-        warn "Another program uses port 80 or 443 (Caddy needs them for the dashboard):"
+        warn "Another program is using port 80 or 443 (required by Caddy for the dashboard):"
         echo "$web" | sed 's/^/      /' >&2
     fi
 
@@ -968,11 +968,11 @@ finish() {
     fi
 
     info "The setup Wi-Fi is on. Scan the QR code with your phone;"
-    info "the setup page opens by itself."
+    info "the setup page opens automatically."
 
     show_setup_wifi
 
-    info "Show this again any time before setup with:"
+    info "To show this again before setup:"
     info "  $INSTALL_DIR/.venv/bin/python $INSTALL_DIR/backend/setup_wifi.py"
 }
 
