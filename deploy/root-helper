@@ -245,6 +245,11 @@ def check_dnsmasq(text):
         if key == "conf-file" and value.strip() in DNSMASQ_TRUST_ANCHORS:
             continue
 
+        # The website log's file in dnsmasq's own folder, nothing else
+        # (see dns-query-log below).
+        if key == "log-facility" and value.strip() == DNS_QUERY_LOG:
+            continue
+
         # Scripts, other config files, lease/host/option files, TFTP
         # (serves files), the user it runs as, log files.
         if re.search(r"script|file|dir|tftp|user|group|dump|lease|log-facility", key):

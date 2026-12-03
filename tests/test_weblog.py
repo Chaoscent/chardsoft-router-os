@@ -204,6 +204,19 @@ class DnsConfigTests(unittest.TestCase):
 
 class RootHelperTests(unittest.TestCase):
 
+    def test_generated_dns_config_passes(self):
+        from services import dns
+        base = dict(dns.DEFAULT_SETTINGS, enabled=True, interfaces=[])
+
+        with mock.patch.object(wl, "is_active", return_value=True):
+            helper.check_dnsmasq(dns.render_dns_config(base))
+
+        self.assertEqual(helper.DNS_QUERY_LOG, wl.QUERY_LOG)
+
+        for other in ("/etc/shadow", "/run/dnsmasq/other.log", "DAEMON"):
+            with self.assertRaises(helper.Refused, msg=other):
+                helper.check_dnsmasq(f"log-facility={other}\n")
+
     def test_take(self):
         folder = tempfile.mkdtemp()
         path = os.path.join(folder, "chardsoft-dns.log")
