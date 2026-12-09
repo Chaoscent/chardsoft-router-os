@@ -431,7 +431,7 @@ App names (DNS, mDNS, Caddy routes) synced
 Chardsoft Router OS has two editions:
 
 - **Core:** the main edition for any Raspberry Pi 5 with a cellular modem. Networking first.
-- **Hardware Edition:** Core plus support for physical switches and OLED displays, made for the author's own router hardware, **Chardsoft Router** (prototype on the Firefly AIO-3576JD4, upgraded later to the AIO-3588JD4 on the same carrier board). Not installable from Core.
+- **Hardware Edition:** Core plus support for physical switches and OLED displays, made for the author's own router hardware, **Chardsoft Router** (prototype on the Firefly AIO-3576JD4, the Core-3576JD4 SoM on a JD4 carrier board; later the Core-3588JD4 SoM on the same carrier, as in the AIO-3588JD4). Not installable from Core.
 
 ```bash
 curl -fsSL https://chardsoft.com/router-os/core | sudo bash
