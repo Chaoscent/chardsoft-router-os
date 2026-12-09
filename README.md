@@ -19,11 +19,11 @@ Chardsoft Router OS never depends on this addon. Without it, the Apps page offer
 From the dashboard: **Apps → Install Apps Addon**. By hand on the router:
 
 ```bash
-git clone --branch dev/apps https://github.com/chaoscent/chardsoft-router-os chardsoft-router-apps
+git clone --branch release/apps https://github.com/chaoscent/chardsoft-router-os chardsoft-router-apps
 sudo chardsoft-router-apps/install.sh
 ```
 
-The addon lives in the Chardsoft Router OS repository, on the branches `dev/apps` and `release/apps` (from the v1 release).
+The addon lives in the Chardsoft Router OS repository, on the branches `release/apps` (the released addon, 1.0.0) and `dev/apps` (development).
 
 Running it again updates the addon; installed apps keep running. Remove it with `sudo /opt/chardsoft-router-apps/install.sh --remove` (add `--delete-data` to delete the apps' data too). Docker stays installed; `--purge` removes it as well (and the apps' data), if this installer installed it. Chardsoft Router OS's `uninstall.sh` runs `--remove --purge`.
 
