@@ -14,20 +14,6 @@ window.ChardsoftMap = {
 
     loading: null,
 
-    loadScript(src) {
-
-        return new Promise((resolve, reject) => {
-
-            if ([...document.scripts].some(s => s.src.endsWith(src))) return resolve();
-
-            const script = document.createElement("script");
-            script.src = src;
-            script.onload = resolve;
-            script.onerror = () => reject(new Error(`Could not load ${src}`));
-            document.head.appendChild(script);
-        });
-    },
-
     /** MapLibre and the PMTiles reader, once per page load. */
     load() {
 
@@ -43,9 +29,9 @@ window.ChardsoftMap = {
                 document.head.appendChild(link);
             }
 
-            await this.loadScript(`${this.VENDOR}/maplibre-gl.js`);
-            await this.loadScript(`${this.VENDOR}/pmtiles.js`);
-            await this.loadScript(`${this.VENDOR}/basemaps.js`);
+            await Chardsoft.loadScript(`${this.VENDOR}/maplibre-gl.js`);
+            await Chardsoft.loadScript(`${this.VENDOR}/pmtiles.js`);
+            await Chardsoft.loadScript(`${this.VENDOR}/basemaps.js`);
 
             const protocol = new pmtiles.Protocol();
             maplibregl.addProtocol("pmtiles", protocol.tile);

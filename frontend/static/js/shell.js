@@ -21,20 +21,6 @@ window.Page.shell = {
     // xterm.js, loaded only on this page
     // ------------------------------------------------------------
 
-    loadScript(src) {
-
-        return new Promise((resolve, reject) => {
-
-            if ([...document.scripts].some(s => s.src.endsWith(src))) return resolve();
-
-            const script = document.createElement("script");
-            script.src = src;
-            script.onload = resolve;
-            script.onerror = () => reject(new Error(`Could not load ${src}`));
-            document.head.appendChild(script);
-        });
-    },
-
     async loadTerminal() {
 
         if (!document.getElementById("xtermCss")) {
@@ -45,8 +31,8 @@ window.Page.shell = {
             document.head.appendChild(link);
         }
 
-        await this.loadScript(`${this.VENDOR}/xterm.js`);
-        await this.loadScript(`${this.VENDOR}/addon-fit.js`);
+        await Chardsoft.loadScript(`${this.VENDOR}/xterm.js`);
+        await Chardsoft.loadScript(`${this.VENDOR}/addon-fit.js`);
     },
 
     // ------------------------------------------------------------

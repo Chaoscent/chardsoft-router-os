@@ -33,6 +33,21 @@ window.Chardsoft = {
         });
     },
 
+    // Loads a script once (vendor libraries on the pages that need them).
+    loadScript(src) {
+
+        return new Promise((resolve, reject) => {
+
+            if ([...document.scripts].some(s => s.src.endsWith(src))) return resolve();
+
+            const script = document.createElement("script");
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = () => reject(new Error(`Could not load ${src}`));
+            document.head.appendChild(script);
+        });
+    },
+
     // 1 kB = 1000 bytes, as mobile plans count.
     formatBytes(bytes) {
 

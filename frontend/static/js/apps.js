@@ -361,46 +361,18 @@ window.Page.apps = {
         await this.refresh();
     },
 
-    async installAddon() {
+    // Install or update: a job with a live log, then the page reloads.
+    async addonJob(action, dialog, status) {
 
-        const confirmed = await ChardsoftModal.confirm({
-            title: "Install Apps Addon",
-            subtitle: "Installs Docker Engine, Docker Compose and the App Manager (a few minutes, needs internet).",
-            confirmText: "Install"
-        });
+        if (!await ChardsoftModal.confirm(dialog)) return;
 
-        if (!confirmed) return;
+        status.textContent = "Starting...";
 
-        appsAddonStatus.textContent = "Starting...";
-
-        const res = await Chardsoft.send("/api/apps/addon/install");
+        const res = await Chardsoft.send(`/api/apps/addon/${action}`);
 
         if (!res) return;
 
-        appsAddonStatus.textContent = res.data.success ? "" : res.data.message;
-
-        this.closedJob = null;
-
-        await this.refresh();
-    },
-
-    async updateAddon() {
-
-        const confirmed = await ChardsoftModal.confirm({
-            title: "Update Apps Addon",
-            subtitle: "Downloads the latest App Manager and app catalog (about a minute, needs internet). Installed apps keep running.",
-            confirmText: "Update"
-        });
-
-        if (!confirmed) return;
-
-        appsAddonRemoveStatus.textContent = "Starting...";
-
-        const res = await Chardsoft.send("/api/apps/addon/update");
-
-        if (!res) return;
-
-        appsAddonRemoveStatus.textContent = res.data.success ? "" : res.data.message;
+        status.textContent = res.data.success ? "" : res.data.message;
 
         this.closedJob = null;
 
@@ -699,10 +671,18 @@ window.Page.apps = {
 
         this.active = true;
 
-        appsAddonInstall.onclick = () => this.installAddon();
+        appsAddonInstall.onclick = () => this.addonJob("install", {
+            title: "Install Apps Addon",
+            subtitle: "Installs Docker Engine, Docker Compose and the App Manager (a few minutes, needs internet).",
+            confirmText: "Install"
+        }, appsAddonStatus);
 
         appsAddonRemoveButton.onclick = () => this.removeAddon();
-        appsAddonUpdateButton.onclick = () => this.updateAddon();
+        appsAddonUpdateButton.onclick = () => this.addonJob("update", {
+            title: "Update Apps Addon",
+            subtitle: "Downloads the latest App Manager and app catalog (about a minute, needs internet). Installed apps keep running.",
+            confirmText: "Update"
+        }, appsAddonRemoveStatus);
 
         document.querySelectorAll("[data-custom-mode]").forEach(button => {
             button.onclick = () => this.setCustomMode(button.dataset.customMode);
