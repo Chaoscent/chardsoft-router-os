@@ -827,11 +827,6 @@ window.Page.clients = {
         return this.speedDefaults?.groups || [];
     },
 
-    groupName(id) {
-
-        return this.groups().find(g => g.id === id)?.name || "Default";
-    },
-
     showSpeedFields() {
 
         const mode = this.speedMode();
