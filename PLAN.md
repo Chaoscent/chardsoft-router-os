@@ -371,7 +371,7 @@ its reason, starting with `root-helper:`, in the page's message and the log).
   DHCP address from another router.
 - Security review of the web API: frame and sniffing headers, no caching
   of API answers, a password change ends every other session, unknown
-  user names take as long as wrong passwords. Tests: `tests/` (479, run
+  user names take as long as wrong passwords. Tests: `tests/` (486, run
   `cd backend && ../.venv/bin/python -m unittest discover -s ../tests`).
 - IPv6 for the LAN (`services/ipv6.py`): a ULA prefix per router, one /64 per
   served LAN, router advertisements from dnsmasq, NAT66 to the WAN, the WAN

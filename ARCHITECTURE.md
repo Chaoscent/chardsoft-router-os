@@ -92,6 +92,7 @@ The installer clones the repository here (or uses the clone it is run from) and 
 backend/       Flask app, services/ (one module per area), installer helpers
 frontend/      templates/ (pages), static/ (CSS, JavaScript, vendor files)
 deploy/        systemd units, Caddyfile, service installer
+docs/          Setup guide, user guide, FAQ
 install.sh     Core installer
 uninstall.sh   Uninstaller
 VERSION        e.g. 1.0.0
@@ -430,7 +431,7 @@ App names (DNS, mDNS, Caddy routes) synced
 Chardsoft Router OS has two editions:
 
 - **Core:** the main edition for any Raspberry Pi 5 with a cellular modem. Networking first.
-- **Hardware Edition:** Core plus support for physical switches and OLED displays, made for the author's own Pi 5 router design, **Chardsoft Router**. Not installable from Core.
+- **Hardware Edition:** Core plus support for physical switches and OLED displays, made for the author's own router hardware, **Chardsoft Router** (prototype on the AIO-3576JD4, a high-end model on the AIO-3588JD4). Not installable from Core.
 
 ```bash
 curl -fsSL https://chardsoft.com/router-os/core | sudo bash
@@ -460,7 +461,7 @@ Chardsoft Router OS Hardware Edition
 
 **Release channels:** the System page's Updates card switches between Stable (`release/<edition>`) and Development (`dev/<edition>`). The branch is kept in the install record (`/etc/chardsoft-router-os/install.json`, changed only by `deploy/update.sh channel`), and a rerun of the installer keeps it. Stable never installs a version older than the one running (`VERSION`, with `1.0.0-beta` < `1.0.0`): after switching from Development, the router stays put until Stable is newer, so settings are never downgraded. An empty release branch is reported as "no stable release yet".
 
-At v1, `VERSION` becomes `1.0.0`, the release branches are filled and the installers, the redirect on chardsoft.com and GitHub's default branch switch to `release/*` (see PLAN.md).
+Since v1.0.0 the release branches are filled, and the installers and the redirect on chardsoft.com use `release/*`.
 
 **Current version:** `1.0.0`.
 

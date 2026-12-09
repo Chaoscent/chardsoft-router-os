@@ -1,7 +1,5 @@
 # Chardsoft Router OS
 
-> **Development in Progress**
-
 > **Disclaimer:** This project relies heavily on AI-assisted development (Vibecoding). Every feature is tested on real hardware before it's considered done.
 
 Networking-first router software for the Raspberry Pi 5.
@@ -248,7 +246,7 @@ The dashboard runs on port `5000` (on the router, Caddy serves it on ports 80 an
 
 While the router is not set up, the app also starts a setup Wi-Fi (WPA2, 10.42.0.1/24) with a captive portal. Show its name, password and QR code with `python backend/setup_wifi.py`. Set `CHARDSOFT_SETUP_WIFI=0` to keep it off during development.
 
-Write the default settings to `/etc/chardsoft-router-os` (the installer will do this later):
+Write the default settings to `/etc/chardsoft-router-os` (the installer does this on the router):
 
 ```bash
 sudo .venv/bin/python backend/install_defaults.py
@@ -289,10 +287,7 @@ The installer will set all of these up. For development, install them by hand:
 sudo apt install dnsmasq hostapd modemmanager mobile-broadband-provider-info ufw iptables wireguard-tools openvpn easy-rsa openresolv iw rfkill qrencode caddy avahi-daemon avahi-utils
 ```
 
-The app runs as a normal user and uses `sudo -n` for system changes, so that user needs passwordless sudo for:
-`systemctl`, `journalctl`, `nmcli`, `mmcli`, `hostnamectl`, `sysctl`, `ip`, `ufw`, `iptables`, `ip6tables`, `iw`, `rfkill`, `wg`, `openvpn`, `easyrsa`, `install`, `mkdir`, `cp`, `rm`, `cat`, `test`, `find`.
-
-A ready-made sudoers file will ship with the installer.
+The app runs as a normal user. System changes go through the root helper (`deploy/root-helper`), which checks every command before it runs as root; the installer adds the one sudo rule it needs (`/etc/sudoers.d/chardsoft-router-os`). For development without the installer, the user needs passwordless sudo.
 
 ---
 
