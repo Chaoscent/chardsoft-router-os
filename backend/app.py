@@ -1,6 +1,7 @@
 import json
 import os
 import time
+from functools import wraps
 from urllib.parse import urlsplit
 from flask_sock import Sock
 from flask import (
@@ -61,18 +62,13 @@ from services.network import (
     get_dns,
     get_connection_type,
     get_ip as get_network_ip,
-    get_connected_clients,
     get_lan_client_counts,
-    get_clients,
     get_lan_config,
     get_interfaces,
     validate_lan_config,
-    apply_lan_config,
-    apply_interface_config,
     change_interface,
     set_eth0_role,
     set_lan_bridge,
-    get_network_settings,
     bridges_interface,
     get_lan_bridge_status,
     get_eth0_role,
@@ -86,7 +82,6 @@ from services.dhcp import (
     get_dhcp_leases,
     get_lan_interfaces,
     render_dnsmasq_config,
-    validate_dhcp_settings,
     prepare_change as prepare_dhcp_change,
     get_scopes as get_dhcp_scopes,
     save_dhcp_settings,
@@ -325,6 +320,34 @@ def fail(message, code=400):
     return jsonify({"success": False, "message": message}), code
 
 
+def safe_apply_response(outcome):
+
+    # 400 when nothing changed (invalid input or a failed apply that
+    # was rolled back), 200 when applied (possibly awaiting confirm).
+    return jsonify(outcome), 200 if outcome["success"] else 400
+
+
+def password_again(view):
+    """The admin password again (in the JSON body) before the view runs."""
+
+    @wraps(view)
+    def checked(*args, **kwargs):
+        return check_password_again(body().get("password")) or view(*args, **kwargs)
+
+    return checked
+
+
+def download(content, filename, mimetype, private=False):
+    """A file download; private ones (keys, passwords) are never cached."""
+
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+
+    if private:
+        headers["Cache-Control"] = "no-store"
+
+    return Response(content, mimetype=mimetype, headers=headers)
+
+
 def reply(ok, message, code=400, **extra):
     """{"success", "message", ...extra}: 200 when ok, else code."""
 
@@ -530,11 +553,7 @@ def router_ca():
     if not pem:
         return fail("No certificate yet. Open the dashboard over HTTPS once, then try again.", 404)
 
-    return Response(
-        pem,
-        mimetype="application/x-x509-ca-cert",
-        headers={"Content-Disposition": 'attachment; filename="chardsoft-router-ca.crt"'}
-    )
+    return download(pem, "chardsoft-router-ca.crt", "application/x-x509-ca-cert")
 
 
 # Caddy asks here before it makes an HTTPS certificate (on_demand_tls
@@ -575,9 +594,7 @@ def setup_internet_api():
 @app.route("/api/setup/complete", methods=["POST"])
 def setup_complete_api():
 
-    data = body()
-
-    ok, result = complete_setup(data)
+    ok, result = complete_setup(body())
 
     if not ok:
         return fail(result)
@@ -796,10 +813,8 @@ def dashboard_layout():
 @api("/api/dashboard/layout", "POST")
 def update_dashboard_layout():
 
-    data = body()
-
     try:
-        layout = validate_layout(data.get("layout"))
+        layout = validate_layout(body().get("layout"))
     except ValueError as error:
         return fail(str(error))
 
@@ -827,9 +842,7 @@ def internet_check_api():
 @api("/api/internet/fix", "POST")
 def internet_fix_api():
 
-    data = body()
-
-    ok, message = internet_check.fix(str(data.get("fix") or ""))
+    ok, message = internet_check.fix(str(body().get("fix") or ""))
 
     return reply(ok, message)
 
@@ -905,17 +918,13 @@ def network_lan_api():
 @api("/api/network/lan", "POST")
 def network_lan_save_api():
 
-    data = body()
-
-    return safe_apply_response(set_lan_bridge(data))
+    return safe_apply_response(set_lan_bridge(body()))
 
 
 @api("/api/network/eth0-role", "POST")
 def network_eth0_role_api():
 
-    data = body()
-
-    return safe_apply_response(set_eth0_role(data.get("role")))
+    return safe_apply_response(set_eth0_role(body().get("role")))
 
 
 @api("/api/network/interfaces")
@@ -1024,17 +1033,13 @@ def wifi_qr_api():
 @api("/api/wifi/settings", "POST")
 def wifi_settings_api():
 
-    data = body()
-
-    return safe_apply_response(save_wifi_settings(data))
+    return safe_apply_response(save_wifi_settings(body()))
 
 
 @api("/api/wifi/preview", "POST")
 def wifi_preview_api():
 
-    data = body()
-
-    ok, result = validate_wifi_network(data)
+    ok, result = validate_wifi_network(body())
 
     if not ok:
         return fail(result)
@@ -1086,9 +1091,7 @@ def dns_settings_api():
 @api("/api/dns/preview", "POST")
 def dns_preview_api():
 
-    data = body()
-
-    ok, result = validate_dns_settings(data)
+    ok, result = validate_dns_settings(body())
 
     if not ok:
         return fail(result)
@@ -1120,9 +1123,7 @@ def dns_remove_record_api():
 @api("/api/dns/blocklist", "POST")
 def dns_blocklist_api():
 
-    data = body()
-
-    return safe_apply_response(set_blocked_domains(data.get("domains", [])))
+    return safe_apply_response(set_blocked_domains(body().get("domains", [])))
 
 
 @api("/api/dns/lookup", "POST")
@@ -1138,13 +1139,6 @@ def dns_lookup_api():
 # ------------------------------------------------------------
 
 
-def safe_apply_response(outcome):
-
-    # 400 when nothing changed (invalid input or a failed apply that
-    # was rolled back), 200 when applied (possibly awaiting confirm).
-    return jsonify(outcome), 200 if outcome["success"] else 400
-
-
 @api("/api/notifications")
 def notifications_api():
 
@@ -1154,9 +1148,7 @@ def notifications_api():
 @api("/api/notifications/read", "POST")
 def notifications_read_api():
 
-    data = body()
-
-    ok = notifications.mark_read(data.get("until"))
+    ok = notifications.mark_read(body().get("until"))
 
     return jsonify({"success": ok}), 200 if ok else 400
 
@@ -1274,18 +1266,12 @@ def tools_capture_api():
 
 
 @api("/api/tools/capture/start", "POST")
+# Captures can hold other people's traffic: the password again.
+@password_again
 def tools_capture_start_api():
 
-    data = body()
-
-    # Captures can hold other people's traffic: the password again.
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
-
     try:
-        result = packet_capture.start(data, viewer=get_viewer_ip())
+        result = packet_capture.start(body(), viewer=get_viewer_ip())
     except packet_capture.CaptureError as error:
         return fail(str(error))
 
@@ -1418,9 +1404,7 @@ def dhcp_leases_api():
 @api("/api/dhcp/reservations", "POST")
 def dhcp_add_reservation_api():
 
-    data = body()
-
-    return safe_apply_response(add_reservation(data))
+    return safe_apply_response(add_reservation(body()))
 
 
 @api("/api/dhcp/reservations/<mac>", "DELETE")
@@ -1439,31 +1423,13 @@ def dhcp_remove_reservation_api(mac):
 # ------------------------------------------------------------
 
 
-def vpn_response(ok, message, status=400, **extra):
-
-    return jsonify({"success": ok, "message": message, **extra}), 200 if ok else status
-
-
-def vpn_save_response(outcome):
-
-    return safe_apply_response(outcome)
-
-
 def vpn_download(ok, name, content):
 
     if not ok:
-        return vpn_response(False, name, 404)
+        return reply(False, name, code=404)
 
-    return Response(
-        content,
-        mimetype="text/plain",
-        headers={
-            "Content-Disposition":
-                f'attachment; filename="{name}"',
-            # Private keys inside: never cache.
-            "Cache-Control": "no-store"
-        }
-    )
+    # Private keys inside.
+    return download(content, name, "text/plain", private=True)
 
 
 @api("/api/vpn")
@@ -1479,9 +1445,7 @@ def vpn_api():
 @api("/api/vpn/wireguard/server", "POST")
 def vpn_wireguard_server_api():
 
-    data = body()
-
-    return vpn_save_response(save_wireguard_server(data))
+    return safe_apply_response(save_wireguard_server(body()))
 
 
 @api("/api/vpn/wireguard/peers", "POST")
@@ -1512,23 +1476,19 @@ def vpn_wireguard_peer_config_api(peer_id):
 @api("/api/vpn/openvpn/server", "POST")
 def vpn_openvpn_server_api():
 
-    data = body()
-
-    return vpn_save_response(save_openvpn_server(data))
+    return safe_apply_response(save_openvpn_server(body()))
 
 
 @api("/api/vpn/openvpn/clients", "POST")
 def vpn_openvpn_add_client_api():
 
-    data = body()
-
-    return vpn_response(*add_openvpn_client(data.get("name")))
+    return reply(*add_openvpn_client(body().get("name")))
 
 
 @api("/api/vpn/openvpn/clients/<name>", "DELETE")
 def vpn_openvpn_revoke_client_api(name):
 
-    return vpn_response(*revoke_openvpn_client(name))
+    return reply(*revoke_openvpn_client(name))
 
 
 @api("/api/vpn/openvpn/clients/<name>/config")
@@ -1540,43 +1500,33 @@ def vpn_openvpn_client_config_api(name):
 @api("/api/vpn/profiles", "POST")
 def vpn_import_profile_api():
 
-    data = body()
+    ok, message, profile = import_vpn_profile(body())
 
-    ok, message, profile = import_vpn_profile(data)
-
-    return vpn_response(ok, message, profile=profile)
+    return reply(ok, message, profile=profile)
 
 
 @api("/api/vpn/profiles/<int:profile_id>/config", "POST")
+# The config holds the tunnel's private key: password again.
+@password_again
 def vpn_profile_config_api(profile_id):
-
-    # The config holds the tunnel's private key: password again.
-    data = body()
-
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
 
     ok, message, profile = get_vpn_profile_for_edit(profile_id)
 
-    return vpn_response(ok, message, status=404, profile=profile)
+    return reply(ok, message, code=404, profile=profile)
 
 
 @api("/api/vpn/profiles/<int:profile_id>", "PUT")
 def vpn_update_profile_api(profile_id):
 
-    data = body()
+    ok, message, profile = update_vpn_profile(profile_id, body())
 
-    ok, message, profile = update_vpn_profile(profile_id, data)
-
-    return vpn_response(ok, message, profile=profile)
+    return reply(ok, message, profile=profile)
 
 
 @api("/api/vpn/profiles/<int:profile_id>", "DELETE")
 def vpn_delete_profile_api(profile_id):
 
-    return vpn_response(*delete_vpn_profile(profile_id))
+    return reply(*delete_vpn_profile(profile_id))
 
 
 @api("/api/vpn/profiles/<int:profile_id>/connect", "POST")
@@ -1586,7 +1536,7 @@ def vpn_connect_profile_api(profile_id):
 
     log_event("vpn", message, "info" if ok else "error")
 
-    return vpn_response(ok, message, status=500)
+    return reply(ok, message, code=500)
 
 
 @api("/api/vpn/profiles/<int:profile_id>/disconnect", "POST")
@@ -1596,41 +1546,30 @@ def vpn_disconnect_profile_api(profile_id):
 
     log_event("vpn", message, "info" if ok else "error")
 
-    return vpn_response(ok, message, status=500)
+    return reply(ok, message, code=500)
 
 
 @api("/api/vpn/profiles/<int:profile_id>/kill-switch", "POST")
 def vpn_kill_switch_profile_api(profile_id):
 
-    data = body()
-
-    return vpn_response(*set_vpn_kill_switch(profile_id, data.get("enabled") is True))
+    return reply(*set_vpn_kill_switch(profile_id, body().get("enabled") is True))
 
 
 @api("/api/vpn/profiles/<int:profile_id>/full-tunnel", "POST")
 def vpn_full_tunnel_profile_api(profile_id):
 
-    data = body()
-
-    return vpn_response(*set_vpn_full_tunnel(profile_id, data.get("enabled") is True))
+    return reply(*set_vpn_full_tunnel(profile_id, body().get("enabled") is True))
 
 
 @api("/api/vpn/profiles/<int:profile_id>/autostart", "POST")
 def vpn_autostart_profile_api(profile_id):
 
-    data = body()
-
-    return vpn_response(*set_vpn_autostart(profile_id, data.get("enabled") is True))
+    return reply(*set_vpn_autostart(profile_id, body().get("enabled") is True))
 
 
 # ------------------------------------------------------------
 # Firewall (UFW)
 # ------------------------------------------------------------
-
-
-def firewall_response(outcome):
-
-    return safe_apply_response(outcome)
 
 
 @api("/api/firewall")
@@ -1651,9 +1590,7 @@ def firewall_essentials_api():
 @api("/api/firewall/essentials", "POST")
 def firewall_essentials_setting_api():
 
-    data = body()
-
-    return firewall_response(set_firewall_essentials(data.get("enabled") is True))
+    return safe_apply_response(set_firewall_essentials(body().get("enabled") is True))
 
 
 @api("/api/firewall/enable", "POST")
@@ -1663,7 +1600,7 @@ def firewall_enable_api():
 
     essentials = data.get("essentials")
 
-    return firewall_response(set_firewall_enabled(
+    return safe_apply_response(set_firewall_enabled(
         data.get("enabled") is True,
         essentials=essentials if isinstance(essentials, bool) else None
     ))
@@ -1672,33 +1609,25 @@ def firewall_enable_api():
 @api("/api/firewall/policies", "POST")
 def firewall_policies_api():
 
-    data = body()
-
-    return firewall_response(set_firewall_policies(data))
+    return safe_apply_response(set_firewall_policies(body()))
 
 
 @api("/api/firewall/logging", "POST")
 def firewall_logging_api():
 
-    data = body()
-
-    return firewall_response(set_firewall_logging(data.get("level")))
+    return safe_apply_response(set_firewall_logging(body().get("level")))
 
 
 @api("/api/firewall/rules", "POST")
 def firewall_add_rule_api():
 
-    data = body()
-
-    return firewall_response(add_firewall_rule(data))
+    return safe_apply_response(add_firewall_rule(body()))
 
 
 @api("/api/firewall/rules", "DELETE")
 def firewall_delete_rule_api():
 
-    data = body()
-
-    return firewall_response(delete_firewall_rule(str(data.get("id", ""))))
+    return safe_apply_response(delete_firewall_rule(str(body().get("id", ""))))
 
 
 @api("/api/routing")
@@ -1710,9 +1639,7 @@ def routing_api():
 @api("/api/routing/settings", "POST")
 def routing_settings_api():
 
-    data = body()
-
-    return safe_apply_response(save_routing_settings(data))
+    return safe_apply_response(save_routing_settings(body()))
 
 
 # ------------------------------------------------------------
@@ -1749,9 +1676,7 @@ def config_revert_api():
 @api("/api/backup/export", "POST")
 def backup_export_api():
 
-    data = body()
-
-    password = data.get("password") or ""
+    password = body().get("password") or ""
 
     if not isinstance(password, str) or len(password) > 256:
         return fail("Invalid password.")
@@ -1767,16 +1692,8 @@ def backup_export_api():
 
         filename = filename.replace(".json", ".encrypted.json")
 
-    return Response(
-        json.dumps(backup, indent=2),
-        mimetype="application/json",
-        headers={
-            "Content-Disposition":
-                f'attachment; filename="{filename}"',
-            # Passwords and keys inside: never cache.
-            "Cache-Control": "no-store"
-        }
-    )
+    # Passwords and keys inside.
+    return download(json.dumps(backup, indent=2), filename, "application/json", private=True)
 
 
 def backup_password(data):
@@ -1885,29 +1802,28 @@ def modem_settings_get_api():
 @api("/api/modem/settings", "POST")
 def modem_settings_api():
 
-    data = body()
-
-    return safe_apply_response(save_modem_settings(data))
+    return safe_apply_response(save_modem_settings(body()))
 
 
 @api("/api/modem/usb-mode", "POST")
 def modem_usb_mode_api():
 
-    data = body()
+    outcome = switch_usb_mode(str(body().get("mode") or ""))
 
-    outcome = switch_usb_mode(str(data.get("mode") or ""))
-
-    return jsonify(outcome), 200 if outcome["success"] else 400
+    return safe_apply_response(outcome)
 
 
 @api("/api/modem/choose", "POST")
 def modem_choose_api():
 
-    data = body()
+    outcome = choose_modem(body().get("id"))
 
-    outcome = choose_modem(data.get("id"))
+    return safe_apply_response(outcome)
 
-    return jsonify(outcome), 200 if outcome["success"] else 400
+
+def pin_options(data):
+
+    return {"remember": data.get("remember") is not False, "confirm": data.get("confirm") is True}
 
 
 @api("/api/modem/unlock", "POST")
@@ -1915,13 +1831,9 @@ def modem_unlock_api():
 
     data = body()
 
-    outcome = unlock_sim(
-        data.get("pin"),
-        remember=data.get("remember") is not False,
-        confirm=data.get("confirm") is True
-    )
+    outcome = unlock_sim(data.get("pin"), **pin_options(data))
 
-    return jsonify(outcome), 200 if outcome["success"] else 400
+    return safe_apply_response(outcome)
 
 
 @api("/api/modem/pin-lock", "POST")
@@ -1929,14 +1841,9 @@ def modem_pin_lock_api():
 
     data = body()
 
-    outcome = set_pin_lock(
-        data.get("enabled"),
-        data.get("pin"),
-        remember=data.get("remember") is not False,
-        confirm=data.get("confirm") is True
-    )
+    outcome = set_pin_lock(data.get("enabled"), data.get("pin"), **pin_options(data))
 
-    return jsonify(outcome), 200 if outcome["success"] else 400
+    return safe_apply_response(outcome)
 
 
 @api("/api/modem/change-pin", "POST")
@@ -1944,14 +1851,9 @@ def modem_change_pin_api():
 
     data = body()
 
-    outcome = change_pin(
-        data.get("pin"),
-        data.get("new_pin"),
-        remember=data.get("remember") is not False,
-        confirm=data.get("confirm") is True
-    )
+    outcome = change_pin(data.get("pin"), data.get("new_pin"), **pin_options(data))
 
-    return jsonify(outcome), 200 if outcome["success"] else 400
+    return safe_apply_response(outcome)
 
 
 @api("/api/modem/unblock", "POST")
@@ -1959,14 +1861,9 @@ def modem_unblock_api():
 
     data = body()
 
-    outcome = unblock_sim(
-        data.get("puk"),
-        data.get("new_pin"),
-        remember=data.get("remember") is not False,
-        confirm=data.get("confirm") is True
-    )
+    outcome = unblock_sim(data.get("puk"), data.get("new_pin"), **pin_options(data))
 
-    return jsonify(outcome), 200 if outcome["success"] else 400
+    return safe_apply_response(outcome)
 
 
 @api("/api/header")
@@ -2046,9 +1943,7 @@ def client_block_api():
 @api("/api/clients/unblock", "POST")
 def client_unblock_api():
 
-    data = body()
-
-    return safe_apply_response(unblock_device(data.get("mac")))
+    return safe_apply_response(unblock_device(body().get("mac")))
 
 
 @api("/api/clients/pause", "POST")
@@ -2064,9 +1959,7 @@ def client_pause_api():
 @api("/api/clients/resume", "POST")
 def client_resume_api():
 
-    data = body()
-
-    return safe_apply_response(internet_time.resume(data.get("mac")))
+    return safe_apply_response(internet_time.resume(body().get("mac")))
 
 
 @api("/api/clients/schedule", "POST")
@@ -2130,14 +2023,8 @@ def weblog_status_api():
 
 
 @api("/api/weblog/unlock", "POST")
+@password_again
 def weblog_unlock_api():
-
-    data = body()
-
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
 
     session["weblog_until"] = time.time() + weblog.UNLOCK_SECONDS
 
@@ -2193,11 +2080,7 @@ def weblog_export_api():
     log_event("privacy", f"Website log exported by {session.get('user')} from {get_viewer_ip()}"
          + (f" ({mac})." if mac else " (all devices)."))
 
-    return Response(
-        "\n".join(lines) + "\n",
-        mimetype="text/csv",
-        headers={"Content-Disposition": 'attachment; filename="website-log.csv"'}
-    )
+    return download("\n".join(lines) + "\n", "website-log.csv", "text/csv")
 
 
 @api("/api/weblog/delete", "POST")
@@ -2206,9 +2089,7 @@ def weblog_delete_api():
     if not weblog_unlocked():
         return fail("Unlock the website log first.", 403)
 
-    data = body()
-
-    ok, message = weblog.delete(data.get("mac") or None, session.get("user"))
+    ok, message = weblog.delete(body().get("mac") or None, session.get("user"))
 
     return jsonify({"success": ok, "message": message})
 
@@ -2247,9 +2128,7 @@ def client_speed_groups_api():
 @api("/api/clients/ping", "POST")
 def client_ping_api():
 
-    data = body()
-
-    ok, message = ping_device(str(data.get("ip", "")))
+    ok, message = ping_device(str(body().get("ip", "")))
 
     return jsonify({"success": ok, "message": message})
 
@@ -2356,10 +2235,8 @@ def apps_custom_add_api():
 @api("/api/apps/<app_id>/<action>", "POST")
 def apps_action_api(app_id, action):
 
-    data = body()
-
     ok, message = router_apps.run_action(
-        action, app_id, delete_data=data.get("delete_data") is True
+        action, app_id, delete_data=body().get("delete_data") is True
     )
 
     return reply(ok, message)
@@ -2450,14 +2327,8 @@ def update_check_api():
 
 
 @api("/api/system/update/start", "POST")
+@password_again
 def update_start_api():
-
-    data = body()
-
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
 
     ok, message = start_update()
 
@@ -2468,14 +2339,10 @@ def update_start_api():
 
 
 @api("/api/system/update/channel", "POST")
+@password_again
 def update_channel_api():
 
     data = body()
-
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
 
     ok, message = set_channel(data.get("channel"))
 
@@ -2494,25 +2361,13 @@ def update_status_api():
 @api("/api/system/ping")
 def system_ping():
 
-    config = get_ping_config()
-
-    return jsonify({
-        "enabled": config["enabled"],
-        "interval": config["interval"],
-        "destination": config["destination"]
-    })
+    return jsonify(get_ping_config())
 
 
 @api("/api/system/shutdown", "POST")
+# Only someone at the router can turn it on again.
+@password_again
 def system_shutdown_api():
-
-    data = body()
-
-    # Only someone at the router can turn it on again.
-    refused = check_password_again(data.get("password"))
-
-    if refused:
-        return refused
 
     ok, message = shutdown_system()
 
@@ -2579,9 +2434,7 @@ def account_devices_api():
 @api("/api/account/devices/sign-out", "POST")
 def account_device_sign_out_api():
 
-    data = body()
-
-    ok, message = sign_out_device(str(data.get("id") or ""))
+    ok, message = sign_out_device(str(body().get("id") or ""))
 
     if ok:
         log_event("auth", f"{session['user']} signed out another device.")
@@ -2610,6 +2463,7 @@ def account_ssh_api():
 
 
 @api("/api/account/ssh", "POST")
+@password_again
 def account_ssh_change_api():
     """
     One change, with the password: {action: "enable" | "disable" |
@@ -2617,11 +2471,6 @@ def account_ssh_change_api():
     """
 
     data = body()
-
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
 
     action = data.get("action")
 
@@ -2652,14 +2501,8 @@ def account_2fa_api():
 
 
 @api("/api/account/2fa/setup", "POST")
+@password_again
 def account_2fa_setup_api():
-
-    data = body()
-
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
 
     if second_factor(session["user"]):
         return fail("Two-step login is already on.", 409)
@@ -2676,14 +2519,12 @@ def account_2fa_setup_api():
 @api("/api/account/2fa/enable", "POST")
 def account_2fa_enable_api():
 
-    data = body()
-
     secret = session.get("totp_pending")
 
     if not secret:
         return fail("Start the setup again.")
 
-    ok, result = enable_two_factor(session["user"], secret, data.get("code"))
+    ok, result = enable_two_factor(session["user"], secret, body().get("code"))
 
     if not ok:
         return fail(result)
@@ -2696,14 +2537,8 @@ def account_2fa_enable_api():
 
 
 @api("/api/account/2fa/recovery", "POST")
+@password_again
 def account_2fa_recovery_api():
-
-    data = body()
-
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
 
     ok, result = new_recovery_codes(session["user"])
 
@@ -2716,14 +2551,8 @@ def account_2fa_recovery_api():
 
 
 @api("/api/account/2fa/disable", "POST")
+@password_again
 def account_2fa_disable_api():
-
-    data = body()
-
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
 
     ok, message = disable_two_factor(session["user"])
 
@@ -2762,16 +2591,10 @@ def shell_status_api():
 
 
 @api("/api/shell/settings", "POST")
+@password_again
 def shell_settings_api():
 
-    data = body()
-
-    denied = check_password_again(data.get("password"))
-
-    if denied:
-        return denied
-
-    return safe_apply_response(web_shell.save_shell_settings(data.get("enabled") is True))
+    return safe_apply_response(web_shell.save_shell_settings(body().get("enabled") is True))
 
 
 @api("/api/shell/unlock", "POST")
@@ -2787,9 +2610,7 @@ def shell_unlock_api():
     if not allowed:
         return fail(reason, 403)
 
-    data = body()
-
-    denied = check_password_again(data.get("password"))
+    denied = check_password_again(body().get("password"))
 
     if denied:
         return denied
@@ -2841,11 +2662,9 @@ def shell_ws(ws):
 @api("/api/system/factory-reset", "POST")
 def system_factory_reset_api():
 
-    data = body()
-
     user = session.get("user")
 
-    ok, message = factory_reset(user, data.get("password"))
+    ok, message = factory_reset(user, body().get("password"))
 
     if ok:
         print(f"[factory-reset] Requested by {user} from {get_viewer_ip()}.", flush=True)
