@@ -28,24 +28,11 @@ DHCP_SETTINGS = "dhcp"
 # Debian / Raspberry Pi OS load /etc/dnsmasq.d by default.
 DNSMASQ_CONF_FILE = "/etc/dnsmasq.d/chardsoft-router-dhcp.conf"
 
-DNSMASQ_LEASE_FILES = (
-    "/var/lib/misc/dnsmasq.leases",
-    "/var/lib/dnsmasq/dnsmasq.leases"
-)
+DNSMASQ_LEASE_FILES = ("/var/lib/misc/dnsmasq.leases", "/var/lib/dnsmasq/dnsmasq.leases")
 
-LEASE_TIMES = (
-    "1h",
-    "12h",
-    "24h",
-    "7d"
-)
+LEASE_TIMES = ("1h", "12h", "24h", "7d")
 
-LEASE_SECONDS = {
-    "1h": 3600,
-    "12h": 12 * 3600,
-    "24h": 24 * 3600,
-    "7d": 7 * 86400
-}
+LEASE_SECONDS = {"1h": 3600, "12h": 12 * 3600, "24h": 24 * 3600, "7d": 7 * 86400}
 
 # dhcp.json: one scope per interface DHCP serves, with its own range,
 # gateway and DNS; the domain and the reservations are shared:
@@ -55,11 +42,7 @@ LEASE_SECONDS = {
 #
 # Older versions stored a single scope ({"enabled", "interface",
 # "range_start", ...}); it is read as the scope of that interface.
-DEFAULT_SETTINGS = {
-    "interfaces": {},
-    "domain": "",
-    "reservations": []
-}
+DEFAULT_SETTINGS = {"interfaces": {}, "domain": "", "reservations": []}
 
 DEFAULT_SCOPE = {
     "enabled": False,
@@ -74,9 +57,7 @@ SCOPE_FIELDS = tuple(DEFAULT_SCOPE)
 
 MAC_RE = re.compile(r"^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
 
-HOSTNAME_RE = re.compile(
-    r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$"
-)
+HOSTNAME_RE = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 
 DOMAIN_RE = re.compile(
     r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
@@ -95,11 +76,7 @@ def has_dnsmasq():
 
 def is_dnsmasq_running():
 
-    return run([
-        "systemctl",
-        "is-active",
-        "dnsmasq"
-    ]) == "active"
+    return run(["systemctl", "is-active", "dnsmasq"]) == "active"
 
 
 def get_interface_network(interface):
@@ -108,14 +85,7 @@ def get_interface_network(interface):
     or None when it has no IPv4 address.
     """
 
-    output = run([
-        "ip",
-        "-4",
-        "-o",
-        "addr",
-        "show",
-        interface
-    ])
+    output = run(["ip", "-4", "-o", "addr", "show", interface])
 
     if not output:
         return None
@@ -126,11 +96,7 @@ def get_interface_network(interface):
             continue
 
         try:
-            return ipaddress.IPv4Interface(
-                line
-                .split("inet ", 1)[1]
-                .split()[0]
-            )
+            return ipaddress.IPv4Interface(line.split("inet ", 1)[1].split()[0])
 
         except ValueError:
             pass
@@ -153,10 +119,7 @@ def get_lan_interfaces():
 
             "ip": str(network.ip) if network else None,
 
-            "subnet": (
-                str(network.network.netmask)
-                if network else None
-            )
+            "subnet": (str(network.network.netmask) if network else None)
 
         })
 
@@ -328,18 +291,12 @@ def validate_reservation(reservation, network=None):
             )
 
         if address == network.ip:
-            return False, (
-                f"{ip} is the router's own address."
-            )
+            return False, (f"{ip} is the router's own address.")
 
     if hostname and not HOSTNAME_RE.fullmatch(hostname):
         return False, "Invalid reservation hostname."
 
-    return True, {
-        "mac": mac,
-        "ip": ip,
-        "hostname": hostname
-    }
+    return True, {"mac": mac, "ip": ip, "hostname": hostname}
 
 
 def validate_scope(data, settings=None, strict=True):
@@ -423,9 +380,7 @@ def validate_scope(data, settings=None, strict=True):
         for address in (start, end):
 
             if address not in network.network:
-                return False, (
-                    f"{address} is outside {network.network}."
-                )
+                return False, (f"{address} is outside {network.network}.")
 
         if start <= network.ip <= end:
             return False, (
@@ -435,10 +390,7 @@ def validate_scope(data, settings=None, strict=True):
 
     else:
 
-        for value, name in (
-            (range_start, "range start"),
-            (range_end, "range end")
-        ):
+        for value, name in ((range_start, "range start"), (range_end, "range end")):
 
             if value and not _ipv4(value):
                 return False, f"Invalid {name}."
@@ -521,11 +473,7 @@ def validate_dhcp_settings(data):
 
         reservations.append(result)
 
-    return True, {
-        "interfaces": scopes,
-        "domain": domain,
-        "reservations": reservations
-    }
+    return True, {"interfaces": scopes, "domain": domain, "reservations": reservations}
 
 
 # -------------------------------------------------------------------
@@ -594,10 +542,7 @@ def render_dnsmasq_config(settings):
 
         # Without explicit servers dnsmasq advertises itself as DNS.
         if scope["dns"]:
-            lines.append(
-                f"dhcp-option=tag:{tag},option:dns-server,"
-                + ",".join(scope["dns"])
-            )
+            lines.append(f"dhcp-option=tag:{tag},option:dns-server," + ",".join(scope["dns"]))
 
     if settings["domain"]:
         lines += ["", f"domain={settings['domain']}"]
@@ -625,32 +570,19 @@ def install_dnsmasq_config(content, path=DNSMASQ_CONF_FILE):
     Shared with the DNS settings, which have their own file.
     """
 
-    fd, tmp = tempfile.mkstemp(
-        prefix="chardsoft-dnsmasq-",
-        suffix=".conf"
-    )
+    fd, tmp = tempfile.mkstemp(prefix="chardsoft-dnsmasq-", suffix=".conf")
 
     try:
 
         with os.fdopen(fd, "w") as f:
             f.write(content)
 
-        ok, result = run_command([
-            "dnsmasq",
-            "--test",
-            f"--conf-file={tmp}"
-        ])
+        ok, result = run_command(["dnsmasq", "--test", f"--conf-file={tmp}"])
 
         if not ok:
             return False, f"dnsmasq rejected the config: {result}"
 
-        return run_command(privileged([
-            "install",
-            "-m",
-            "644",
-            tmp,
-            path
-        ]))
+        return run_command(privileged(["install", "-m", "644", tmp, path]))
 
     finally:
         os.unlink(tmp)
@@ -661,11 +593,7 @@ def remove_dnsmasq_config(path=DNSMASQ_CONF_FILE):
     if not os.path.exists(path):
         return True, "OK"
 
-    return run_command(privileged([
-        "rm",
-        "-f",
-        path
-    ]))
+    return run_command(privileged(["rm", "-f", path]))
 
 
 def restart_dnsmasq():
@@ -674,11 +602,7 @@ def restart_dnsmasq():
     from the journal (e.g. "address already in use").
     """
 
-    ok, result = run_command(privileged([
-        "systemctl",
-        "restart",
-        "dnsmasq"
-    ]))
+    ok, result = run_command(privileged(["systemctl", "restart", "dnsmasq"]))
 
     return (True, result) if ok else (False, get_dnsmasq_error() or result)
 
@@ -833,9 +757,7 @@ def apply_dhcp_settings():
         return False, result
 
     if served:
-        ok, result = install_dnsmasq_config(
-            render_dnsmasq_config(settings)
-        )
+        ok, result = install_dnsmasq_config(render_dnsmasq_config(settings))
     else:
         ok, result = remove_dnsmasq_config()
 
@@ -884,17 +806,11 @@ def add_reservation(reservation):
     mac = str(reservation.get("mac", "")).strip().upper()
 
     # Re-reserving a MAC replaces its previous entry.
-    reservations = [
-        r for r in settings["reservations"]
-        if r["mac"] != mac
-    ]
+    reservations = [r for r in settings["reservations"] if r["mac"] != mac]
 
     reservations.append(reservation)
 
-    return save_dhcp_settings(
-        {"reservations": reservations},
-        confirm=False
-    )
+    return save_dhcp_settings({"reservations": reservations}, confirm=False)
 
 
 def remove_reservation(mac):
@@ -903,18 +819,12 @@ def remove_reservation(mac):
 
     mac = mac.strip().upper()
 
-    reservations = [
-        r for r in settings["reservations"]
-        if r["mac"] != mac
-    ]
+    reservations = [r for r in settings["reservations"] if r["mac"] != mac]
 
     if len(reservations) == len(settings["reservations"]):
         return transaction.result(False, "Reservation not found.")
 
-    return save_dhcp_settings(
-        {"reservations": reservations},
-        confirm=False
-    )
+    return save_dhcp_settings({"reservations": reservations}, confirm=False)
 
 
 # -------------------------------------------------------------------
@@ -929,18 +839,12 @@ def get_dhcp_leases():
 
     leases = []
 
-    path = next(
-        (p for p in DNSMASQ_LEASE_FILES if os.path.exists(p)),
-        None
-    )
+    path = next((p for p in DNSMASQ_LEASE_FILES if os.path.exists(p)), None)
 
     if not path:
         return leases
 
-    reserved = {
-        r["mac"]
-        for r in get_dhcp_settings()["reservations"]
-    }
+    reserved = {r["mac"] for r in get_dhcp_settings()["reservations"]}
 
     try:
 
@@ -990,19 +894,13 @@ def get_dhcp_leases():
             "hostname": "" if parts[3] == "*" else parts[3],
 
             # 0 means the lease never expires.
-            "expires_in": (
-                None if expiry == 0
-                else max(expiry - now, 0)
-            ),
+            "expires_in": (None if expiry == 0 else max(expiry - now, 0)),
 
             "expires_at": expiry or None,
 
             # dnsmasq only stores the expiry; the lease was handed out
             # (or last renewed) one lease time before it.
-            "renewed_at": (
-                expiry - lease_seconds
-                if expiry and lease_seconds else None
-            ),
+            "renewed_at": (expiry - lease_seconds if expiry and lease_seconds else None),
 
             "reserved": mac in reserved
 

@@ -11,9 +11,4 @@ def detect_modem():
 
     present = bool(glob.glob("/sys/class/net/wwan*") or glob.glob("/dev/cdc-wdm*"))
 
-    return {
-        "vendor": None,
-        "model": None,
-        "usb_id": None,
-        "present": present
-    }
+    return {"vendor": None, "model": None, "usb_id": None, "present": present}

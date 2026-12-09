@@ -105,11 +105,7 @@ def save_profiles(profiles):
     off the router's LAN, so no confirmation is needed.
     """
 
-    return transaction.change(
-        PROFILES_SETTINGS,
-        {"profiles": profiles},
-        confirm=False
-    )
+    return transaction.change(PROFILES_SETTINGS, {"profiles": profiles}, confirm=False)
 
 
 # The profile the user connected (cleared on disconnect), with the boot
@@ -232,10 +228,7 @@ def sanitize_wireguard(text):
 
 def render_wireguard(sections):
 
-    lines = [
-        "# Imported by Chardsoft Router OS. Do not edit by hand.",
-        ""
-    ]
+    lines = ["# Imported by Chardsoft Router OS. Do not edit by hand.", ""]
 
     # wg-quick needs resolvconf to apply DNS; without it, it fails.
     has_resolvconf = which("resolvconf") is not None
@@ -461,9 +454,7 @@ def build_config(profile, text):
 
         if "DNS" in [k for sec in result for k, _ in sec["items"]] \
                 and "DNS =" not in config:
-            notes.append(
-                "DNS was skipped because resolvconf is not available."
-            )
+            notes.append("DNS was skipped because resolvconf is not available.")
 
     else:
         ok, config, dropped = sanitize_openvpn(
@@ -479,10 +470,7 @@ def build_config(profile, text):
     remarks = ""
 
     if dropped:
-        remarks += (
-            " Removed for safety: "
-            + ", ".join(sorted(set(dropped))) + "."
-        )
+        remarks += (" Removed for safety: " + ", ".join(sorted(set(dropped))) + ".")
 
     if notes:
         remarks += " " + " ".join(notes)
@@ -783,8 +771,7 @@ def firewall_owner(profile):
 def profile_firewall_rules(profile):
 
     return firewall_rules_for(f"VPN client {profile['name']}", [
-        ["route", "allow", "in", "on", lan,
-         "out", "on", interface_name(profile)]
+        ["route", "allow", "in", "on", lan, "out", "on", interface_name(profile)]
         for lan in get_lan_interfaces()
     ])
 
@@ -803,10 +790,7 @@ def apply_profiles():
         if not ok:
             return False, f"Could not write profile {profile['name']}: {result}"
 
-        warning = sync_firewall(
-            firewall_owner(profile),
-            profile_firewall_rules(profile)
-        )
+        warning = sync_firewall(firewall_owner(profile), profile_firewall_rules(profile))
 
         if warning:
             warnings.append(warning)
@@ -814,10 +798,7 @@ def apply_profiles():
         if tool_missing(profile):
             continue
 
-        ok, result = systemctl(
-            "enable" if profile["autostart"] else "disable",
-            unit_name(profile)
-        )
+        ok, result = systemctl("enable" if profile["autostart"] else "disable", unit_name(profile))
 
         if not ok:
             return False, result
@@ -1075,10 +1056,7 @@ def connect_profile(profile_id):
     if not ok:
         return False, f"Could not write the profile: {result}"
 
-    warning = sync_firewall(
-        firewall_owner(profile),
-        profile_firewall_rules(profile)
-    )
+    warning = sync_firewall(firewall_owner(profile), profile_firewall_rules(profile))
 
     # Before the tunnel starts: no gap in which traffic takes the WAN.
     set_engaged(profile_id)
@@ -1173,10 +1151,7 @@ def set_autostart(profile_id, enabled):
     if not outcome["success"]:
         return False, outcome["message"]
 
-    return True, (
-        f"{profile['name']} connects at boot."
-        if enabled else "Autostart turned off."
-    )
+    return True, (f"{profile['name']} connects at boot." if enabled else "Autostart turned off.")
 
 
 # -------------------------------------------------------------------

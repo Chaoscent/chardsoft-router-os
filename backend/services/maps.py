@@ -64,11 +64,7 @@ PMTILES_RELEASES = {
 }
 
 # Zoom levels: what the map shows at its closest.
-DETAILS = {
-    12: "Towns and main roads",
-    14: "Streets",
-    15: "Everything (buildings, paths)",
-}
+DETAILS = {12: "Towns and main roads", 14: "Streets", 15: "Everything (buildings, paths)"}
 
 # Never fill the card completely.
 MIN_FREE_BYTES = 1024 ** 3

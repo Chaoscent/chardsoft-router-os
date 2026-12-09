@@ -163,9 +163,6 @@ def get_interfaces():
     with _lock:
         wan = _latest["interface"]
 
-        rows = [
-            {"interface": name, **rates, "wan": name == wan}
-            for name, rates in _rates.items()
-        ]
+        rows = [{"interface": name, **rates, "wan": name == wan} for name, rates in _rates.items()]
 
     return sorted(rows, key=lambda r: (not r["wan"], r["interface"]))

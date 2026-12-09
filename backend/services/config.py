@@ -254,10 +254,7 @@ def save_system(name, data, secret=False):
 # (old path, new state name, holds secrets)
 LEGACY_FILES = [
     (Path(old_dir) / f"{name}.json", name, secret)
-    for old_dir in (
-        "/etc/chaos-router",
-        Path.home() / ".config" / "chaos-router"
-    )
+    for old_dir in ("/etc/chaos-router", Path.home() / ".config" / "chaos-router")
     for name, secret in (
         ("dhcp", False),
         ("wifi", True),
@@ -327,10 +324,7 @@ def sync_boot():
     for path in STATE_DIR.glob("*.json"):
         _copy(path, RUNTIME_DIR / path.name)
 
-    save_running("boot", {
-        "boot_id": boot_id,
-        "synced_at": int(time.time())
-    })
+    save_running("boot", {"boot_id": boot_id, "synced_at": int(time.time())})
 
     return True
 

@@ -5,10 +5,7 @@ import socket
 import re
 import time
 
-from services.config import (
-    load_running,
-    load_settings
-)
+from services.config import load_running, load_settings
 
 from services import transaction
 
@@ -206,15 +203,7 @@ def get_connection_for_interface(interface):
     if not has_networkmanager():
         return None
 
-    output = run([
-        "nmcli",
-        "-t",
-        "-f",
-        "NAME,DEVICE",
-        "connection",
-        "show",
-        "--active"
-    ])
+    output = run(["nmcli", "-t", "-f", "NAME,DEVICE", "connection", "show", "--active"])
 
     if not output:
         return None
@@ -237,14 +226,7 @@ def get_connection_mode(connection):
     if not connection or not has_networkmanager():
         return "Unknown"
 
-    ok, output = run_command([
-        "nmcli",
-        "-g",
-        "ipv4.method",
-        "connection",
-        "show",
-        connection
-    ])
+    ok, output = run_command(["nmcli", "-g", "ipv4.method", "connection", "show", connection])
 
     if not ok or not output:
         return "Unknown"
@@ -266,14 +248,7 @@ def get_connection_mode(connection):
 
 def get_ip(interface):
 
-    output = run([
-        "ip",
-        "-4",
-        "-o",
-        "addr",
-        "show",
-        interface
-    ])
+    output = run(["ip", "-4", "-o", "addr", "show", interface])
 
     if not output:
         return "Unknown"
@@ -281,25 +256,14 @@ def get_ip(interface):
     for line in output.splitlines():
 
         if "inet " in line:
-            return (
-                line
-                .split("inet ", 1)[1]
-                .split("/", 1)[0]
-            )
+            return line.split("inet ", 1)[1].split("/", 1)[0]
 
     return "Unknown"
 
 
 def get_subnet_mask(interface):
 
-    output = run([
-        "ip",
-        "-4",
-        "-o",
-        "addr",
-        "show",
-        interface
-    ])
+    output = run(["ip", "-4", "-o", "addr", "show", interface])
 
     if not output:
         return "255.255.255.0"
@@ -310,21 +274,11 @@ def get_subnet_mask(interface):
             continue
 
         try:
-            cidr = int(
-                line
-                .split("inet ", 1)[1]
-                .split("/", 1)[1]
-                .split()[0]
-            )
+            cidr = int(line.split("inet ", 1)[1].split("/", 1)[1].split()[0])
 
-            mask = (
-                (0xffffffff << (32 - cidr))
-                & 0xffffffff
-            )
+            mask = (0xffffffff << (32 - cidr)) & 0xffffffff
 
-            return socket.inet_ntoa(
-                mask.to_bytes(4, "big")
-            )
+            return socket.inet_ntoa(mask.to_bytes(4, "big"))
 
         except (ValueError, OSError):
             pass
@@ -334,13 +288,7 @@ def get_subnet_mask(interface):
 
 def get_gateway(interface):
 
-    output = run([
-        "ip",
-        "route",
-        "show",
-        "dev",
-        interface
-    ])
+    output = run(["ip", "route", "show", "dev", interface])
 
     if not output:
         return "Unknown"
@@ -362,14 +310,7 @@ def get_connection_dns_list(connection):
     if not connection or not has_networkmanager():
         return []
 
-    ok, output = run_command([
-        "nmcli",
-        "-g",
-        "ipv4.dns",
-        "connection",
-        "show",
-        connection
-    ])
+    ok, output = run_command(["nmcli", "-g", "ipv4.dns", "connection", "show", connection])
 
     if not ok or not output:
         return []
@@ -395,12 +336,7 @@ def get_dns():
 
 def get_default_interface():
 
-    output = run([
-        "ip",
-        "route",
-        "show",
-        "default"
-    ])
+    output = run(["ip", "route", "show", "default"])
 
     if not output:
         return "Unknown"
@@ -411,9 +347,7 @@ def get_default_interface():
         if "dev" in parts:
 
             try:
-                return parts[
-                    parts.index("dev") + 1
-                ]
+                return parts[parts.index("dev") + 1]
 
             except (ValueError, IndexError):
                 pass
@@ -446,12 +380,7 @@ def get_interfaces():
 
     for interface in (modem_interface(), "eth0"):
 
-        if run([
-            "ip",
-            "link",
-            "show",
-            interface
-        ]) is None:
+        if run(["ip", "link", "show", interface]) is None:
 
             continue
 
@@ -518,9 +447,7 @@ def get_lan_config():
 
         "gateway": "Unknown",
 
-        "dns": get_connection_dns(
-            get_connection_for_interface("eth0")
-        ),
+        "dns": get_connection_dns(get_connection_for_interface("eth0")),
 
         "dns2": ""
 
@@ -545,82 +472,42 @@ def _valid_ipv4(value):
 
 def validate_lan_config(config):
 
-    interface = config.get(
-        "interface",
-        "eth0"
-    )
+    interface = config.get("interface", "eth0")
 
-    mode = config.get(
-        "mode",
-        "Static"
-    )
+    mode = config.get("mode", "Static")
 
     # The modem's interface is modem controlled.
     if is_modem_interface(interface):
-        return (
-            False,
-            f"{interface} is modem-managed and cannot be configured here."
-        )
+        return (False, f"{interface} is modem-managed and cannot be configured here.")
 
     if interface != "eth0":
-        return (
-            False,
-            "Unsupported network interface."
-        )
+        return (False, "Unsupported network interface.")
 
-    if mode not in (
-        "DHCP Client",
-        "Static"
-    ):
+    if mode not in ("DHCP Client", "Static"):
 
-        return (
-            False,
-            "Invalid network mode."
-        )
+        return (False, "Invalid network mode.")
 
     # DHCP gets everything automatically.
     if mode == "DHCP Client":
         return True, "OK"
 
     # Static requires all values.
-    for field in (
-        "ip",
-        "subnet",
-        "gateway",
-        "dns"
-    ):
+    for field in ("ip", "subnet", "gateway", "dns"):
 
-        if not _valid_ipv4(
-            config.get(field)
-        ):
+        if not _valid_ipv4(config.get(field)):
 
-            return (
-                False,
-                f"Invalid {field}."
-            )
+            return (False, f"Invalid {field}.")
 
     # Validate contiguous subnet mask.
     try:
-        bits = "".join(
-            bin(int(o))[2:].zfill(8)
-            for o in config["subnet"].split(".")
-        )
+        bits = "".join(bin(int(o))[2:].zfill(8) for o in config["subnet"].split("."))
 
-        if not re.match(
-            r"^1*0*$",
-            bits
-        ):
+        if not re.match(r"^1*0*$", bits):
 
-            return (
-                False,
-                "Invalid subnet mask."
-            )
+            return (False, "Invalid subnet mask.")
 
     except Exception:
-        return (
-            False,
-            "Invalid subnet mask."
-        )
+        return (False, "Invalid subnet mask.")
 
     # The secondary DNS server is optional.
     dns2 = str(config.get("dns2") or "").strip()
@@ -648,23 +535,14 @@ def dns_servers(config):
 
 def mask_to_cidr(mask):
 
-    bits = "".join(
-        bin(int(o))[2:].zfill(8)
-        for o in mask.split(".")
-    )
+    bits = "".join(bin(int(o))[2:].zfill(8) for o in mask.split("."))
 
     return bits.count("1")
 
 
-def apply_interface_config(
-    config,
-    dry_run=True,
-    role="lan"
-):
+def apply_interface_config(config, dry_run=True, role="lan"):
 
-    valid, message = validate_lan_config(
-        config
-    )
+    valid, message = validate_lan_config(config)
 
     if not valid:
         return False, message
@@ -676,9 +554,7 @@ def apply_interface_config(
 
     interface = config["interface"]
 
-    connection = get_connection_for_interface(
-        interface
-    )
+    connection = get_connection_for_interface(interface)
 
     if not connection:
         return False, (
@@ -686,10 +562,7 @@ def apply_interface_config(
             f"for {interface}."
         )
 
-    mode = config.get(
-        "mode",
-        "DHCP Client"
-    )
+    mode = config.get("mode", "DHCP Client")
 
     # ---------------------------------------------------------------
     # DHCP
@@ -727,13 +600,9 @@ def apply_interface_config(
     # ---------------------------------------------------------------
 
     else:
-        cidr = mask_to_cidr(
-            config["subnet"]
-        )
+        cidr = mask_to_cidr(config["subnet"])
 
-        address = (
-            f"{config['ip']}/{cidr}"
-        )
+        address = f"{config['ip']}/{cidr}"
 
         commands = [
 
@@ -764,23 +633,12 @@ def apply_interface_config(
     # Only the WAN may carry the default route. On the LAN a gateway
     # would otherwise pull the internet away from the modem.
     if role == "wan":
-        commands[0] += [
-            "ipv4.never-default", "no",
-            "ipv4.route-metric", WAN_ROUTE_METRIC
-        ]
+        commands[0] += ["ipv4.never-default", "no", "ipv4.route-metric", WAN_ROUTE_METRIC]
     else:
-        commands[0] += [
-            "ipv4.never-default", "yes",
-            "ipv4.route-metric", "-1"
-        ]
+        commands[0] += ["ipv4.never-default", "yes", "ipv4.route-metric", "-1"]
 
     # Apply the connection.
-    commands.append([
-        "nmcli",
-        "connection",
-        "up",
-        connection
-    ])
+    commands.append(["nmcli", "connection", "up", connection])
 
     if dry_run:
         return True, {
@@ -806,19 +664,14 @@ def apply_interface_config(
         ok, result = run_command(privileged(cmd))
 
         if not ok:
-            command_text = " ".join(
-                f'"{x}"' if " " in x else x
-                for x in cmd
-            )
+            command_text = " ".join(f'"{x}"' if " " in x else x for x in cmd)
 
             return False, (
                 f"{result}\n\n"
                 f"Command: {command_text}"
             )
 
-    return True, (
-        "Network configuration applied."
-    )
+    return True, ("Network configuration applied.")
 
 
 # -------------------------------------------------------------------
@@ -990,10 +843,7 @@ def get_lan_interface_names():
         return []
 
     # Bridge ports are served through their bridge (br0).
-    return [
-        name for name in names
-        if is_lan_name(name) and not get_bridge_master(name)
-    ]
+    return [name for name in names if is_lan_name(name) and not get_bridge_master(name)]
 
 
 WIRED_PREFIXES = ("eth", "en")
@@ -1467,10 +1317,7 @@ def set_eth0_role(role):
     if settings["eth0_role"] == role:
         return transaction.result(False, f"eth0 is already in {role.upper()} mode.")
 
-    current = (
-        settings["interfaces"].get(ETH0)
-        or get_network_baseline()["interfaces"].get(ETH0)
-    )
+    current = settings["interfaces"].get(ETH0) or get_network_baseline()["interfaces"].get(ETH0)
 
     if not current:
         return transaction.result(False, "eth0 was not found.")
@@ -1481,10 +1328,7 @@ def set_eth0_role(role):
         if current.get("mode") == "Static":
             settings["lan_config"] = current
 
-        settings["interfaces"][ETH0] = {
-            "interface": ETH0,
-            "mode": "DHCP Client"
-        }
+        settings["interfaces"][ETH0] = {"interface": ETH0, "mode": "DHCP Client"}
 
         hint = (
             "If you are connected through eth0, reconnect over Wi-Fi "
@@ -1507,15 +1351,9 @@ def set_eth0_role(role):
 # Compatibility wrapper
 # -------------------------------------------------------------------
 
-def apply_lan_config(
-    config,
-    dry_run=True
-):
+def apply_lan_config(config, dry_run=True):
 
-    return apply_interface_config(
-        config,
-        dry_run
-    )
+    return apply_interface_config(config, dry_run)
 
 
 # -------------------------------------------------------------------
@@ -1602,10 +1440,7 @@ def lookup_hostname(ip, names=None, mac=""):
 
 def lookup_vendor(mac):
 
-    return OUI_DB.get(
-        mac.upper()[:8],
-        "Unknown"
-    )
+    return OUI_DB.get(mac.upper()[:8], "Unknown")
 
 
 # -------------------------------------------------------------------
@@ -1616,10 +1451,7 @@ def get_clients():
 
     clients = []
 
-    output = run([
-        "ip",
-        "neigh"
-    ])
+    output = run(["ip", "neigh"])
 
     if not output:
         return clients
@@ -1681,13 +1513,7 @@ def get_clients():
 
         })
 
-    clients.sort(
-        key=lambda c: (
-            c["state"] != "Online",
-            c["hostname"] == "Unknown",
-            c["ip"]
-        )
-    )
+    clients.sort(key=lambda c: (c["state"] != "Online", c["hostname"] == "Unknown", c["ip"]))
 
     return clients
 

@@ -22,12 +22,7 @@ import time
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from services.config import (
-    load_persistent,
-    has_persistent,
-    load_system,
-    save_system
-)
+from services.config import load_persistent, has_persistent, load_system, save_system
 
 from services import schema, transaction
 from services.dashboard_layout import validate_layout
@@ -91,11 +86,7 @@ def create_backup():
 
     from services.system import get_hostname
 
-    config = {
-        name: load_persistent(name)
-        for name in area_names()
-        if has_persistent(name)
-    }
+    config = {name: load_persistent(name) for name in area_names() if has_persistent(name)}
 
     system = {}
 
@@ -213,9 +204,7 @@ def _validate_network(data):
 
 def _validate_firewall(data):
 
-    from services.firewall import (
-        ACTIONS, POLICIES, POLICY_DIRECTIONS, LOG_LEVELS
-    )
+    from services.firewall import ACTIONS, POLICIES, POLICY_DIRECTIONS, LOG_LEVELS
 
     _require(isinstance(data.get("enabled"), bool), "Missing on/off setting.")
 
@@ -269,11 +258,7 @@ def _validate_blocked(data):
 
         _require(_single_line(name, 64), "Invalid device name.")
 
-        devices.append({
-            "mac": mac,
-            "name": name,
-            "blocked_at": int(device.get("blocked_at", 0))
-        })
+        devices.append({"mac": mac, "name": name, "blocked_at": int(device.get("blocked_at", 0))})
 
     return {"devices": devices}
 
@@ -438,10 +423,7 @@ def _validate_dashboard(data):
     _require(data.get("ping_interval", 5) in (5, 10, 30, 60), "Invalid ping interval.")
     _require(_single_line(data.get("ping_destination", ""), 253), "Invalid ping destination.")
 
-    clean = {
-        k: data[k] for k in ("ping_enabled", "ping_interval", "ping_destination")
-        if k in data
-    }
+    clean = {k: data[k] for k in ("ping_enabled", "ping_interval", "ping_destination") if k in data}
 
     if "layout" in data:
         try:
@@ -742,11 +724,7 @@ def inspect_backup(backup):
 
             cleaned[name] = validator(backup["config"][name])
 
-            entry["status"] = (
-                "unchanged"
-                if cleaned[name] == load_persistent(name, None)
-                else "ok"
-            )
+            entry["status"] = "unchanged" if cleaned[name] == load_persistent(name, None) else "ok"
 
         except (ValueError, TypeError, KeyError, AttributeError) as e:
             entry["status"] = "invalid"

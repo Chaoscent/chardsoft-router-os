@@ -16,11 +16,7 @@ import time
 
 from services.config import load_settings, load_running
 from services import transaction
-from services.network import (
-    unit_stays_active,
-    get_lan_interface_names,
-    effective_interface
-)
+from services.network import unit_stays_active, get_lan_interface_names, effective_interface
 
 from services.dhcp import (
     has_dnsmasq,
@@ -100,10 +96,7 @@ def get_dhcp_interfaces():
     DHCP config's interface= line enables both.
     """
 
-    return [
-        name for name, scope in get_dhcp_settings()["interfaces"].items()
-        if scope["enabled"]
-    ]
+    return [name for name, scope in get_dhcp_settings()["interfaces"].items() if scope["enabled"]]
 
 
 def get_interface_choices():
@@ -196,10 +189,7 @@ def validate_dns_settings(data):
     if mode == "preset" and preset not in UPSTREAM_PRESETS:
         return False, "Unknown DNS provider."
 
-    servers = [
-        str(s).strip() for s in settings.get("upstream_servers") or []
-        if str(s).strip()
-    ]
+    servers = [str(s).strip() for s in settings.get("upstream_servers") or [] if str(s).strip()]
 
     if mode == "custom":
 
@@ -216,10 +206,7 @@ def validate_dns_settings(data):
 
     choices = [c["name"] for c in get_interface_choices()]
 
-    interfaces = [
-        i for i in settings.get("interfaces") or []
-        if i in choices
-    ]
+    interfaces = [i for i in settings.get("interfaces") or [] if i in choices]
 
     try:
         cache_size = int(settings.get("cache_size"))
@@ -365,18 +352,12 @@ def render_dns_config(settings):
     if settings["records"]:
         lines += ["", "# Local records"]
 
-        lines += [
-            f"host-record={r['name']},{r['ip']}"
-            for r in settings["records"]
-        ]
+        lines += [f"host-record={r['name']},{r['ip']}" for r in settings["records"]]
 
     if settings["blocked_domains"]:
         lines += ["", "# Blocked domains (answered with 0.0.0.0 / ::)"]
 
-        lines += [
-            f"address=/{domain}/#"
-            for domain in settings["blocked_domains"]
-        ]
+        lines += [f"address=/{domain}/#" for domain in settings["blocked_domains"]]
 
     return "\n".join(lines) + "\n"
 
@@ -422,10 +403,7 @@ def apply_dns_settings():
 
         return False, "dnsmasq is not available."
 
-    ok, result = install_dnsmasq_config(
-        render_dns_config(settings),
-        DNSMASQ_DNS_FILE
-    )
+    ok, result = install_dnsmasq_config(render_dns_config(settings), DNSMASQ_DNS_FILE)
 
     if not ok:
         return False, f"DNS settings could not be applied: {result}"
@@ -435,9 +413,7 @@ def apply_dns_settings():
     if not ok:
         return False, f"dnsmasq failed to restart: {result}"
 
-    return True, (
-        "DNS server applied." if settings["enabled"] else "DNS server off."
-    )
+    return True, ("DNS server applied." if settings["enabled"] else "DNS server off.")
 
 
 def verify_dns_settings():
@@ -479,10 +455,7 @@ def remove_record(name, ip):
 
     settings = get_dns_settings()
 
-    records = [
-        r for r in settings["records"]
-        if not (r["name"] == name and r["ip"] == ip)
-    ]
+    records = [r for r in settings["records"] if not (r["name"] == name and r["ip"] == ip)]
 
     if len(records) == len(settings["records"]):
         return transaction.result(False, "Record not found.")
@@ -505,10 +478,7 @@ def set_blocked_domains(domains):
 QTYPES = {"A": 1, "NS": 2, "CNAME": 5, "PTR": 12, "MX": 15, "TXT": 16, "AAAA": 28}
 QTYPE_NAMES = {v: k for k, v in QTYPES.items()}
 
-RCODES = {
-    0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL",
-    3: "NXDOMAIN", 4: "NOTIMP", 5: "REFUSED"
-}
+RCODES = {0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL", 3: "NXDOMAIN", 4: "NOTIMP", 5: "REFUSED"}
 
 CLASS_IN = 1
 CLASS_CHAOS = 3
@@ -593,8 +563,7 @@ def _parse_rdata(buf, offset, rtype, length):
     return data.hex()
 
 
-def dns_query(name, qtype="A", server="127.0.0.1", port=53,
-              qclass=CLASS_IN, timeout=2.0):
+def dns_query(name, qtype="A", server="127.0.0.1", port=53, qclass=CLASS_IN, timeout=2.0):
     """
     Minimal DNS query over UDP. Returns
     {"rcode", "answers": [{"type", "value", "ttl"}], "time_ms", "error"}.

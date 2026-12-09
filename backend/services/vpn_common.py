@@ -9,12 +9,7 @@ import shutil
 import subprocess
 import tempfile
 
-from services.network import (
-    run,
-    run_command,
-    privileged,
-    get_wan_interface
-)
+from services.network import run, run_command, privileged, get_wan_interface
 
 from services import firewall
 
@@ -23,11 +18,7 @@ from services import firewall
 # -------------------------------------------------------------------
 
 # VPN tools live in /usr/sbin, which is often missing from a user's PATH.
-SBIN_PATH = os.pathsep.join([
-    os.environ.get("PATH", ""),
-    "/usr/sbin",
-    "/sbin"
-])
+SBIN_PATH = os.pathsep.join([os.environ.get("PATH", ""), "/usr/sbin", "/sbin"])
 
 DEFAULT_WAN_INTERFACE = "wwan0"
 
@@ -64,14 +55,7 @@ def write_root_file(path, content, mode="600"):
             f.write(content)
 
         # -D creates missing parent directories.
-        return run_command(privileged([
-            "install",
-            "-D",
-            "-m",
-            mode,
-            tmp,
-            path
-        ]))
+        return run_command(privileged(["install", "-D", "-m", mode, tmp, path]))
 
     finally:
         os.unlink(tmp)
@@ -84,11 +68,7 @@ def read_root_file(path):
     """
 
     try:
-        result = subprocess.run(
-            privileged(["cat", path]),
-            text=True,
-            capture_output=True
-        )
+        result = subprocess.run(privileged(["cat", path]), text=True, capture_output=True)
 
     except Exception as e:
         return False, str(e)
@@ -209,10 +189,7 @@ def firewall_rules_for(description, rules):
     Tags ufw rule args with a recognisable comment.
     """
 
-    return [
-        rule + ["comment", f"{FIREWALL_COMMENT}: {description}"]
-        for rule in rules
-    ]
+    return [rule + ["comment", f"{FIREWALL_COMMENT}: {description}"] for rule in rules]
 
 
 def sync_firewall(owner, rules):

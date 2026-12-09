@@ -45,10 +45,7 @@ ORIGINS = {
     PROTO: "Your route",
 }
 
-TABLES = {
-    "main": "Router",
-    "4242": "Your devices",
-}
+TABLES = {"main": "Router", "4242": "Your devices"}
 
 _lock = threading.Lock()
 

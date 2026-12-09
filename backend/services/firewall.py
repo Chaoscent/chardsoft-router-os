@@ -12,13 +12,7 @@ from services.network import (
     get_lan_interface_names
 )
 
-from services.config import (
-    load_defaults,
-    has_defaults,
-    load_running,
-    load_system,
-    save_system
-)
+from services.config import load_defaults, has_defaults, load_running, load_system, save_system
 
 from services import transaction
 from services.caddy import APP_PORT, BEHIND_CADDY
@@ -31,11 +25,7 @@ UFW_DEFAULTS_FILE = "/etc/default/ufw"
 UFW_CONF_FILE = "/etc/ufw/ufw.conf"
 
 # ufw lives in /usr/sbin, which is often missing from a user's PATH.
-UFW_SEARCH_PATH = os.pathsep.join([
-    os.environ.get("PATH", ""),
-    "/usr/sbin",
-    "/sbin"
-])
+UFW_SEARCH_PATH = os.pathsep.join([os.environ.get("PATH", ""), "/usr/sbin", "/sbin"])
 
 ACTIONS = ("allow", "deny", "reject", "limit")
 DIRECTIONS = ("in", "out")
@@ -45,11 +35,7 @@ POLICY_DIRECTIONS = ("incoming", "outgoing", "routed")
 LOG_LEVELS = ("off", "low", "medium", "high", "full")
 
 # /etc/default/ufw stores iptables targets.
-POLICY_FROM_TARGET = {
-    "ACCEPT": "allow",
-    "DROP": "deny",
-    "REJECT": "reject"
-}
+POLICY_FROM_TARGET = {"ACCEPT": "allow", "DROP": "deny", "REJECT": "reject"}
 
 POLICY_KEYS = {
     "incoming": "DEFAULT_INPUT_POLICY",
@@ -78,11 +64,7 @@ FIREWALL = "firewall"
 # base for importing an existing ufw setup).
 BUILTIN_FIREWALL = {
     "enabled": False,
-    "policies": {
-        "incoming": "deny",
-        "outgoing": "allow",
-        "routed": "deny"
-    },
+    "policies": {"incoming": "deny", "outgoing": "allow", "routed": "deny"},
     "logging": "low",
     "essentials": False,
     "rules": []
@@ -90,11 +72,7 @@ BUILTIN_FIREWALL = {
 
 # Shipped to /etc/chardsoft-router-os/firewall.json by the installer: on,
 # nothing comes in from the internet, the LAN keeps working.
-DEFAULT_SETTINGS = {
-    **BUILTIN_FIREWALL,
-    "enabled": True,
-    "essentials": True
-}
+DEFAULT_SETTINGS = {**BUILTIN_FIREWALL, "enabled": True, "essentials": True}
 
 # system/firewall_rules.json: the rules each owner ("user",
 # "wireguard", ...) actually added to ufw. Follows ufw, not the
@@ -204,10 +182,7 @@ def get_policies():
     policies = {}
 
     for direction, key in POLICY_KEYS.items():
-        policies[direction] = POLICY_FROM_TARGET.get(
-            defaults.get(key, "").upper(),
-            "unknown"
-        )
+        policies[direction] = POLICY_FROM_TARGET.get(defaults.get(key, "").upper(), "unknown")
 
     return policies
 
@@ -250,10 +225,7 @@ def import_from_ufw():
 
     ok, rules = read_ufw_rules()
 
-    rules = [
-        r for r in (rules if ok else [])
-        if not r["comment"].startswith(VPN_COMMENTS)
-    ]
+    rules = [r for r in (rules if ok else []) if not r["comment"].startswith(VPN_COMMENTS)]
 
     policies = get_policies()
 
@@ -264,10 +236,7 @@ def import_from_ufw():
             d: p if p in POLICIES else settings["policies"][d]
             for d, p in policies.items()
         },
-        "rules": [
-            {"id": i + 1, "args": shlex.split(r["id"])}
-            for i, r in enumerate(rules)
-        ]
+        "rules": [{"id": i + 1, "args": shlex.split(r["id"])} for i, r in enumerate(rules)]
     })
 
     # These rules are in ufw already; record them as ours.
@@ -528,12 +497,7 @@ def build_rule(data):
         )
 
     # A rule matching everything belongs in the default policy.
-    if (
-        not port
-        and not interface
-        and source in ("", "any")
-        and destination in ("", "any")
-    ):
+    if (not port and not interface and source in ("", "any") and destination in ("", "any")):
         return False, (
             "Rule must specify a port, address or interface. "
             "Use the default policies to match all traffic."
@@ -577,14 +541,10 @@ def add_rule(data):
 
     settings = get_firewall_settings()
 
-    if any(strip_comment(r["args"]) == strip_comment(args)
-           for r in settings["rules"]):
+    if any(strip_comment(r["args"]) == strip_comment(args) for r in settings["rules"]):
         return transaction.result(False, "That rule already exists.")
 
-    settings["rules"].append({
-        "id": next_rule_id(settings["rules"]),
-        "args": args
-    })
+    settings["rules"].append({"id": next_rule_id(settings["rules"]), "args": args})
 
     return transaction.change(FIREWALL, settings)
 
@@ -711,9 +671,7 @@ def apply_firewall():
     if not ok:
         return False, result
 
-    return True, (
-        "Firewall applied." if settings["enabled"] else "Firewall off."
-    )
+    return True, ("Firewall applied." if settings["enabled"] else "Firewall off.")
 
 
 def verify_firewall():
@@ -794,37 +752,30 @@ def get_essential_rules():
 
         rules.append({
             "description": f"DNS on {lan}",
-            "args": ["allow", "in", "on", lan, "from", "any", "to", "any",
-                     "port", "53"]
+            "args": ["allow", "in", "on", lan, "from", "any", "to", "any", "port", "53"]
         })
 
         rules.append({
             "description": f"Internet for {lan}",
-            "args": ["route", "allow", "in", "on", lan,
-                     "out", "on", wan]
+            "args": ["route", "allow", "in", "on", lan, "out", "on", wan]
         })
 
         # IPv4 over an IPv6-only WAN (services/clat.py).
         rules.append({
             "description": f"IPv4 over IPv6 for {lan}",
-            "args": ["route", "allow", "in", "on", lan,
-                     "out", "on", "clat"]
+            "args": ["route", "allow", "in", "on", lan, "out", "on", "clat"]
         })
 
     if wan:
         rules.append({
             "description": f"IPv4 over IPv6 to {wan}",
-            "args": ["route", "allow", "in", "on", "clat",
-                     "out", "on", wan]
+            "args": ["route", "allow", "in", "on", "clat", "out", "on", wan]
         })
 
     for rule in rules:
 
         # Mark the rule so it is recognisable in ufw.
-        rule["args"] = rule["args"] + [
-            "comment",
-            f"{ESSENTIAL_PREFIX}: {rule['description']}"
-        ]
+        rule["args"] = rule["args"] + ["comment", f"{ESSENTIAL_PREFIX}: {rule['description']}"]
 
         rule["command"] = "ufw " + shlex.join(rule["args"])
 

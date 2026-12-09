@@ -71,10 +71,7 @@ def is_https():
     else that header is ignored (it could be faked).
     """
 
-    return (
-        request.remote_addr in LOCALHOST
-        and request.headers.get("X-Forwarded-Proto") == "https"
-    )
+    return request.remote_addr in LOCALHOST and request.headers.get("X-Forwarded-Proto") == "https"
 
 
 class SessionInterface(SecureCookieSessionInterface):
@@ -135,12 +132,7 @@ def check_csrf():
     expected = session.get("csrf")
     sent = request.headers.get(CSRF_HEADER, "")
 
-    if (
-        expected
-        and sent
-        and hmac.compare_digest(expected, sent)
-        and _same_origin()
-    ):
+    if (expected and sent and hmac.compare_digest(expected, sent) and _same_origin()):
         return None
 
     return jsonify({
@@ -172,11 +164,7 @@ _attempts = {}
 
 def _entry(address, now):
 
-    entry = _attempts.setdefault(address, {
-        "failures": [],
-        "locked_until": 0,
-        "lockouts": 0
-    })
+    entry = _attempts.setdefault(address, {"failures": [], "locked_until": 0, "lockouts": 0})
 
     entry["failures"] = [t for t in entry["failures"] if now - t < FAILURE_WINDOW]
 

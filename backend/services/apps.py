@@ -189,10 +189,7 @@ def get_apps():
 
     if not addon_installed():
         return {
-            "addon": {
-                "installed": False,
-                "can_install": os.path.isfile(ADDON_INSTALLER)
-            },
+            "addon": {"installed": False, "can_install": os.path.isfile(ADDON_INSTALLER)},
             "apps": [],
             "base_domain": base_domain(),
             "job": job
@@ -244,10 +241,7 @@ def get_apps():
             "installed": installed is not None,
             "state": installed["state"] if installed else "not_installed",
             "host": host,
-            "urls": {
-                "http": f"http://{host}/",
-                "https": f"https://{host}/"
-            }
+            "urls": {"http": f"http://{host}/", "https": f"https://{host}/"}
         })
 
     known = {entry.get("id") for entry in catalog}
@@ -279,10 +273,7 @@ def get_apps():
             "installed": True,
             "state": installed["state"],
             "host": host,
-            "urls": {
-                "http": f"http://{host}/",
-                "https": f"https://{host}/"
-            }
+            "urls": {"http": f"http://{host}/", "https": f"https://{host}/"}
         })
 
     return {
@@ -305,10 +296,7 @@ def job_view():
         if not _job:
             return None
 
-        return {
-            key: (list(value) if key == "lines" else value)
-            for key, value in _job.items()
-        }
+        return {key: (list(value) if key == "lines" else value) for key, value in _job.items()}
 
 
 def _run_job(job, cmd, after, cleanup=None):
@@ -352,11 +340,7 @@ def _run_job(job, cmd, after, cleanup=None):
 
     what = " ".join(filter(None, (ACTION_LABELS[job["action"]], job["name"])))
 
-    log_event(
-        "apps",
-        f"{what}: {'done' if success else 'failed'}.",
-        "info" if success else "error"
-    )
+    log_event("apps", f"{what}: {'done' if success else 'failed'}.", "info" if success else "error")
 
 
 def start_job(action, app_id, name, cmd, after=None, cleanup=None):

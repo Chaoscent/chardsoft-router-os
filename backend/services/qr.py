@@ -6,12 +6,7 @@ page loads nothing from elsewhere.
 
 import io
 
-SECURITY = {
-    "open": "nopass",
-    "wpa2": "WPA",
-    "wpa2-wpa3": "WPA",
-    "wpa3": "SAE"
-}
+SECURITY = {"open": "nopass", "wpa2": "WPA", "wpa2-wpa3": "WPA", "wpa3": "SAE"}
 
 
 def _escape(value):

@@ -152,18 +152,7 @@ def get_ping(destination="1.1.1.1"):
         if not destination:
             return "-- ms"
 
-        out = subprocess.check_output(
-            [
-                "ping",
-                "-4",
-                "-c",
-                "1",
-                "-W",
-                "1",
-                destination
-            ],
-            text=True
-        )
+        out = subprocess.check_output(["ping", "-4", "-c", "1", "-W", "1", destination], text=True)
 
         return out.split("time=")[1].split()[0] + " ms"
 

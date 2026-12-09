@@ -106,10 +106,7 @@ from services.firewall import (
     delete_rule as delete_firewall_rule
 )
 
-from services.routing import (
-    get_routing_status,
-    save_routing_settings
-)
+from services.routing import get_routing_status, save_routing_settings
 
 from services.wifi import (
     get_wifi_settings,
@@ -153,13 +150,7 @@ from services.vpn_profiles import (
     set_kill_switch as set_vpn_kill_switch
 )
 
-from services.clients import (
-    get_client_list,
-    block_device,
-    unblock_device,
-    ping_device,
-    wake_device
-)
+from services.clients import get_client_list, block_device, unblock_device, ping_device, wake_device
 
 from services.dns import (
     get_dns_settings,
@@ -230,12 +221,7 @@ from services.update import (
 )
 
 from factory_reset import factory_reset
-from setup import (
-    is_setup_complete,
-    get_setup_info,
-    get_internet_check,
-    complete_setup
-)
+from setup import is_setup_complete, get_setup_info, get_internet_check, complete_setup
 
 from security import (
     load_secret_key,
@@ -249,28 +235,15 @@ from security import (
     record_login_success
 )
 
-from services.logs import (
-    log_event,
-    get_logs,
-    get_sources as get_log_sources,
-    clear_events
-)
+from services.logs import log_event, get_logs, get_sources as get_log_sources, clear_events
 
 from services.config import sync_boot
 from services import schema
 from services.traffic import get_traffic, get_history, get_interfaces as get_traffic_interfaces
 from services.dashboard_layout import MAX_WIDGETS, get_layout, validate_layout, default_layout
-from services.config import (
-    load_defaults,
-    load_running,
-    save_running
-)
+from services.config import load_defaults, load_running, save_running
 
-app = Flask(
-    __name__,
-    template_folder="../frontend/templates",
-    static_folder="../frontend/static"
-)
+app = Flask(__name__, template_folder="../frontend/templates", static_folder="../frontend/static")
 
 # Random per router (see security.py), never a known default.
 app.secret_key = load_secret_key()
@@ -278,10 +251,7 @@ app.secret_key = load_secret_key()
 # Secure session cookie for browsers on HTTPS (Caddy).
 app.session_interface = SessionInterface()
 
-app.config.update(
-    SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Lax"
-)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 
 app.jinja_env.globals["csrf_token"] = csrf_token
 
@@ -439,11 +409,7 @@ NETWORK_STAGED = "network_staged"
 # the user's settings in /var/lib/chardsoft-router-os.
 DASHBOARD = "dashboard"
 
-BUILTIN_DASHBOARD = {
-    "ping_enabled": False,
-    "ping_interval": 5,
-    "ping_destination": "1.1.1.1"
-}
+BUILTIN_DASHBOARD = {"ping_enabled": False, "ping_interval": 5, "ping_destination": "1.1.1.1"}
 
 VALID_PING_INTERVALS = {5, 10, 30, 60}
 
@@ -492,11 +458,7 @@ def get_ping_config():
     if not destination:
         destination = defaults["ping_destination"]
 
-    return {
-        "enabled": enabled,
-        "interval": interval,
-        "destination": destination
-    }
+    return {"enabled": enabled, "interval": interval, "destination": destination}
 
 
 def set_ping_config(enabled, interval, destination):
@@ -673,9 +635,7 @@ def api_login():
 
         log_event("auth", f"{username} logged in from {address}.")
 
-        return jsonify({
-            "success": True
-        })
+        return jsonify({"success": True})
 
     lockout = record_login_failure(address)
 
@@ -693,10 +653,7 @@ def api_login():
             "retry_after": lockout
         }), 429
 
-    return jsonify({
-        "success": False,
-        "message": "Invalid username or password."
-    }), 401
+    return jsonify({"success": False, "message": "Invalid username or password."}), 401
 
 
 # POST only (with the CSRF token), so other sites cannot log you out.
@@ -971,9 +928,7 @@ def network_eth0_role_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(
-        set_eth0_role(data.get("role"))
-    )
+    return safe_apply_response(set_eth0_role(data.get("role")))
 
 
 @app.route("/api/network/interfaces")
@@ -1006,17 +961,11 @@ def network_stage_api():
     ok, message = validate_lan_config(data)
 
     if not ok:
-        return jsonify({
-            "success": False,
-            "message": message
-        }), 400
+        return jsonify({"success": False, "message": message}), 400
 
     save_running(NETWORK_STAGED, data)
 
-    return jsonify({
-        "success": True,
-        "pending": data
-    })
+    return jsonify({"success": True, "pending": data})
 
 
 @app.route("/api/network/discard", methods=["POST"])
@@ -1025,9 +974,7 @@ def network_discard_api():
 
     save_running(NETWORK_STAGED, {})
 
-    return jsonify({
-        "success": True
-    })
+    return jsonify({"success": True})
 
 
 @app.route("/api/network/apply", methods=["POST"])
@@ -1037,10 +984,7 @@ def network_apply_api():
     staged = load_running(NETWORK_STAGED, {})
 
     if not staged:
-        return jsonify({
-            "success": False,
-            "message": "No pending changes."
-        }), 400
+        return jsonify({"success": False, "message": "No pending changes."}), 400
 
     outcome = change_interface(staged)
 
@@ -1108,9 +1052,7 @@ def wifi_settings_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(
-        save_wifi_settings(data)
-    )
+    return safe_apply_response(save_wifi_settings(data))
 
 
 @app.route("/api/wifi/preview", methods=["POST"])
@@ -1122,15 +1064,9 @@ def wifi_preview_api():
     ok, result = validate_wifi_network(data)
 
     if not ok:
-        return jsonify({
-            "success": False,
-            "message": result
-        }), 400
+        return jsonify({"success": False, "message": result}), 400
 
-    return jsonify({
-        "success": True,
-        "config": render_hostapd_config(result)
-    })
+    return jsonify({"success": True, "config": render_hostapd_config(result)})
 
 
 @app.route("/api/wifi/apply", methods=["POST"])
@@ -1139,10 +1075,7 @@ def wifi_apply_api():
 
     applied, message = apply_wifi_settings()
 
-    return jsonify({
-        "success": applied,
-        "message": message
-    }), 200 if applied else 500
+    return jsonify({"success": applied, "message": message}), 200 if applied else 500
 
 
 @app.route("/api/wifi/clients")
@@ -1182,9 +1115,7 @@ def dns_settings_api():
     data.pop("records", None)
     data.pop("blocked_domains", None)
 
-    return safe_apply_response(
-        save_dns_settings(data)
-    )
+    return safe_apply_response(save_dns_settings(data))
 
 
 @app.route("/api/dns/preview", methods=["POST"])
@@ -1196,15 +1127,9 @@ def dns_preview_api():
     ok, result = validate_dns_settings(data)
 
     if not ok:
-        return jsonify({
-            "success": False,
-            "message": result
-        }), 400
+        return jsonify({"success": False, "message": result}), 400
 
-    return jsonify({
-        "success": True,
-        "config": render_dns_config(result)
-    })
+    return jsonify({"success": True, "config": render_dns_config(result)})
 
 
 @app.route("/api/dns/records", methods=["POST"])
@@ -1213,9 +1138,7 @@ def dns_add_record_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(
-        add_dns_record(str(data.get("name", "")), str(data.get("ip", "")))
-    )
+    return safe_apply_response(add_dns_record(str(data.get("name", "")), str(data.get("ip", ""))))
 
 
 @app.route("/api/dns/records", methods=["DELETE"])
@@ -1238,9 +1161,7 @@ def dns_blocklist_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(
-        set_blocked_domains(data.get("domains", []))
-    )
+    return safe_apply_response(set_blocked_domains(data.get("domains", [])))
 
 
 @app.route("/api/dns/lookup", methods=["POST"])
@@ -1531,9 +1452,7 @@ def dhcp_settings_api():
     # Reservations have their own endpoints.
     data.pop("reservations", None)
 
-    return safe_apply_response(
-        save_dhcp_settings(data)
-    )
+    return safe_apply_response(save_dhcp_settings(data))
 
 
 @app.route("/api/dhcp/preview", methods=["POST"])
@@ -1547,15 +1466,9 @@ def dhcp_preview_api():
     ok, result = prepare_dhcp_change(data)
 
     if not ok:
-        return jsonify({
-            "success": False,
-            "message": result
-        }), 400
+        return jsonify({"success": False, "message": result}), 400
 
-    return jsonify({
-        "success": True,
-        "config": render_dnsmasq_config(result)
-    })
+    return jsonify({"success": True, "config": render_dnsmasq_config(result)})
 
 
 @app.route("/api/dhcp/apply", methods=["POST"])
@@ -1564,10 +1477,7 @@ def dhcp_apply_api():
 
     applied, message = apply_dhcp_settings()
 
-    return jsonify({
-        "success": applied,
-        "message": message
-    }), 200 if applied else 500
+    return jsonify({"success": applied, "message": message}), 200 if applied else 500
 
 
 @app.route("/api/dhcp/leases")
@@ -1583,9 +1493,7 @@ def dhcp_add_reservation_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(
-        add_reservation(data)
-    )
+    return safe_apply_response(add_reservation(data))
 
 
 @app.route("/api/dhcp/reservations/<mac>", methods=["DELETE"])
@@ -1611,11 +1519,7 @@ def dhcp_remove_reservation_api(mac):
 
 def vpn_response(ok, message, status=400, **extra):
 
-    return jsonify({
-        "success": ok,
-        "message": message,
-        **extra
-    }), 200 if ok else status
+    return jsonify({"success": ok, "message": message, **extra}), 200 if ok else status
 
 
 def vpn_save_response(outcome):
@@ -1657,9 +1561,7 @@ def vpn_wireguard_server_api():
 
     data = request.get_json(silent=True) or {}
 
-    return vpn_save_response(
-        save_wireguard_server(data)
-    )
+    return vpn_save_response(save_wireguard_server(data))
 
 
 @app.route("/api/vpn/wireguard/peers", methods=["POST"])
@@ -1668,10 +1570,7 @@ def vpn_wireguard_add_peer_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(add_wireguard_peer(
-        data.get("name"),
-        data.get("public_key")
-    ))
+    return safe_apply_response(add_wireguard_peer(data.get("name"), data.get("public_key")))
 
 
 @app.route("/api/vpn/wireguard/peers/<int:peer_id>", methods=["DELETE"])
@@ -1690,9 +1589,7 @@ def vpn_wireguard_remove_peer_api(peer_id):
 @login_required
 def vpn_wireguard_peer_config_api(peer_id):
 
-    return vpn_download(
-        *get_wireguard_peer_config(peer_id)
-    )
+    return vpn_download(*get_wireguard_peer_config(peer_id))
 
 
 @app.route("/api/vpn/openvpn/server", methods=["POST"])
@@ -1701,9 +1598,7 @@ def vpn_openvpn_server_api():
 
     data = request.get_json(silent=True) or {}
 
-    return vpn_save_response(
-        save_openvpn_server(data)
-    )
+    return vpn_save_response(save_openvpn_server(data))
 
 
 @app.route("/api/vpn/openvpn/clients", methods=["POST"])
@@ -1712,27 +1607,21 @@ def vpn_openvpn_add_client_api():
 
     data = request.get_json(silent=True) or {}
 
-    return vpn_response(
-        *add_openvpn_client(data.get("name"))
-    )
+    return vpn_response(*add_openvpn_client(data.get("name")))
 
 
 @app.route("/api/vpn/openvpn/clients/<name>", methods=["DELETE"])
 @login_required
 def vpn_openvpn_revoke_client_api(name):
 
-    return vpn_response(
-        *revoke_openvpn_client(name)
-    )
+    return vpn_response(*revoke_openvpn_client(name))
 
 
 @app.route("/api/vpn/openvpn/clients/<name>/config")
 @login_required
 def vpn_openvpn_client_config_api(name):
 
-    return vpn_download(
-        *get_openvpn_client_config(name)
-    )
+    return vpn_download(*get_openvpn_client_config(name))
 
 
 @app.route("/api/vpn/profiles", methods=["POST"])
@@ -1778,9 +1667,7 @@ def vpn_update_profile_api(profile_id):
 @login_required
 def vpn_delete_profile_api(profile_id):
 
-    return vpn_response(
-        *delete_vpn_profile(profile_id)
-    )
+    return vpn_response(*delete_vpn_profile(profile_id))
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>/connect", methods=["POST"])
@@ -1811,9 +1698,7 @@ def vpn_kill_switch_profile_api(profile_id):
 
     data = request.get_json(silent=True) or {}
 
-    return vpn_response(
-        *set_vpn_kill_switch(profile_id, data.get("enabled") is True)
-    )
+    return vpn_response(*set_vpn_kill_switch(profile_id, data.get("enabled") is True))
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>/full-tunnel", methods=["POST"])
@@ -1822,9 +1707,7 @@ def vpn_full_tunnel_profile_api(profile_id):
 
     data = request.get_json(silent=True) or {}
 
-    return vpn_response(
-        *set_vpn_full_tunnel(profile_id, data.get("enabled") is True)
-    )
+    return vpn_response(*set_vpn_full_tunnel(profile_id, data.get("enabled") is True))
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>/autostart", methods=["POST"])
@@ -1833,9 +1716,7 @@ def vpn_autostart_profile_api(profile_id):
 
     data = request.get_json(silent=True) or {}
 
-    return vpn_response(
-        *set_vpn_autostart(profile_id, data.get("enabled") is True)
-    )
+    return vpn_response(*set_vpn_autostart(profile_id, data.get("enabled") is True))
 
 
 # ------------------------------------------------------------
@@ -1864,10 +1745,7 @@ def firewall_api():
 def firewall_essentials_api():
 
     return jsonify([
-        {
-            "description": rule["description"],
-            "command": rule["command"]
-        }
+        {"description": rule["description"], "command": rule["command"]}
         for rule in get_essential_rules()
     ])
 
@@ -1878,9 +1756,7 @@ def firewall_essentials_setting_api():
 
     data = request.get_json(silent=True) or {}
 
-    return firewall_response(
-        set_firewall_essentials(data.get("enabled") is True)
-    )
+    return firewall_response(set_firewall_essentials(data.get("enabled") is True))
 
 
 @app.route("/api/firewall/enable", methods=["POST"])
@@ -1903,9 +1779,7 @@ def firewall_policies_api():
 
     data = request.get_json(silent=True) or {}
 
-    return firewall_response(
-        set_firewall_policies(data)
-    )
+    return firewall_response(set_firewall_policies(data))
 
 
 @app.route("/api/firewall/logging", methods=["POST"])
@@ -1914,9 +1788,7 @@ def firewall_logging_api():
 
     data = request.get_json(silent=True) or {}
 
-    return firewall_response(
-        set_firewall_logging(data.get("level"))
-    )
+    return firewall_response(set_firewall_logging(data.get("level")))
 
 
 @app.route("/api/firewall/rules", methods=["POST"])
@@ -1925,9 +1797,7 @@ def firewall_add_rule_api():
 
     data = request.get_json(silent=True) or {}
 
-    return firewall_response(
-        add_firewall_rule(data)
-    )
+    return firewall_response(add_firewall_rule(data))
 
 
 @app.route("/api/firewall/rules", methods=["DELETE"])
@@ -1936,9 +1806,7 @@ def firewall_delete_rule_api():
 
     data = request.get_json(silent=True) or {}
 
-    return firewall_response(
-        delete_firewall_rule(str(data.get("id", "")))
-    )
+    return firewall_response(delete_firewall_rule(str(data.get("id", ""))))
 
 
 @app.route("/api/routing")
@@ -1954,9 +1822,7 @@ def routing_settings_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(
-        save_routing_settings(data)
-    )
+    return safe_apply_response(save_routing_settings(data))
 
 
 # ------------------------------------------------------------
@@ -1982,18 +1848,14 @@ def config_pending_api():
 @login_required
 def config_confirm_api():
 
-    return safe_apply_response(
-        transaction.confirm_pending()
-    )
+    return safe_apply_response(transaction.confirm_pending())
 
 
 @app.route("/api/config/revert", methods=["POST"])
 @login_required
 def config_revert_api():
 
-    return safe_apply_response(
-        transaction.revert_pending("Reverted from the dashboard.")
-    )
+    return safe_apply_response(transaction.revert_pending("Reverted from the dashboard."))
 
 
 # ------------------------------------------------------------
@@ -2074,10 +1936,7 @@ def backup_inspect_api():
 
     summary, _ = inspect_backup(backup)
 
-    return jsonify({
-        "success": True,
-        **summary
-    })
+    return jsonify({"success": True, **summary})
 
 
 @app.route("/api/backup/restore", methods=["POST"])
@@ -2129,10 +1988,7 @@ def logs_clear_api():
 
     clear_events()
 
-    return jsonify({
-        "success": True,
-        "message": "Router event log cleared."
-    })
+    return jsonify({"success": True, "message": "Router event log cleared."})
 
 
 # ------------------------------------------------------------
@@ -2323,18 +2179,11 @@ def client_alias():
     alias = data.get("alias", "").strip()
 
     if not mac:
-        return jsonify({
-            "success": False,
-            "message": "MAC address is required."
-        }), 400
+        return jsonify({"success": False, "message": "MAC address is required."}), 400
 
     set_device_alias(mac, alias)
 
-    return jsonify({
-        "success": True,
-        "mac": mac.upper(),
-        "alias": alias
-    })
+    return jsonify({"success": True, "mac": mac.upper(), "alias": alias})
 
 
 @app.route("/api/clients/block", methods=["POST"])
@@ -2343,9 +2192,7 @@ def client_block_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(
-        block_device(data.get("mac"), data.get("name"))
-    )
+    return safe_apply_response(block_device(data.get("mac"), data.get("name")))
 
 
 @app.route("/api/clients/unblock", methods=["POST"])
@@ -2354,9 +2201,7 @@ def client_unblock_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(
-        unblock_device(data.get("mac"))
-    )
+    return safe_apply_response(unblock_device(data.get("mac")))
 
 
 @app.route("/api/clients/pause", methods=["POST"])
@@ -2562,9 +2407,7 @@ def client_speed_groups_api():
 
     data = request.get_json(silent=True) or {}
 
-    return safe_apply_response(
-        rate_limit.set_groups(data.get("groups"), data.get("guest_group"))
-    )
+    return safe_apply_response(rate_limit.set_groups(data.get("groups"), data.get("guest_group")))
 
 
 @app.route("/api/clients/ping", methods=["POST"])
@@ -2621,11 +2464,7 @@ NAME_CHANGES = {
 @app.after_request
 def refresh_names(response):
 
-    if (
-        request.method == "POST"
-        and request.path in NAME_CHANGES
-        and response.status_code == 200
-    ):
+    if (request.method == "POST" and request.path in NAME_CHANGES and response.status_code == 200):
         router_apps.sync_integration_later()
 
     return response
@@ -2730,30 +2569,19 @@ def update_hostname():
 
     data = request.get_json()
 
-    success, message = set_hostname(
-        data["hostname"]
-    )
+    success, message = set_hostname(data["hostname"])
 
     if success:
-        return jsonify({
-            "success": True,
-            "hostname": message
-        })
+        return jsonify({"success": True, "hostname": message})
 
-    return jsonify({
-        "success": False,
-        "message": message
-    }), 400
+    return jsonify({"success": False, "message": message}), 400
 
 
 @app.route("/api/system/security")
 @login_required
 def system_security():
 
-    return jsonify({
-        "idle_timeout": get_idle_timeout(),
-        "absolute_timeout": get_absolute_timeout()
-    })
+    return jsonify({"idle_timeout": get_idle_timeout(), "absolute_timeout": get_absolute_timeout()})
 
 
 @app.route("/api/system/security", methods=["POST"])
@@ -2772,10 +2600,7 @@ def update_security():
         absolute_timeout = int(absolute_timeout)
 
     except (TypeError, ValueError):
-        return jsonify({
-            "success": False,
-            "message": "Timeout values must be numbers."
-        }), 400
+        return jsonify({"success": False, "message": "Timeout values must be numbers."}), 400
 
     if idle_timeout < 60:
         return jsonify({
@@ -2795,10 +2620,7 @@ def update_security():
             "message": "Absolute timeout must be greater than idle timeout."
         }), 400
 
-    set_session_timeouts(
-        idle_timeout=idle_timeout,
-        absolute_timeout=absolute_timeout
-    )
+    set_session_timeouts(idle_timeout=idle_timeout, absolute_timeout=absolute_timeout)
 
     return jsonify({
         "success": True,
@@ -3271,10 +3093,7 @@ def update_ping():
     destination = data.get("destination", "")
 
     if not isinstance(destination, str):
-        return jsonify({
-            "success": False,
-            "message": "Ping destination must be text."
-        }), 400
+        return jsonify({"success": False, "message": "Ping destination must be text."}), 400
 
     destination = destination.strip()
 
@@ -3288,10 +3107,7 @@ def update_ping():
         interval = int(interval)
 
     except (TypeError, ValueError):
-        return jsonify({
-            "success": False,
-            "message": "Ping interval must be a number."
-        }), 400
+        return jsonify({"success": False, "message": "Ping interval must be a number."}), 400
 
     if interval not in VALID_PING_INTERVALS:
         return jsonify({
@@ -3300,16 +3116,10 @@ def update_ping():
         }), 400
 
     if not destination:
-        return jsonify({
-            "success": False,
-            "message": "Ping destination cannot be empty."
-        }), 400
+        return jsonify({"success": False, "message": "Ping destination cannot be empty."}), 400
 
     if len(destination) > 253:
-        return jsonify({
-            "success": False,
-            "message": "Ping destination is too long."
-        }), 400
+        return jsonify({"success": False, "message": "Ping destination is too long."}), 400
 
     set_ping_config(enabled, interval, destination)
 
@@ -3328,15 +3138,9 @@ def system_ping_value():
     config = get_ping_config()
 
     if not config["enabled"]:
-        return jsonify({
-            "enabled": False,
-            "ping": None
-        })
+        return jsonify({"enabled": False, "ping": None})
 
-    return jsonify({
-        "enabled": True,
-        "ping": get_ping(config["destination"])
-    })
+    return jsonify({"enabled": True, "ping": get_ping(config["destination"])})
 
 
 @app.route("/api/system/password", methods=["POST"])
@@ -3345,21 +3149,12 @@ def update_password():
 
     data = request.get_json()
 
-    current_password = data.get(
-        "current_password",
-        ""
-    )
+    current_password = data.get("current_password", "")
 
-    new_password = data.get(
-        "new_password",
-        ""
-    )
+    new_password = data.get("new_password", "")
 
     if not current_password or not new_password:
-        return jsonify({
-            "success": False,
-            "message": "All password fields are required."
-        }), 400
+        return jsonify({"success": False, "message": "All password fields are required."}), 400
 
     if len(new_password) < 8:
         return jsonify({
@@ -3369,10 +3164,7 @@ def update_password():
 
     user = session.get("user")
 
-    success, message = change_password(
-        current_password,
-        new_password
-    )
+    success, message = change_password(current_password, new_password)
 
     log_event(
         "auth",
@@ -3382,15 +3174,9 @@ def update_password():
     )
 
     if not success:
-        return jsonify({
-            "success": False,
-            "message": message
-        }), 400
+        return jsonify({"success": False, "message": message}), 400
 
-    return jsonify({
-        "success": True,
-        "message": message
-    })
+    return jsonify({"success": True, "message": message})
 
 
 # ------------------------------------------------------------
@@ -3418,10 +3204,7 @@ def startup():
     # After a boot, the running config is rebuilt from the
     # persistent (verified) config and applied to the system.
     if sync_boot():
-        log_event(
-            "system",
-            "Boot: running config rebuilt from the saved settings."
-        )
+        log_event("system", "Boot: running config rebuilt from the saved settings.")
 
         transaction.apply_all()
 
@@ -3505,10 +3288,7 @@ def start_setup_wifi():
 # and tests that only need the app object.
 if (
     os.getenv("CHARDSOFT_SKIP_STARTUP") != "1"
-    and not (
-        __name__ == "__main__"
-        and os.getenv("WERKZEUG_RUN_MAIN") != "true"
-    )
+    and not (__name__ == "__main__" and os.getenv("WERKZEUG_RUN_MAIN") != "true")
 ):
     startup()
 
@@ -3523,8 +3303,4 @@ if (
 # ------------------------------------------------------------
 
 if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=5000,
-        debug=True
-    )
+    app.run(host="0.0.0.0", port=5000, debug=True)

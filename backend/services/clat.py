@@ -37,13 +37,7 @@ import threading
 import time
 
 from services.config import load_settings, load_running, save_running
-from services.network import (
-    run,
-    run_command,
-    privileged,
-    get_wan_interface,
-    pick_ipv6,
-)
+from services.network import run, run_command, privileged, get_wan_interface, pick_ipv6
 
 from services.vpn_common import which
 

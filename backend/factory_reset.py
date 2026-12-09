@@ -19,25 +19,10 @@ import shutil
 import threading
 import time
 
-from services.config import (
-    STATE_DIR,
-    RUNTIME_DIR,
-    load_defaults,
-    save_running,
-    delete_running
-)
+from services.config import STATE_DIR, RUNTIME_DIR, load_defaults, save_running, delete_running
 
 from services.network import run_command, privileged
-from services import (
-    wifi,
-    dhcp,
-    modem,
-    firewall,
-    routing,
-    wireguard,
-    openvpn,
-    vpn_profiles
-)
+from services import wifi, dhcp, modem, firewall, routing, wireguard, openvpn, vpn_profiles
 
 from services.vpn_common import stop_unit, sync_firewall, remove_root_file
 from services.system import can_reboot
@@ -128,12 +113,7 @@ def reset_services():
 
 def remove_secrets():
 
-    for path in (
-        openvpn.PKI_DIR,
-        openvpn.SERVER_CONF,
-        wireguard.SERVER_CONF,
-        *wifi.config_files()
-    ):
+    for path in (openvpn.PKI_DIR, openvpn.SERVER_CONF, wireguard.SERVER_CONF, *wifi.config_files()):
 
         ok, result = run_command(privileged(["rm", "-rf", path]))
 

@@ -7,10 +7,7 @@ import re
 import subprocess
 import time
 
-from services.config import (
-    load_defaults,
-    load_running
-)
+from services.config import load_defaults, load_running
 
 from services import transaction
 from services.network import run_command, privileged
@@ -117,10 +114,7 @@ def load_wireguard():
     server.update(load_defaults(WIREGUARD_SETTINGS).get("server", {}))
     server.update(data.get("server", {}))
 
-    return {
-        "server": server,
-        "peers": data.get("peers", [])
-    }
+    return {"server": server, "peers": data.get("peers", [])}
 
 
 def save_wireguard(data, confirm=None):
@@ -136,10 +130,7 @@ def public_view(data):
     Settings for the UI, without private keys.
     """
 
-    server = {
-        k: v for k, v in data["server"].items()
-        if k != "private_key"
-    }
+    server = {k: v for k, v in data["server"].items() if k != "private_key"}
 
     peers = [
         {
@@ -174,10 +165,7 @@ def validate_server(server):
     if not 16 <= address.network.prefixlen <= 30:
         return False, "Tunnel subnet must be between /16 and /30."
 
-    if address.ip in (
-        address.network.network_address,
-        address.network.broadcast_address
-    ):
+    if address.ip in (address.network.network_address, address.network.broadcast_address):
         return False, "Tunnel address must be a host address."
 
     for lan in get_lan_networks():
@@ -241,12 +229,7 @@ def render_server_config(data):
     ]
 
     for peer in data["peers"]:
-        lines += [
-            "",
-            f"# {peer['name']}",
-            "[Peer]",
-            f"PublicKey = {peer['public_key']}"
-        ]
+        lines += ["", f"# {peer['name']}", "[Peer]", f"PublicKey = {peer['public_key']}"]
 
         if peer.get("preshared_key"):
             lines.append(f"PresharedKey = {peer['preshared_key']}")
@@ -279,11 +262,7 @@ def render_peer_config(data, peer):
     if server["dns"]:
         lines.append(f"DNS = {server['dns']}")
 
-    lines += [
-        "",
-        "[Peer]",
-        f"PublicKey = {server['public_key']}"
-    ]
+    lines += ["", "[Peer]", f"PublicKey = {server['public_key']}"]
 
     if peer.get("preshared_key"):
         lines.append(f"PresharedKey = {peer['preshared_key']}")
@@ -332,10 +311,7 @@ def apply_server():
 
         return True, sync_firewall("wireguard", []) or "WireGuard server stopped."
 
-    ok, result = write_root_file(
-        SERVER_CONF,
-        render_server_config(data)
-    )
+    ok, result = write_root_file(SERVER_CONF, render_server_config(data))
 
     if not ok:
         return False, f"WireGuard config could not be written: {result}"
@@ -406,10 +382,7 @@ def next_peer_address(data):
 
     server = ipaddress.IPv4Interface(data["server"]["address"])
 
-    used = {server.ip} | {
-        ipaddress.IPv4Interface(p["address"]).ip
-        for p in data["peers"]
-    }
+    used = {server.ip} | {ipaddress.IPv4Interface(p["address"]).ip for p in data["peers"]}
 
     for host in server.network.hosts():
 
@@ -431,9 +404,7 @@ def add_peer(name, public_key=""):
     public_key = str(public_key or "").strip()
 
     if not valid_name(name):
-        return transaction.result(False, (
-            "Name must be 1-32 letters, numbers, - or _."
-        ))
+        return transaction.result(False, ("Name must be 1-32 letters, numbers, - or _."))
 
     if any(p["name"] == name for p in data["peers"]):
         return transaction.result(False, f"A peer named {name} already exists.")
@@ -537,12 +508,7 @@ def get_live_peers():
     if not has_wireguard():
         return {}
 
-    ok, output = run_command(privileged([
-        which("wg"),
-        "show",
-        SERVER_INTERFACE,
-        "dump"
-    ]))
+    ok, output = run_command(privileged([which("wg"), "show", SERVER_INTERFACE, "dump"]))
 
     if not ok or not output:
         return {}

@@ -52,10 +52,7 @@ PRIORITY_LEVELS = {
 }
 
 # Minimum level -> journalctl -p value.
-LEVEL_PRIORITIES = {
-    "warning": "warning",
-    "error": "err"
-}
+LEVEL_PRIORITIES = {"warning": "warning", "error": "err"}
 
 UFW_FIELDS = re.compile(r"\b(IN|OUT|SRC|DST|PROTO|SPT|DPT)=(\S*)")
 
@@ -199,13 +196,7 @@ def read_journal(source, limit=200, level=None, search=""):
     filtering = bool(search) or source == "firewall"
     lines = min(limit * 10, 5000) if filtering else limit
 
-    cmd = [
-        "journalctl",
-        "--no-pager",
-        "-o", "json",
-        "-n", str(lines),
-        *filters
-    ]
+    cmd = ["journalctl", "--no-pager", "-o", "json", "-n", str(lines), *filters]
 
     if level in LEVEL_PRIORITIES:
         cmd += ["-p", LEVEL_PRIORITIES[level]]

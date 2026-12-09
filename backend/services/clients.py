@@ -14,19 +14,10 @@ import time
 
 from services.config import load_running
 from services import transaction
-from services.network import (
-    run,
-    run_command,
-    privileged,
-    get_clients
-)
+from services.network import run, run_command, privileged, get_clients
 
 from services.vpn_common import which
-from services.dhcp import (
-    get_dhcp_settings,
-    is_enabled as is_dhcp_enabled,
-    get_dhcp_leases
-)
+from services.dhcp import get_dhcp_settings, is_enabled as is_dhcp_enabled, get_dhcp_leases
 
 # -------------------------------------------------------------------
 # Configuration
@@ -128,11 +119,7 @@ def apply_blocked():
             return False, f"Could not reset the block list: {result}"
 
         for device in devices:
-            ok, result = ipt(
-                "-A", CHAIN,
-                "-m", "mac", "--mac-source", device["mac"],
-                "-j", "DROP"
-            )
+            ok, result = ipt("-A", CHAIN, "-m", "mac", "--mac-source", device["mac"], "-j", "DROP")
 
             if not ok:
                 return False, f"Could not block {device['mac']}: {result}"

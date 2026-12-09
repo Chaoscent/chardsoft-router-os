@@ -230,18 +230,14 @@ def is_pending(name):
 
     pending = load_pending()
 
-    return bool(pending) and any(
-        a["name"] == name for a in pending["areas"]
-    )
+    return bool(pending) and any(a["name"] == name for a in pending["areas"])
 
 
 def _add_pending(area, hint):
 
     pending = load_pending() or {"areas": []}
 
-    pending["areas"] = [
-        a for a in pending["areas"] if a["name"] != area.name
-    ] + [{
+    pending["areas"] = [a for a in pending["areas"] if a["name"] != area.name] + [{
         "name": area.name,
         "label": area.label,
         "hint": hint
@@ -273,11 +269,7 @@ def get_pending():
             revert_pending("Not confirmed in time.")
             return None
 
-        return {
-            "areas": pending["areas"],
-            "remaining": int(remaining),
-            "timeout": CONFIRM_TIMEOUT
-        }
+        return {"areas": pending["areas"], "remaining": int(remaining), "timeout": CONFIRM_TIMEOUT}
 
 
 def confirm_pending():

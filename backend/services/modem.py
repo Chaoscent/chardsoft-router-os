@@ -356,11 +356,7 @@ def signal_values(text):
 
 # What a real measurement can be. Modems report -32768 (or -3276.8)
 # for "no measurement", e.g. the 5G part of 5G NSA between bursts.
-SIGNAL_RANGES = {
-    "rsrp": (-160.0, -30.0),
-    "rsrq": (-45.0, 20.0),
-    "sinr": (-30.0, 50.0)
-}
+SIGNAL_RANGES = {"rsrp": (-160.0, -30.0), "rsrq": (-45.0, 20.0), "sinr": (-30.0, 50.0)}
 
 
 def _plausible(key, value):
@@ -509,10 +505,7 @@ def sim_status(lock, state):
     if state in ("failed",):
         return "Failed"
 
-    if state in (
-        "enabled", "searching", "registered",
-        "connecting", "connected", "disconnecting"
-    ):
+    if state in ("enabled", "searching", "registered", "connecting", "connected", "disconnecting"):
         return "Ready"
 
     return None
@@ -1003,9 +996,7 @@ def apply_modem_settings():
         props = connection_properties(settings, apn_mode, apn)
 
         if connection_exists():
-            return run_command(privileged([
-                "nmcli", "connection", "modify", CONNECTION, *props
-            ]))
+            return run_command(privileged(["nmcli", "connection", "modify", CONNECTION, *props]))
 
         return run_command(privileged([
             "nmcli", "connection", "add", "type", "gsm", "ifname", "*",

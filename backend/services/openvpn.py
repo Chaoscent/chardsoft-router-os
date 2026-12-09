@@ -8,12 +8,7 @@ import ipaddress
 import os
 import time
 
-from services.config import (
-    load_defaults,
-    load_running,
-    load_system,
-    save_system
-)
+from services.config import load_defaults, load_running, load_system, save_system
 
 from services import transaction
 from services.network import run_command, privileged
@@ -67,9 +62,7 @@ PUBLIC_CRL = f"{SERVER_DIR}/chardsoft-crl.pem"
 # Shared up/down hook that adds NAT for VPN traffic.
 NAT_SCRIPT = "/etc/openvpn/chardsoft-nat.sh"
 
-EASYRSA_PATHS = (
-    "/usr/share/easy-rsa/easyrsa",
-)
+EASYRSA_PATHS = ("/usr/share/easy-rsa/easyrsa",)
 
 CIPHERS = "AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305"
 
@@ -164,12 +157,7 @@ def easyrsa(*args):
     if not path:
         return False, "easy-rsa is not available."
 
-    return run_command(privileged([
-        path,
-        "--batch",
-        f"--pki-dir={PKI_DIR}",
-        *args
-    ]))
+    return run_command(privileged([path, "--batch", f"--pki-dir={PKI_DIR}", *args]))
 
 
 def root_file_exists(path):
@@ -193,24 +181,12 @@ def snapshot_pki():
     Saves every file of the PKI (and the tls-crypt key) as JSON.
     """
 
-    ok, output = run_command(privileged([
-        "find",
-        PKI_DIR,
-        "-mindepth",
-        "1",
-        "-printf",
-        "%y %P\\n"
-    ]))
+    ok, output = run_command(privileged(["find", PKI_DIR, "-mindepth", "1", "-printf", "%y %P\\n"]))
 
     if not ok:
         return False, f"Could not read the PKI: {output}"
 
-    snapshot = {
-        "version": 1,
-        "dirs": [],
-        "files": {},
-        "tls_crypt_key": ""
-    }
+    snapshot = {"version": 1, "dirs": [], "files": {}, "tls_crypt_key": ""}
 
     for line in output.splitlines():
         kind, _, relative = line.partition(" ")
@@ -314,8 +290,7 @@ def init_pki():
         # EC keys are small and fast to generate on the Pi.
         ("--use-algo=ec", "--curve=prime256v1",
          "--req-cn=Chardsoft Router OS CA", "build-ca", "nopass"),
-        ("--use-algo=ec", "--curve=prime256v1",
-         "build-server-full", "server", "nopass")
+        ("--use-algo=ec", "--curve=prime256v1", "build-server-full", "server", "nopass")
     ]
 
     for step in steps:
@@ -324,12 +299,7 @@ def init_pki():
         if not ok:
             return False, f"Certificate setup failed ({step[-2]}): {result}"
 
-    ok, result = run_command(privileged([
-        which("openvpn"),
-        "--genkey",
-        "secret",
-        TLS_CRYPT_KEY
-    ]))
+    ok, result = run_command(privileged([which("openvpn"), "--genkey", "secret", TLS_CRYPT_KEY]))
 
     if not ok:
         return False, f"Could not create tls-crypt key: {result}"
@@ -388,10 +358,7 @@ def load_openvpn():
     server.update(load_defaults(OPENVPN_SETTINGS).get("server", {}))
     server.update(data.get("server", {}))
 
-    return {
-        "server": server,
-        "clients": data.get("clients", [])
-    }
+    return {"server": server, "clients": data.get("clients", [])}
 
 
 def save_openvpn(data, confirm=None, apply=True):
@@ -399,9 +366,7 @@ def save_openvpn(data, confirm=None, apply=True):
     Applies the data through safe apply; returns a result dict.
     """
 
-    return transaction.change(
-        OPENVPN_SETTINGS, data, confirm=confirm, apply=apply
-    )
+    return transaction.change(OPENVPN_SETTINGS, data, confirm=confirm, apply=apply)
 
 
 def validate_server(server):
@@ -434,9 +399,7 @@ def validate_server(server):
 
     endpoint = str(server.get("endpoint") or "").strip()
 
-    if endpoint and not all(
-        c.isalnum() or c in ".-" for c in endpoint
-    ):
+    if endpoint and not all(c.isalnum() or c in ".-" for c in endpoint):
         return False, "Invalid public address. Use a hostname or IP."
 
     dns = [d.strip() for d in str(server.get("dns") or "").split(",") if d.strip()]
@@ -505,9 +468,7 @@ def render_server_config(server):
     else:
         for lan in get_lan_networks():
             lan_net = ipaddress.IPv4Network(lan)
-            lines.append(
-                f'push "route {lan_net.network_address} {lan_net.netmask}"'
-            )
+            lines.append(f'push "route {lan_net.network_address} {lan_net.netmask}"')
 
     for entry in [d.strip() for d in server["dns"].split(",") if d.strip()]:
         lines.append(f'push "dhcp-option DNS {entry}"')
@@ -601,10 +562,7 @@ def apply_server():
         if not ok:
             return False, f"OpenVPN could not be prepared: {result}"
 
-    ok, result = write_root_file(
-        SERVER_CONF,
-        render_server_config(server)
-    )
+    ok, result = write_root_file(SERVER_CONF, render_server_config(server))
 
     if not ok:
         return False, f"OpenVPN config could not be written: {result}"
@@ -671,13 +629,7 @@ def add_client(name):
     if not ok:
         return False, result
 
-    ok, result = easyrsa(
-        "--use-algo=ec",
-        "--curve=prime256v1",
-        "build-client-full",
-        name,
-        "nopass"
-    )
+    ok, result = easyrsa("--use-algo=ec", "--curve=prime256v1", "build-client-full", name, "nopass")
 
     if not ok:
         return False, f"Could not create certificate: {result}"
@@ -687,18 +639,13 @@ def add_client(name):
     if not ok:
         return False, f"Certificate created, but not backed up: {result}"
 
-    data["clients"].append({
-        "name": name,
-        "created": int(time.time())
-    })
+    data["clients"].append({"name": name, "created": int(time.time())})
 
     # The certificate exists now; record it without restarting the
     # server, which would drop every connected device.
     outcome = save_openvpn(data, apply=False)
 
-    return outcome["success"], (
-        "Client added." if outcome["success"] else outcome["message"]
-    )
+    return outcome["success"], ("Client added." if outcome["success"] else outcome["message"])
 
 
 def revoke_client(name):
@@ -724,9 +671,7 @@ def revoke_client(name):
     # and drops the revoked device's live session.
     outcome = save_openvpn(data, confirm=False)
 
-    return outcome["success"], (
-        "Client revoked." if outcome["success"] else outcome["message"]
-    )
+    return outcome["success"], ("Client revoked." if outcome["success"] else outcome["message"])
 
 
 def get_client_config(name):

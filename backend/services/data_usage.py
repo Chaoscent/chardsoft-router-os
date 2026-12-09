@@ -41,12 +41,7 @@ COUNTER = "data_usage_counter"
 
 CHAIN = "CHARDSOFT-QUOTA"
 
-DEFAULT_SETTINGS = {
-    "limit_gb": 0,
-    "billing_day": 1,
-    "warn_percent": 80,
-    "block_at_limit": False
-}
+DEFAULT_SETTINGS = {"limit_gb": 0, "billing_day": 1, "warn_percent": 80, "block_at_limit": False}
 
 SAMPLE_SECONDS = 30
 SAVE_SECONDS = 300

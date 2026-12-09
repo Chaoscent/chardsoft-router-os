@@ -88,13 +88,7 @@ WRITABLE = (
 )
 
 # Folders the app may create.
-DIRECTORIES = (
-    "/etc/hostapd",
-    "/etc/tayga",
-    "/etc/caddy/chardsoft-apps",
-    PKI_DIR,
-    f"{PKI_DIR}/**",
-)
+DIRECTORIES = ("/etc/hostapd", "/etc/tayga", "/etc/caddy/chardsoft-apps", PKI_DIR, f"{PKI_DIR}/**",)
 
 # Removable besides the files above (factory reset, legacy hostapd).
 REMOVABLE = (
@@ -107,9 +101,7 @@ REMOVABLE = (
 )
 
 # Readable besides the files above.
-READABLE = (
-    CADDY_CA,
-)
+READABLE = (CADDY_CA,)
 
 FILE_MODES = {"600", "640", "644", "0600", "0640", "0644"}
 

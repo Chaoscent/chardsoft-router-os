@@ -165,12 +165,7 @@ AREAS = {area.name: area for area in (
     # Applied after DHCP: both restart the same dnsmasq.
     # No baseline: before the first change dnsmasq runs on its own
     # defaults, and reverting there removes our DNS file.
-    Area(
-        "dns", "DNS",
-        apply=dns.apply_dns_settings,
-        verify=dns.verify_dns_settings,
-        confirm=True
-    ),
+    Area("dns", "DNS", apply=dns.apply_dns_settings, verify=dns.verify_dns_settings, confirm=True),
 
     Area(
         "wifi", "WiFi",
@@ -207,11 +202,7 @@ AREAS = {area.name: area for area in (
     ),
 
     # The modem's satellite receiver; after "modem" so the modem is set up.
-    Area(
-        "gnss", "GNSS",
-        apply=gnss.apply,
-        baseline=lambda: dict(gnss.DEFAULT_SETTINGS)
-    ),
+    Area("gnss", "GNSS", apply=gnss.apply, baseline=lambda: dict(gnss.DEFAULT_SETTINGS)),
 
     # Read only by the app: verified by validation, committed at once.
     Area("device_aliases", "Device names"),

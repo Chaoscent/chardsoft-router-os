@@ -30,13 +30,7 @@ import time
 import zlib
 
 from services.config import load_settings, load_running, save_running
-from services.network import (
-    run,
-    run_command,
-    privileged,
-    get_wan_interface,
-    pick_ipv6
-)
+from services.network import run, run_command, privileged, get_wan_interface, pick_ipv6
 
 from services.vpn_common import which
 
@@ -91,10 +85,7 @@ def get_settings():
 
     settings = load_settings(ROUTING, {}) or {}
 
-    return {
-        "enabled": settings.get("ipv6") is True,
-        "prefix": settings.get("ula_prefix") or ""
-    }
+    return {"enabled": settings.get("ipv6") is True, "prefix": settings.get("ula_prefix") or ""}
 
 
 def is_enabled(settings=None):
@@ -127,9 +118,7 @@ def lan_networks(interfaces, prefix):
 
         used.add(subnet)
 
-        networks[name] = ipaddress.IPv6Network(
-            (int(base.network_address) | (subnet << 64), 64)
-        )
+        networks[name] = ipaddress.IPv6Network((int(base.network_address) | (subnet << 64), 64))
 
     return networks
 
@@ -211,9 +200,7 @@ def sync_lan_addresses(settings=None):
         sysctl = which("sysctl")
 
         if sysctl:
-            run_command(privileged([
-                sysctl, "-w", f"net.ipv6.conf.{interface}.disable_ipv6=0"
-            ]))
+            run_command(privileged([sysctl, "-w", f"net.ipv6.conf.{interface}.disable_ipv6=0"]))
 
         ok, result = _ip6("addr", "replace", address, "dev", interface, "nodad")
 
@@ -257,16 +244,12 @@ def set_forwarding(enabled, wan):
     # Keep the WAN's own IPv6 when the kernel handles its router
     # advertisements (1 would stop doing so with forwarding on).
     if enabled and wan and _read_proc(f"{PROC_CONF}/{wan}/accept_ra") == "1":
-        ok, result = run_command(privileged([
-            tool, "-w", f"net.ipv6.conf.{wan}.accept_ra=2"
-        ]))
+        ok, result = run_command(privileged([tool, "-w", f"net.ipv6.conf.{wan}.accept_ra=2"]))
 
         if not ok:
             return False, f"Could not keep IPv6 on {wan}: {result}"
 
-    return run_command(privileged([
-        tool, "-w", f"{FORWARD_SYSCTL}={1 if enabled else 0}"
-    ]))
+    return run_command(privileged([tool, "-w", f"{FORWARD_SYSCTL}={1 if enabled else 0}"]))
 
 
 # -------------------------------------------------------------------

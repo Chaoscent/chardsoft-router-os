@@ -4,11 +4,7 @@ from functools import wraps
 from flask import session, redirect, url_for, request, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from services.config import (
-    load_defaults,
-    load_running,
-    load_persistent
-)
+from services.config import load_defaults, load_running, load_persistent
 
 from services import transaction
 from services import sessions
@@ -100,10 +96,7 @@ def verify_login(username, password):
         check_password_hash(_DUMMY_HASH, password)
         return False
 
-    return check_password_hash(
-        users[username]["password"],
-        password
-    )
+    return check_password_hash(users[username]["password"], password)
 
 
 def password_stamp(username, users=None):
@@ -249,15 +242,10 @@ def change_password(current_password, new_password):
     if username not in users:
         return False, "User not found"
 
-    if not check_password_hash(
-        users[username]["password"],
-        current_password
-    ):
+    if not check_password_hash(users[username]["password"], current_password):
         return False, "Current password is incorrect"
 
-    users[username]["password"] = generate_password_hash(
-        new_password
-    )
+    users[username]["password"] = generate_password_hash(new_password)
 
     if not save_users(users):
         return False, "Password could not be saved"

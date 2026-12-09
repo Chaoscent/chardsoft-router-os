@@ -20,17 +20,9 @@ stored here, so forwarding and NAT stay one setting for both.
 
 from services.config import load_settings
 from services import transaction
-from services.network import (
-    run_command,
-    privileged,
-    get_wan_interface,
-    get_eth0_role
-)
+from services.network import run_command, privileged, get_wan_interface, get_eth0_role
 
-from services.vpn_common import (
-    which,
-    get_lan_networks
-)
+from services.vpn_common import which, get_lan_networks
 
 from services.firewall import is_forwarding_enabled
 from services import ipv6
@@ -197,11 +189,7 @@ def set_forwarding(enabled):
     if not tool:
         return False, "sysctl is not available."
 
-    return run_command(privileged([
-        tool,
-        "-w",
-        f"{FORWARD_SYSCTL}={1 if enabled else 0}"
-    ]))
+    return run_command(privileged([tool, "-w", f"{FORWARD_SYSCTL}={1 if enabled else 0}"]))
 
 
 def apply_nat(enabled, wan):
