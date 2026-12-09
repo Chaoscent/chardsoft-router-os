@@ -1,0 +1,14 @@
+git clone https://github.com/chaoscent/chardsoft-router-os
+
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+sudo mkdir -p /var/lib/chardsoft-router-os
+sudo chown $USER /var/lib/chardsoft-router-os
+sudo -n true && echo "sudo OK"
+
+git add .
+git commit -m ""
+git push

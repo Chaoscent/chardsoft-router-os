@@ -1,0 +1,442 @@
+<section class="page">
+    <div class="page-header">
+        <h1>Clients</h1>
+
+        <div class="page-header-actions">
+            <button id="speedDefaultsBtn" class="secondary-btn" type="button">
+                Speed limits
+            </button>
+        </div>
+    </div>
+
+    <div class="clients-layout">
+        <div class="card">
+            <div class="settings-grid client-filters">
+                <div class="setting-field">
+                    <label for="clientSearchInput">Search</label>
+                    <input id="clientSearchInput" class="setting-input" type="search"
+                        placeholder="Name, IP, MAC or vendor" autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="setting-field">
+                    <label for="clientFilterInput">Show</label>
+                    <select id="clientFilterInput" class="setting-input">
+                        <option value="all">All devices</option>
+                        <option value="online">Online</option>
+                        <option value="offline">Offline</option>
+                        <option value="guest">Guest Wi-Fi</option>
+                        <option value="limited">With a speed limit</option>
+                        <option value="restricted">Blocked or paused</option>
+                    </select>
+                </div>
+
+                <div class="setting-field">
+                    <label for="clientSortInput">Sort by</label>
+                    <select id="clientSortInput" class="setting-input">
+                        <option value="status">Status (online first)</option>
+                        <option value="name">Name (A–Z)</option>
+                        <option value="ip">IP address</option>
+                        <option value="usage">Data used (most first)</option>
+                        <option value="interface">Interface</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Scrolls sideways on narrow screens, not the whole page. -->
+            <div class="table-scroll">
+                <table class="client-table">
+                    <thead>
+                        <tr>
+                            <th>Device</th>
+                            <th>IP</th>
+                            <th>Interface</th>
+                            <th class="num" title="Internet data this billing period">Data</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="clientTable"></tbody>
+                </table>
+            </div>
+
+            <p id="clientCount" class="setting-hint client-count"></p>
+        </div>
+
+        <aside id="clientInspector" class="client-inspector">
+            <div class="inspector-header">
+                <div>
+                    <h2 id="inspectorName">No client selected</h2>
+                    <p id="inspectorIP">Select a device</p>
+                </div>
+
+                <button id="closeInspector" class="icon-btn">×</button>
+            </div>
+
+            <div class="inspector-body">
+                <div class="info-row">
+                    <span>MAC</span>
+                    <strong id="inspectorMAC">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Vendor</span>
+                    <strong id="inspectorVendor">Unknown</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Interface</span>
+                    <strong id="inspectorInterface">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Status</span>
+                    <strong id="inspectorStatus">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>IP assignment</span>
+                    <strong id="inspectorAssignment">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Access</span>
+                    <strong id="inspectorAccess">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Data this period</span>
+                    <strong id="inspectorUsage">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Internet</span>
+                    <strong id="inspectorInternet">—</strong>
+                </div>
+
+                <p id="inspectorInternetNext" class="inspector-next hidden"></p>
+
+                <div class="info-row">
+                    <span>Speed limit</span>
+                    <strong id="inspectorSpeed">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Website log</span>
+                    <strong id="inspectorWebLog">—</strong>
+                </div>
+            </div>
+
+            <div id="inspectorYou" class="inspector-warning hidden">
+                This is your current device.
+            </div>
+
+            <div class="inspector-actions">
+                <div class="inspector-tools">
+                    <button id="pingDevice" class="action-btn compact">
+                        Ping
+                    </button>
+
+                    <button id="wakeDevice" class="action-btn compact">
+                        Wake (WoL)
+                    </button>
+
+                    <button id="openDevice" class="action-btn compact">
+                        Open web page
+                    </button>
+
+                    <button id="copyMac" class="action-btn compact">
+                        Copy MAC
+                    </button>
+                </div>
+
+                <div id="inspectorResult" class="inspector-result hidden"></div>
+
+                <button id="renameDevice" class="action-btn">
+                    Rename device
+                </button>
+
+                <button id="reserveDevice" class="action-btn">
+                    Reserve DHCP IP
+                </button>
+
+                <div class="inspector-pair">
+                    <button id="pauseDevice" class="action-btn">
+                        Pause internet
+                    </button>
+
+                    <button id="scheduleDevice" class="action-btn">
+                        Offline times
+                    </button>
+                </div>
+
+                <div class="inspector-pair">
+                    <button id="speedDevice" class="action-btn">
+                        Speed limit
+                    </button>
+
+                    <button id="webLogButton" class="action-btn">
+                        Website log
+                    </button>
+                </div>
+
+                <button id="blockDevice" class="action-btn danger">
+                    Block device
+                </button>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<!-- Offline times (services/internet_time.py) -->
+
+<div id="scheduleModal" class="modal-overlay hidden">
+    <div class="modal schedule-modal">
+        <div class="modal-header">
+            <h2 id="scheduleTitle">Offline times</h2>
+
+            <button id="closeScheduleModal" class="icon-btn" type="button">×</button>
+        </div>
+
+        <p class="modal-subtitle">
+            Internet access is blocked during these times every week; the router stays reachable. A time that ends before it starts runs past midnight.
+        </p>
+
+        <div class="modal-body">
+            <div id="scheduleList" class="schedule-list"></div>
+
+            <div class="schedule-add">
+                <button id="scheduleAdd" class="secondary-btn" type="button">Add offline time</button>
+                <button id="scheduleBedtime" class="secondary-btn" type="button">Add school nights (21:00–07:00)</button>
+            </div>
+
+            <div id="scheduleStatus" class="setting-status" role="status"></div>
+        </div>
+
+        <div class="modal-actions">
+            <button id="cancelScheduleBtn" class="secondary-btn" type="button">
+                Cancel
+            </button>
+
+            <button id="saveScheduleBtn" class="save-btn" type="button">
+                Save
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Speed limit of one device (services/rate_limit.py) -->
+
+<div id="speedModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="speedTitle">Speed limit</h2>
+
+            <button id="closeSpeedModal" class="icon-btn" type="button">×</button>
+        </div>
+
+        <p class="modal-subtitle">
+            Applies to internet traffic only. Traffic to the router and between local devices is not limited.
+        </p>
+
+        <div class="modal-body">
+            <div class="pause-choices" role="radiogroup" aria-label="Speed limit">
+                <label class="pause-choice">
+                    <input type="radio" name="speedMode" value="default">
+                    <span id="speedDefaultChoice">Use the default</span>
+                </label>
+
+                <label id="speedGroupChoice" class="pause-choice">
+                    <input type="radio" name="speedMode" value="group">
+                    <span>Group</span>
+                </label>
+
+                <label class="pause-choice">
+                    <input type="radio" name="speedMode" value="own">
+                    <span>Own limit</span>
+                </label>
+
+                <label class="pause-choice">
+                    <input type="radio" name="speedMode" value="none">
+                    <span>No limit</span>
+                </label>
+            </div>
+
+            <div id="speedGroupField" class="speed-fields hidden">
+                <div class="setting-field">
+                    <label for="speedGroupInput">Group</label>
+                    <select id="speedGroupInput" class="setting-input"></select>
+                </div>
+            </div>
+
+            <div id="speedOwnFields" class="speed-fields hidden">
+                <div class="setting-field">
+                    <label for="speedDown">Download</label>
+                    <div class="speed-input">
+                        <input id="speedDown" class="setting-input" type="number" min="0" step="any"
+                            inputmode="decimal" placeholder="No limit" autocomplete="off">
+                        <span>Mbit/s</span>
+                    </div>
+                </div>
+
+                <div class="setting-field">
+                    <label for="speedUp">Upload</label>
+                    <div class="speed-input">
+                        <input id="speedUp" class="setting-input" type="number" min="0" step="any"
+                            inputmode="decimal" placeholder="No limit" autocomplete="off">
+                        <span>Mbit/s</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="speedStatus" class="setting-status" role="status"></div>
+        </div>
+
+        <div class="modal-actions">
+            <button id="cancelSpeedBtn" class="secondary-btn" type="button">
+                Cancel
+            </button>
+
+            <button id="saveSpeedBtn" class="save-btn" type="button">
+                Save
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Speed limit groups (services/rate_limit.py) -->
+
+<div id="speedDefaultsModal" class="modal-overlay hidden">
+    <div class="modal speed-groups-modal">
+        <div class="modal-header">
+            <h2>Speed limit groups</h2>
+
+            <button id="closeSpeedDefaultsModal" class="icon-btn" type="button">×</button>
+        </div>
+
+        <p class="modal-subtitle">
+            Devices without a group use Default. Limits apply per device and are not shared within a group. Empty = unlimited. Only internet traffic is limited.
+        </p>
+
+        <div class="modal-body">
+            <div class="speed-group-head" aria-hidden="true">
+                <span>Group</span>
+                <span>Download</span>
+                <span>Upload</span>
+                <span></span>
+            </div>
+
+            <div id="speedGroupList" class="speed-group-list"></div>
+
+            <button id="speedGroupAdd" class="secondary-btn speed-group-add" type="button">Add group</button>
+
+            <div class="setting-field speed-guest-field">
+                <label for="guestGroupInput">Guest Wi-Fi devices</label>
+                <select id="guestGroupInput" class="setting-input"></select>
+            </div>
+
+            <div id="speedDefaultsStatus" class="setting-status" role="status"></div>
+        </div>
+
+        <div class="modal-actions">
+            <button id="cancelSpeedDefaultsBtn" class="secondary-btn" type="button">
+                Cancel
+            </button>
+
+            <button id="saveSpeedDefaultsBtn" class="save-btn" type="button">
+                Save
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Rename Device Modal -->
+
+<div id="renameModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Rename device</h2>
+
+            <button id="closeRenameModal" class="icon-btn">×</button>
+        </div>
+
+        <p class="modal-subtitle">
+            Shown instead of the hostname on all pages.
+        </p>
+
+        <div class="modal-body">
+            <input
+                id="renameInput"
+                class="setting-input"
+                type="text"
+                placeholder="Office Gateway"
+                maxlength="32"
+                autocomplete="off">
+        </div>
+
+        <div class="modal-actions">
+            <button id="cancelRenameBtn" class="secondary-btn">
+                Cancel
+            </button>
+
+            <button id="saveRenameBtn" class="save-btn">
+                Save
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Reserve DHCP IP Modal -->
+
+<div id="reserveModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="reserveTitle">Reserve DHCP IP</h2>
+
+            <button id="closeReserveModal" class="icon-btn">×</button>
+        </div>
+
+        <p id="reserveSubtitle" class="modal-subtitle">
+            The DHCP server always assigns this address to the device.
+        </p>
+
+        <div class="modal-body">
+            <div class="setting-field">
+                <label for="reserveIpField">IP address</label>
+                <input
+                    id="reserveIpField"
+                    class="setting-input"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false">
+            </div>
+
+            <div class="setting-field">
+                <label for="reserveNameField">Hostname</label>
+                <input
+                    id="reserveNameField"
+                    class="setting-input"
+                    type="text"
+                    placeholder="Optional"
+                    maxlength="63"
+                    autocomplete="off"
+                    spellcheck="false">
+            </div>
+
+            <p id="reserveStatus" class="setting-status"></p>
+        </div>
+
+        <div class="modal-actions">
+            <button id="removeReserveBtn" class="secondary-btn danger-text hidden">
+                Remove
+            </button>
+
+            <button id="cancelReserveBtn" class="secondary-btn">
+                Cancel
+            </button>
+
+            <button id="saveReserveBtn" class="save-btn">
+                Reserve
+            </button>
+        </div>
+    </div>
+</div>

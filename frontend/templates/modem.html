@@ -1,0 +1,557 @@
+<section class="page">
+    <div class="page-header">
+        <h1>Modem</h1>
+    </div>
+
+    <div id="modemNotice" class="modem-notice hidden" role="status"></div>
+
+    <!-- More than one modem: which one the router uses -->
+
+    <div id="modemChoiceCard" class="card hidden">
+        <span>Modem in use</span>
+
+        <p class="setting-hint">Several modems are connected. Mobile data, SIM PIN, signal and all other settings on this page apply to the selected modem.</p>
+
+        <div class="settings-grid">
+            <div class="setting-item">
+                <label for="modemChoiceInput">Modem</label>
+                <select id="modemChoiceInput" class="setting-input"></select>
+            </div>
+        </div>
+
+        <div class="setting-row">
+            <button id="modemChoiceSave" class="save-btn">Use this modem</button>
+        </div>
+
+        <div id="modemChoiceStatus" class="setting-status"></div>
+    </div>
+
+    <!-- Received data is dropped (Quectel in MBIM mode) -->
+
+    <div id="modemDataCard" class="card sim-pin-card hidden">
+        <span>Mobile data receives nothing</span>
+
+        <p id="modemDataInfo" class="setting-hint"></p>
+
+        <div class="setting-row">
+            <button id="modemSwitchQmi" class="save-btn">Switch to QMI mode</button>
+        </div>
+
+        <div id="modemDataStatus" class="setting-status"></div>
+    </div>
+
+    <!-- SIM PIN: only while the SIM asks for it -->
+
+    <div id="simPinCard" class="card sim-pin-card hidden">
+        <span id="simPinTitle">SIM PIN</span>
+
+        <p id="simPinInfo" class="setting-hint"></p>
+
+        <div id="simPinFields" class="settings-grid">
+            <div class="setting-field">
+                <label for="simPinInput">PIN</label>
+                <input
+                    id="simPinInput"
+                    class="setting-input"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    autocomplete="off"
+                    placeholder="4-8 digits">
+            </div>
+
+            <div class="setting-field">
+                <label>&nbsp;</label>
+                <label class="check-item">
+                    <input id="simPinRemember" type="checkbox" checked>
+                    <span>Unlock at every start</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Blocked SIM: PUK and a new PIN -->
+
+        <div id="simPukFields" class="settings-grid hidden">
+            <div class="setting-field">
+                <label for="simPukInput">PUK</label>
+                <input
+                    id="simPukInput"
+                    class="setting-input"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    autocomplete="off"
+                    placeholder="8 digits">
+            </div>
+
+            <div class="setting-field">
+                <label for="simPukNewPin">New PIN</label>
+                <input
+                    id="simPukNewPin"
+                    class="setting-input"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    autocomplete="off"
+                    placeholder="4-8 digits">
+            </div>
+
+            <div class="setting-field">
+                <label for="simPukRepeat">New PIN again</label>
+                <input
+                    id="simPukRepeat"
+                    class="setting-input"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    autocomplete="off"
+                    placeholder="4-8 digits">
+            </div>
+
+            <div class="setting-field">
+                <label>&nbsp;</label>
+                <label class="check-item">
+                    <input id="simPukRemember" type="checkbox" checked>
+                    <span>Unlock at every start</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="setting-row">
+            <button id="simPinUnlock" class="save-btn">Unlock</button>
+            <button id="simPukUnblock" class="save-btn hidden">Unblock</button>
+        </div>
+
+        <div id="simPinStatus" class="setting-status"></div>
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <span>Carrier</span>
+            <div class="card-metric" id="carrier">--</div>
+        </div>
+
+        <div class="card">
+            <span>Network</span>
+            <div class="card-metric" id="network">--</div>
+        </div>
+
+        <div class="card">
+            <span>Signal</span>
+            <div class="card-metric" id="signal">--%</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <span>Signal quality</span>
+
+        <div class="signal-grid">
+            <div class="signal-box">
+                <label>RSRP</label>
+                <strong id="rsrp">--</strong>
+            </div>
+
+            <div class="signal-box">
+                <label>RSRQ</label>
+                <strong id="rsrq">--</strong>
+            </div>
+
+            <div class="signal-box">
+                <label>SINR</label>
+                <strong id="sinr">--</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <span>Modem information</span>
+
+        <div class="info-grid">
+            <div class="info-row">
+                <label>Modem</label>
+                <strong id="modemName">--</strong>
+            </div>
+
+            <div class="info-row">
+                <label>Band</label>
+                <strong id="band">--</strong>
+            </div>
+
+            <div class="info-row">
+                <label>SIM status</label>
+                <strong id="sim">--</strong>
+            </div>
+
+            <div class="info-row">
+                <label>IMEI</label>
+                <strong id="imei">--</strong>
+            </div>
+
+            <div class="info-row">
+                <label>Data mode</label>
+                <strong id="usbMode">--</strong>
+            </div>
+
+            <div class="info-row">
+                <label>Addresses</label>
+                <strong id="mobileAddresses">--</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile data: the modem's internet connection -->
+
+    <div class="card">
+        <span>Mobile data</span>
+
+        <div class="settings-grid">
+            <div class="setting-field">
+                <label for="mobileEnabledInput">Mobile data</label>
+                <select id="mobileEnabledInput" class="setting-input">
+                    <option value="false">Off</option>
+                    <option value="true">On</option>
+                </select>
+            </div>
+
+            <div class="setting-field">
+                <label for="mobileApnInput">APN</label>
+                <input
+                    id="mobileApnInput"
+                    class="setting-input"
+                    type="text"
+                    placeholder="Automatic"
+                    autocomplete="off"
+                    spellcheck="false">
+            </div>
+
+            <div class="setting-field">
+                <label for="mobileRoamingInput">Roaming</label>
+                <select id="mobileRoamingInput" class="setting-input">
+                    <option value="false">Off</option>
+                    <option value="true">On</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="settings-grid">
+            <div class="setting-field">
+                <label for="mobileUsernameInput">Username</label>
+                <input
+                    id="mobileUsernameInput"
+                    class="setting-input"
+                    type="text"
+                    placeholder="Usually not needed"
+                    autocomplete="off"
+                    spellcheck="false">
+            </div>
+
+            <div class="setting-field">
+                <label for="mobilePasswordInput">Password</label>
+                <input
+                    id="mobilePasswordInput"
+                    class="setting-input"
+                    type="password"
+                    placeholder="Usually not needed"
+                    autocomplete="new-password">
+            </div>
+
+            <div class="setting-field">
+                <label>Connection</label>
+                <div id="mobileConnection" class="setting-input setting-readonly">--</div>
+            </div>
+        </div>
+
+        <p class="setting-hint">
+            Leave empty to use the APN from the built-in carrier list. Enter it manually if mobile
+            data does not connect; your carrier publishes it.
+            <span id="mobilePinNote"></span>
+        </p>
+
+        <div class="setting-row">
+            <button id="mobileForgetPin" class="secondary-btn hidden">Forget saved PIN</button>
+            <button id="mobileSave" class="save-btn">Save &amp; apply</button>
+        </div>
+
+        <div id="mobileStatus" class="setting-status"></div>
+    </div>
+
+    <!-- SIM PIN on/off and change: while the SIM is unlocked -->
+
+    <div id="simLockCard" class="card hidden">
+        <span>SIM PIN</span>
+
+        <p id="simLockInfo" class="setting-hint"></p>
+
+        <div class="settings-grid">
+            <div class="setting-field">
+                <label for="simLockPin">Current PIN</label>
+                <input
+                    id="simLockPin"
+                    class="setting-input"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    autocomplete="off"
+                    placeholder="4-8 digits">
+            </div>
+
+            <div id="simLockNewField" class="setting-field">
+                <label for="simLockNew">New PIN (to change it)</label>
+                <input
+                    id="simLockNew"
+                    class="setting-input"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="8"
+                    autocomplete="off"
+                    placeholder="4-8 digits">
+            </div>
+
+            <div class="setting-field">
+                <label>&nbsp;</label>
+                <label class="check-item">
+                    <input id="simLockRemember" type="checkbox" checked>
+                    <span>Unlock at every start</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="setting-row">
+            <button id="simLockChange" class="secondary-btn">Change PIN</button>
+            <button id="simLockToggle" class="save-btn">Turn PIN on</button>
+        </div>
+
+        <div id="simLockStatus" class="setting-status"></div>
+    </div>
+
+    <!-- Mobile data used, and the plan's monthly limit (/api/data-usage) -->
+
+    <div id="dataLimitCard" class="card">
+        <span>Data limit</span>
+
+        <p class="setting-hint">
+            Counts mobile data sent and received. With your plan's allowance set, a warning appears in the Logs and on the dashboard before it runs out. The carrier's count may differ slightly; adjust it below to match.
+        </p>
+
+        <div class="settings-grid">
+            <div class="setting-field">
+                <label for="dataLimitInput">Data per period (GB)</label>
+                <input
+                    id="dataLimitInput"
+                    class="setting-input"
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    inputmode="decimal"
+                    placeholder="No limit">
+            </div>
+
+            <div class="setting-field">
+                <label for="dataDayInput">Plan starts over on day</label>
+                <select id="dataDayInput" class="setting-input"></select>
+            </div>
+
+            <div class="setting-field">
+                <label for="dataWarnInput">Warn at</label>
+                <select id="dataWarnInput" class="setting-input">
+                    <option value="50">50%</option>
+                    <option value="70">70%</option>
+                    <option value="80">80%</option>
+                    <option value="90">90%</option>
+                    <option value="95">95%</option>
+                </select>
+            </div>
+
+            <div class="setting-field">
+                <label for="dataBlockInput">When the data runs out</label>
+                <select id="dataBlockInput" class="setting-input">
+                    <option value="false">Only warn</option>
+                    <option value="true">Stop internet for devices</option>
+                </select>
+            </div>
+        </div>
+
+        <p class="setting-hint">
+            "Stop internet for devices" keeps the router and dashboard reachable. Internet access can be resumed from the dashboard at any time and is restored automatically when the next period starts.
+        </p>
+
+        <div class="setting-row">
+            <button id="dataLimitSave" class="save-btn">Save</button>
+        </div>
+
+        <div id="dataLimitStatus" class="setting-status"></div>
+
+        <div class="settings-grid">
+            <div class="setting-field">
+                <label>Used this period</label>
+                <div id="dataUsedNow" class="setting-input setting-readonly">--</div>
+            </div>
+
+            <div class="setting-field">
+                <label for="dataUsedInput">Correct to (GB)</label>
+                <input
+                    id="dataUsedInput"
+                    class="setting-input"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    inputmode="decimal"
+                    placeholder="What your carrier shows">
+            </div>
+        </div>
+
+        <div class="setting-row">
+            <button id="dataUsedReset" class="secondary-btn">Set to zero</button>
+            <button id="dataUsedSave" class="secondary-btn">Correct count</button>
+        </div>
+
+        <div id="dataUsedStatus" class="setting-status"></div>
+    </div>
+
+    <!-- The modem's satellite receiver (services/gnss.py) -->
+
+    <div id="gnssCard" class="card">
+        <span>GNSS (satellite position)</span>
+
+        <p class="setting-hint">
+            The modem receives GPS, GLONASS, Galileo and BeiDou. Requires an antenna on the GNSS port and a clear view of the sky. The position stays on the router. No assistance data is downloaded, so the first fix can take a few minutes.
+        </p>
+
+        <div class="gnss-verdict">
+            <span id="gnssPill" class="status muted">--</span>
+            <p id="gnssMessage">--</p>
+        </div>
+
+        <div class="gnss-map-wrap">
+            <div id="gnssMap" class="gnss-map" role="region" aria-label="Map with the router's position"></div>
+            <button id="gnssCenter" class="secondary-btn gnss-center hidden" type="button">Center on the router</button>
+        </div>
+
+        <div class="info-grid gnss-figures">
+            <div class="info-row">
+                <span>Position</span>
+                <strong id="gnssPosition">—</strong>
+            </div>
+
+            <div class="info-row gnss-map-row hidden" id="gnssMapRow">
+                <span></span>
+                <strong>
+                    <button id="gnssCopy" class="table-btn" type="button">Copy</button>
+                    <a id="gnssOsm" class="table-btn" target="_blank" rel="noopener noreferrer"
+                       title="Opens openstreetmap.org and shares the position with it">openstreetmap.org</a>
+                </strong>
+            </div>
+
+            <div class="info-row">
+                <span>Accuracy</span>
+                <strong id="gnssAccuracy">—</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Altitude</span>
+                <strong id="gnssAltitude">—</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Speed</span>
+                <strong id="gnssSpeed">—</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Satellites</span>
+                <strong id="gnssSatellites">—</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Mobile cell</span>
+                <strong id="gnssCell">—</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Clock</span>
+                <strong id="gnssClock">—</strong>
+            </div>
+        </div>
+
+        <div class="settings-grid">
+            <div class="setting-field">
+                <label for="gnssEnabledInput">Receiver</label>
+                <select id="gnssEnabledInput" class="setting-input">
+                    <option value="false">Off</option>
+                    <option value="true">On</option>
+                </select>
+            </div>
+
+            <div class="setting-field">
+                <label for="gnssClockInput">Router clock</label>
+                <select id="gnssClockInput" class="setting-input">
+                    <option value="true">Set from GNSS when no internet time is available</option>
+                    <option value="false">Internet time only</option>
+                </select>
+            </div>
+
+            <div class="setting-field">
+                <label for="gnssTrackInput">Track (where the router was)</label>
+                <select id="gnssTrackInput" class="setting-input">
+                    <option value="0">Off</option>
+                    <option value="1">Keep 1 day</option>
+                    <option value="7">Keep 7 days</option>
+                    <option value="30">Keep 30 days</option>
+                </select>
+            </div>
+        </div>
+
+        <p class="setting-hint">
+            Without an RTC battery the clock is wrong after boot until the router reaches the internet, which affects offline times and log timestamps. With a GNSS fix the clock is set immediately.
+        </p>
+
+        <p class="setting-hint">
+            Stored on the router and drawn on the map. Turning it off deletes the track.
+        </p>
+
+        <div class="setting-row">
+            <button id="gnssTrackClear" class="secondary-btn" type="button">Clear track</button>
+            <button id="gnssSave" class="save-btn" type="button">Save</button>
+        </div>
+
+        <div id="gnssStatus" class="setting-status" role="status"></div>
+
+        <!-- The detailed map on the router (services/maps.py) -->
+
+        <div class="gnss-maps">
+            <h3>Detailed map</h3>
+
+            <p id="mapsInfo" class="setting-hint">--</p>
+
+            <div class="settings-grid" id="mapsChoice">
+                <div class="setting-field">
+                    <label for="mapsCountry">Country</label>
+                    <select id="mapsCountry" class="setting-input"></select>
+                </div>
+
+                <div class="setting-field">
+                    <label for="mapsDetail">Detail</label>
+                    <select id="mapsDetail" class="setting-input">
+                        <option value="12">Towns and main roads (smallest)</option>
+                        <option value="14" selected>Streets</option>
+                        <option value="15">Everything: buildings, paths (largest)</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="setting-hint">
+                Downloads the country's OpenStreetMap data once from Protomaps' daily build (a few hundred MB to several GB; counts towards the data limit on mobile data). The map then works offline and reveals the router's location to no one.
+            </p>
+
+            <div class="setting-row">
+                <button id="mapsDelete" class="secondary-btn hidden" type="button">Delete detailed map</button>
+                <button id="mapsCancel" class="secondary-btn hidden" type="button">Stop download</button>
+                <button id="mapsDownload" class="save-btn" type="button">Download map</button>
+            </div>
+
+            <div id="mapsStatus" class="setting-status" role="status"></div>
+
+            <pre id="mapsLog" class="config-preview hidden"></pre>
+        </div>
+    </div>
+</section>

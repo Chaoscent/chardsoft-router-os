@@ -1,0 +1,2756 @@
+import json
+import os
+import time
+from functools import wraps
+from urllib.parse import urlsplit
+
+from flask_sock import Sock
+from flask import (
+    Flask, render_template, abort, jsonify, request, session, redirect, url_for, Response, send_file
+)
+
+from auth import (
+    verify_login, login_user, is_logged_in, login_required, get_idle_timeout, get_absolute_timeout,
+    set_session_timeouts, change_password, logout_user, signed_in_devices, sign_out_device,
+    sign_out_others, second_factor, two_factor_status, verify_second_factor, enable_two_factor,
+    new_recovery_codes, disable_two_factor
+)
+from services import totp
+from services import ssh as ssh_access
+from services import capture as packet_capture
+from services.qr import svg as qr_svg
+from services.system import (
+    get_hostname, set_hostname, get_uptime, get_cpu_temp, get_ram, get_ram_used, get_cpu_load,
+    reboot_system, shutdown_system, get_time, get_ping
+)
+from services.network import (
+    get_default_interface, get_gateway, get_dns, get_connection_type, get_ip as get_network_ip,
+    get_lan_client_counts, get_lan_config, get_interfaces, validate_lan_config, change_interface,
+    set_eth0_role, set_lan_bridge, bridges_interface, get_lan_bridge_status, get_eth0_role,
+    get_wan_interface, set_device_alias
+)
+from services.dhcp import (
+    get_dhcp_settings, get_dhcp_status, get_dhcp_leases, get_lan_interfaces, render_dnsmasq_config,
+    prepare_change as prepare_dhcp_change, get_scopes as get_dhcp_scopes, save_dhcp_settings,
+    apply_dhcp_settings, add_reservation, remove_reservation
+)
+from services.firewall import (
+    get_firewall_status, get_essential_rules, set_firewall_enabled,
+    set_essentials as set_firewall_essentials, set_policies as set_firewall_policies,
+    set_logging as set_firewall_logging, add_rule as add_firewall_rule,
+    delete_rule as delete_firewall_rule
+)
+from services.routing import get_routing_status, save_routing_settings
+from services.wifi import (
+    get_wifi_settings, get_wifi_status, get_wifi_options, get_wireless_interfaces, get_wifi_clients,
+    validate_network as validate_wifi_network, get_networks as get_wifi_networks,
+    render_hostapd_config, save_wifi_settings, apply_wifi_settings
+)
+from services.wireguard import (
+    get_wireguard_status, save_server as save_wireguard_server, add_peer as add_wireguard_peer,
+    remove_peer as remove_wireguard_peer, get_peer_config as get_wireguard_peer_config
+)
+from services.openvpn import (
+    get_openvpn_status, save_server as save_openvpn_server, add_client as add_openvpn_client,
+    revoke_client as revoke_openvpn_client, get_client_config as get_openvpn_client_config
+)
+from services.vpn_profiles import (
+    get_profiles_status, import_profile as import_vpn_profile, delete_profile as delete_vpn_profile,
+    get_profile_for_edit as get_vpn_profile_for_edit, update_profile as update_vpn_profile,
+    connect_profile as connect_vpn_profile, disconnect_profile as disconnect_vpn_profile,
+    set_autostart as set_vpn_autostart, set_full_tunnel as set_vpn_full_tunnel,
+    set_kill_switch as set_vpn_kill_switch
+)
+from services.clients import get_client_list, block_device, unblock_device, ping_device, wake_device
+from services.dns import (
+    get_dns_settings, get_dns_status, get_dns_options, validate_dns_settings, render_dns_config,
+    save_dns_settings, add_record as add_dns_record, remove_record as remove_dns_record,
+    set_blocked_domains, lookup as dns_lookup
+)
+from services.backup import (
+    create_backup, encrypt_backup, is_encrypted, parse_backup, inspect_backup, restore_backup
+)
+from services.modem import (
+    get_modem_data, public_settings as modem_public_settings, save_modem_settings, unlock_sim,
+    set_pin_lock, change_pin, unblock_sim, watch_sim, switch_usb_mode, choose_modem
+)
+from services import transaction
+from services import setup_network
+from services import shell as web_shell
+from services.caddy import tls_allowed, root_certificate, BEHIND_CADDY
+from services import apps as router_apps
+from services import ipv6
+from services import modem_watchdog
+from services import wan_routing
+from services import data_usage
+from services import internet_time
+from services import rate_limit
+from services import weblog
+from services import vpn_profiles as vpn_profiles_service
+from services import net_tools
+from services import device_usage
+from services import notifications
+from services import guest as guest_wifi
+from services import wifi_hotplug
+from services import gnss
+from services import maps as offline_maps
+from services import internet_check
+from services import qr
+from services import routes as static_routes
+from services.update import (
+    read_version, read_commit, get_update_info, check_for_update, start_update, set_channel,
+    get_update_status
+)
+from factory_reset import factory_reset
+from setup import is_setup_complete, get_setup_info, get_internet_check, complete_setup
+from security import (
+    load_secret_key, SessionInterface, is_https, LOCALHOST, csrf_token, check_csrf,
+    login_retry_after, record_login_failure, record_login_success
+)
+from services.logs import log_event, get_logs, get_sources as get_log_sources, clear_events
+from services.config import sync_boot
+from services import schema
+from services.traffic import get_traffic, get_history, get_interfaces as get_traffic_interfaces
+from services.dashboard_layout import MAX_WIDGETS, get_layout, validate_layout, default_layout
+from services.config import load_defaults, load_running, save_running
+
+app = Flask(__name__, template_folder="../frontend/templates", static_folder="../frontend/static")
+
+# Random per router (see security.py), never a known default.
+app.secret_key = load_secret_key()
+
+# Secure session cookie for browsers on HTTPS (Caddy).
+app.session_interface = SessionInterface()
+
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+
+app.jinja_env.globals["csrf_token"] = csrf_token
+
+
+def asset(filename):
+    """
+    A static file's URL with its modification time (?v=...): a
+    changed file gets a new URL, so browsers never keep an old copy
+    (tab icons are cached especially stubbornly).
+    """
+
+    try:
+        version = int(os.path.getmtime(os.path.join(app.static_folder, filename)))
+    except OSError:
+        version = 0
+
+    return url_for("static", filename=filename, v=version)
+
+
+def page_scripts_version():
+    """
+    Newest change among the page scripts that router.js loads by
+    name (/static/js/<page>.js).
+    """
+
+    folder = os.path.join(app.static_folder, "js")
+
+    try:
+        return max(int(e.stat().st_mtime) for e in os.scandir(folder) if e.name.endswith(".js"))
+    except (OSError, ValueError):
+        return 0
+
+
+app.jinja_env.globals["asset"] = asset
+app.jinja_env.globals["page_scripts_version"] = page_scripts_version
+
+
+def read_app_version():
+    """
+    The version from VERSION, plus the commit when running from a
+    clone, e.g. "0.1.0-alpha (c827d5b)". Read once at startup.
+    """
+
+    commit = read_commit()
+
+    return f"{read_version()} ({commit[:7]})" if commit else read_version()
+
+
+APP_VERSION = read_app_version()
+
+app.jinja_env.globals["app_version"] = APP_VERSION
+
+# WebSockets (web shell).
+sock = Sock(app)
+
+
+def api(rule, *methods):
+    """A route only for signed-in sessions (GET unless methods are given)."""
+
+    return lambda view: app.route(rule, methods=list(methods) or None)(login_required(view))
+
+
+def body():
+    """The request's JSON object, {} when there is none."""
+
+    return request.get_json(silent=True) or {}
+
+
+def fail(message, code=400):
+
+    return jsonify({"success": False, "message": message}), code
+
+
+def safe_apply_response(outcome):
+
+    # 400 when nothing changed (invalid input or a failed apply that
+    # was rolled back), 200 when applied (possibly awaiting confirm).
+    return jsonify(outcome), 200 if outcome["success"] else 400
+
+
+def password_again(view):
+    """The admin password again (in the JSON body) before the view runs."""
+
+    @wraps(view)
+    def checked(*args, **kwargs):
+        return check_password_again(body().get("password")) or view(*args, **kwargs)
+
+    return checked
+
+
+def download(content, filename, mimetype, private=False):
+    """A file download; private ones (keys, passwords) are never cached."""
+
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+
+    if private:
+        headers["Cache-Control"] = "no-store"
+
+    return Response(content, mimetype=mimetype, headers=headers)
+
+
+def reply(ok, message, code=400, **extra):
+    """{"success", "message", ...extra}: 200 when ok, else code."""
+
+    return jsonify({"success": ok, "message": message, **extra}), 200 if ok else code
+
+
+@app.before_request
+def setup_gate():
+
+    # Not set up (fresh install or factory reset): only /setup works.
+    # Set up: /setup is gone.
+    path = request.path
+
+    is_setup_path = path == "/setup" or path.startswith("/api/setup/")
+
+    if is_setup_complete():
+
+        if is_setup_path:
+            abort(404)
+
+        return None
+
+    if (
+        is_setup_path
+        or path.startswith("/static/")
+        or path in ("/favicon.ico", "/caddy/tls-allowed", "/router-ca.crt")
+    ):
+        return None
+
+    if path.startswith(("/api/", "/fragment/")) or request.method != "GET":
+        return jsonify({
+            "success": False,
+            "message": "The router is not set up yet. Open /setup.",
+            "setup": True
+        }), 409
+
+    # Everything else, including captive portal checks from phones
+    # (/generate_204, /hotspot-detect.html, ...), opens the setup page.
+    # On the setup Wi-Fi every name points at the router, so send
+    # phones to its address rather than the name they asked for.
+    if (
+        setup_network.is_on_setup_network(get_viewer_ip())
+        and request.host.split(":")[0] != setup_network.ADDRESS
+    ):
+        return redirect(f"http://{setup_network.ADDRESS}/setup")
+
+    return redirect("/setup")
+
+
+# Once set up, the dashboard is HTTPS only. Before that, plain HTTP must
+# keep working: the setup Wi-Fi's captive portal and the connectivity
+# checks of phones use it. No HSTS: with the router's own CA it would
+# make the browser's warning impossible to click through.
+HTTP_ONLY_PATHS = ("/router-ca.crt", "/caddy/tls-allowed")
+
+
+@app.before_request
+def https_redirect():
+
+    if (
+        not BEHIND_CADDY
+        or request.remote_addr not in LOCALHOST
+        or request.headers.get("X-Forwarded-Proto") != "http"
+        or request.path in HTTP_ONLY_PATHS
+        or not is_setup_complete()
+    ):
+        return None
+
+    # 308 keeps the method and body (for POSTs).
+    return redirect("https://" + request.url.split("://", 1)[1], code=308)
+
+
+@app.before_request
+def csrf_protect():
+
+    return check_csrf()
+
+
+@app.after_request
+def security_headers(response):
+
+    headers = response.headers
+
+    # No other site may show the dashboard in a frame (clickjacking).
+    headers.setdefault("X-Frame-Options", "DENY")
+    headers.setdefault("Content-Security-Policy", "frame-ancestors 'none'")
+    headers.setdefault("X-Content-Type-Options", "nosniff")
+    headers.setdefault("Referrer-Policy", "same-origin")
+
+    # API answers hold settings, keys and client lists.
+    if request.path.startswith("/api/"):
+        headers.setdefault("Cache-Control", "no-store")
+
+    return response
+
+
+# Largest request accepted (config backups are the biggest uploads).
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
+
+# Interface edits staged on the Network page before applying
+# (/tmp/chardsoft-router-os, gone after a reboot).
+NETWORK_STAGED = "network_staged"
+
+# dashboard.json: defaults in /etc/chardsoft-router-os,
+# the user's settings in /var/lib/chardsoft-router-os.
+DASHBOARD = "dashboard"
+
+BUILTIN_DASHBOARD = {"ping_enabled": False, "ping_interval": 5, "ping_destination": "1.1.1.1"}
+
+VALID_PING_INTERVALS = {5, 10, 30, 60}
+
+
+def load_dashboard_config():
+
+    data = load_running(DASHBOARD, {})
+
+    return data if isinstance(data, dict) else {}
+
+
+def save_dashboard_config(config):
+
+    return transaction.change(DASHBOARD, config)["success"]
+
+
+def get_ping_config():
+
+    config = load_dashboard_config()
+
+    defaults = load_defaults(DASHBOARD, BUILTIN_DASHBOARD)
+
+    enabled = config.get("ping_enabled", defaults["ping_enabled"])
+
+    if not isinstance(enabled, bool):
+        enabled = defaults["ping_enabled"]
+
+    interval = config.get("ping_interval", defaults["ping_interval"])
+
+    try:
+        interval = int(interval)
+
+    except (TypeError, ValueError):
+        interval = defaults["ping_interval"]
+
+    if interval not in VALID_PING_INTERVALS:
+        interval = defaults["ping_interval"]
+
+    destination = config.get("ping_destination", defaults["ping_destination"])
+
+    if not isinstance(destination, str):
+        destination = defaults["ping_destination"]
+
+    destination = destination.strip()
+
+    if not destination:
+        destination = defaults["ping_destination"]
+
+    return {"enabled": enabled, "interval": interval, "destination": destination}
+
+
+def set_ping_config(enabled, interval, destination):
+
+    config = load_dashboard_config()
+
+    config["ping_enabled"] = bool(enabled)
+
+    config["ping_interval"] = int(interval)
+
+    config["ping_destination"] = destination.strip()
+
+    save_dashboard_config(config)
+
+
+# ------------------------------------------------------------
+# Authentication
+# ------------------------------------------------------------
+
+
+@app.route("/")
+def home():
+
+    if not is_logged_in():
+        return redirect(url_for("login_page"))
+
+    return render_template("base.html")
+
+
+# Browsers ask for /favicon.ico on their own.
+@app.route("/favicon.ico")
+def favicon():
+
+    return app.send_static_file("favicon.ico")
+
+
+# The local CA's root certificate: installed on a device, the router's
+# HTTPS (dashboard and apps) is trusted without warnings. Public (it is
+# a certificate, not a key) and over plain HTTP too: devices need it
+# before they trust HTTPS.
+@app.route("/router-ca.crt")
+def router_ca():
+
+    pem = root_certificate()
+
+    if not pem:
+        return fail("No certificate yet. Open the dashboard over HTTPS once, then try again.", 404)
+
+    return download(pem, "chardsoft-router-ca.crt", "application/x-x509-ca-cert")
+
+
+# Caddy asks here before it makes an HTTPS certificate (on_demand_tls
+# in deploy/Caddyfile): only for the router's own LAN addresses and
+# names. Answered only to Caddy itself: it asks from localhost, without
+# X-Forwarded-For (requests it forwards from browsers carry that header,
+# and the Caddyfile does not forward /caddy/ at all).
+@app.route("/caddy/tls-allowed")
+def caddy_tls_allowed():
+
+    if request.remote_addr not in LOCALHOST or "X-Forwarded-For" in request.headers:
+        abort(404)
+
+    if tls_allowed(request.args.get("domain")):
+        return "", 200
+
+    return "", 403
+
+
+@app.route("/setup")
+def setup_page():
+
+    return render_template("setup.html")
+
+
+@app.route("/api/setup/info")
+def setup_info_api():
+
+    return jsonify(get_setup_info(get_viewer_ip()))
+
+
+@app.route("/api/setup/internet")
+def setup_internet_api():
+
+    return jsonify(get_internet_check())
+
+
+@app.route("/api/setup/complete", methods=["POST"])
+def setup_complete_api():
+
+    ok, result = complete_setup(body())
+
+    if not ok:
+        return fail(result)
+
+    # Signed in right away: setup ends on the dashboard.
+    login_user(result["username"], get_viewer_ip())
+
+    return jsonify({"success": True, "warning": result["warning"]})
+
+
+@app.route("/login")
+def login_page():
+
+    return render_template("login.html")
+
+
+@app.route("/api/login", methods=["POST"])
+def api_login():
+
+    data = body()
+
+    username = str(data.get("username", ""))
+
+    password = str(data.get("password", ""))
+
+    address = get_viewer_ip()
+
+    wait = login_retry_after(address)
+
+    if wait:
+        return jsonify({
+            "success": False,
+            "message": f"Too many failed attempts. Try again in {wait} seconds.",
+            "retry_after": wait
+        }), 429
+
+    if verify_login(username, password):
+
+        # Two-step login: the code from the app (or a recovery code).
+        if second_factor(username):
+            code = str(data.get("code") or "").strip()
+
+            if not code:
+                return jsonify({
+                    "success": False,
+                    "need_code": True,
+                    "message": "Enter the code from your authenticator app."
+                })
+
+            if not verify_second_factor(username, code):
+                lockout = record_login_failure(address)
+
+                log_event(
+                    "auth",
+                    f"Wrong two-step code for '{username[:64]}' from {address}."
+                    + (f" Locked out for {lockout} seconds." if lockout else ""),
+                    "warning"
+                )
+
+                return jsonify({
+                    "success": False,
+                    "need_code": True,
+                    "message": (f"Too many failed attempts. Try again in {lockout} seconds."
+                          if lockout else "Wrong or already used code."),
+                    **({"retry_after": lockout} if lockout else {})
+                }), 429 if lockout else 401
+
+        record_login_success(address)
+
+        login_user(username, address)
+
+        log_event("auth", f"{username} logged in from {address}.")
+
+        return jsonify({"success": True})
+
+    lockout = record_login_failure(address)
+
+    log_event(
+        "auth",
+        f"Failed login for '{username[:64]}' from {address}."
+        + (f" Locked out for {lockout} seconds." if lockout else ""),
+        "warning"
+    )
+
+    if lockout:
+        return jsonify({
+            "success": False,
+            "message": f"Too many failed attempts. Try again in {lockout} seconds.",
+            "retry_after": lockout
+        }), 429
+
+    return fail("Invalid username or password.", 401)
+
+
+# POST only (with the CSRF token), so other sites cannot log you out.
+@app.route("/logout", methods=["POST"])
+def logout():
+
+    if session.get("user"):
+        log_event("auth", f"{session['user']} logged out.")
+
+    logout_user()
+
+    return jsonify({"success": True})
+
+
+# ------------------------------------------------------------
+# SPA Fragments
+# ------------------------------------------------------------
+
+
+VALID_PAGES = {
+    "dashboard",
+    "shell",
+    "network",
+    "wifi",
+    "dhcp",
+    "dns",
+    "routes",
+    "clients",
+    "firewall",
+    "vpn",
+    "modem",
+    "logs",
+    "tools",
+    "system",
+    "apps"
+}
+
+
+@api("/fragment/<page>")
+def fragment(page):
+
+    if page not in VALID_PAGES:
+        abort(404)
+
+    return render_template(f"{page}.html")
+
+
+# ------------------------------------------------------------
+# Dashboard
+# ------------------------------------------------------------
+
+
+def interface_kind(name, wan):
+    """
+    What an interface is, for the dashboard's interface list.
+    """
+
+    if wan:
+        return "WAN"
+
+    for prefixes, kind in (
+        (("wwan",), "Mobile"),
+        (("wg", "ovpn", "tun", "tap"), "VPN"),
+        (("wl",), "Wi-Fi"),
+        (("br",), "LAN bridge"),
+        (("eth", "en"), "Ethernet")
+    ):
+        if name.startswith(prefixes):
+            return kind
+
+    return "Other"
+
+
+@api("/api/dashboard")
+def dashboard_api():
+
+    traffic = get_traffic()
+
+    client_counts = get_lan_client_counts()
+
+    interfaces = get_traffic_interfaces()
+
+    names = {row["interface"] for row in interfaces}
+
+    # One history per traffic graph: "" is the WAN, unknown names
+    # (an interface that is gone) get an empty graph.
+    graphs = request.args.get("graphs", "").split(",")[:MAX_WIDGETS]
+
+    histories = {
+        name: get_history(name or traffic["interface"]) if not name or name in names else []
+        for name in graphs
+    }
+
+    return jsonify({
+        "hostname": get_hostname(),
+        "cpu_load": get_cpu_load(),
+        "uptime": get_uptime(),
+        "cpu_temp": get_cpu_temp(),
+        "ram": get_ram(),
+        # The same, absolute (the System widget's choice).
+        "ram_used": get_ram_used(),
+        "time": get_time(),
+        "clients": client_counts[0],
+        "active": client_counts[1],
+        "download": traffic["rx"],
+        "upload": traffic["tx"],
+        # The WAN, which the rates above and the status bar show.
+        "interface": traffic["interface"],
+        "histories": histories,
+        # Every interface with its current rates.
+        "interfaces": [
+            {**row, "kind": interface_kind(row["interface"], row["wan"])}
+            for row in interfaces
+        ]
+    })
+
+
+@api("/api/dashboard/layout")
+def dashboard_layout():
+
+    return jsonify({"layout": get_layout(load_dashboard_config()), "default": default_layout()})
+
+
+@api("/api/dashboard/layout", "POST")
+def update_dashboard_layout():
+
+    try:
+        layout = validate_layout(body().get("layout"))
+    except ValueError as error:
+        return fail(str(error))
+
+    config = load_dashboard_config()
+
+    config["layout"] = layout
+
+    if not save_dashboard_config(config):
+        return fail("The dashboard layout could not be saved.", 500)
+
+    return jsonify({"success": True, "layout": layout})
+
+
+# ------------------------------------------------------------
+# Internet check and mobile data usage (dashboard)
+# ------------------------------------------------------------
+
+
+@api("/api/internet/check")
+def internet_check_api():
+
+    return jsonify(internet_check.run_check())
+
+
+@api("/api/internet/fix", "POST")
+def internet_fix_api():
+
+    ok, message = internet_check.fix(str(body().get("fix") or ""))
+
+    return reply(ok, message)
+
+
+@api("/api/data-usage")
+def data_usage_api():
+
+    status = data_usage.get_status()
+
+    status["by_device"] = device_usage.get_status(total=status["used"], limit=3)
+
+    return jsonify(status)
+
+
+@api("/api/data-usage/settings", "POST")
+def data_usage_settings_api():
+
+    ok, result = data_usage.validate_settings(request.get_json(silent=True))
+
+    if not ok:
+        return fail(result)
+
+    outcome = transaction.change(data_usage.SETTINGS, result)
+
+    if outcome["success"]:
+        data_usage.sample()
+
+    return jsonify({**outcome, "status": data_usage.get_status()}), 200 if outcome["success"] else 400
+
+
+@api("/api/data-usage/used", "POST")
+def data_usage_used_api():
+
+    data = body()
+
+    if data.get("reset"):
+        data_usage.reset()
+        ok, message = True, "The count starts again at zero."
+    else:
+        ok, message = data_usage.set_used(data.get("used_gb"))
+
+    return reply(ok, message, status=data_usage.get_status())
+
+
+# ------------------------------------------------------------
+# Network
+# ------------------------------------------------------------
+
+
+@api("/api/network")
+def network_api():
+
+    interface = get_default_interface()
+
+    return jsonify({
+        "interface": interface,
+        "gateway": get_gateway(interface),
+        "ip": get_network_ip(interface),
+        "dns": get_dns(),
+        "connection": get_connection_type(interface),
+        "wan": "Connected" if interface != "Unknown" else "Disconnected",
+        "eth0_role": get_eth0_role(),
+        "wan_interface": get_wan_interface()
+    })
+
+
+@api("/api/network/lan")
+def network_lan_api():
+
+    return jsonify(get_lan_bridge_status())
+
+
+@api("/api/network/lan", "POST")
+def network_lan_save_api():
+
+    return safe_apply_response(set_lan_bridge(body()))
+
+
+@api("/api/network/eth0-role", "POST")
+def network_eth0_role_api():
+
+    return safe_apply_response(set_eth0_role(body().get("role")))
+
+
+@api("/api/network/interfaces")
+def network_interfaces_api():
+
+    return jsonify(get_interfaces())
+
+
+@api("/api/network/config")
+def network_config_api():
+
+    return jsonify(get_lan_config())
+
+
+@api("/api/network/pending")
+def network_pending_api():
+
+    return jsonify(load_running(NETWORK_STAGED, {}))
+
+
+@api("/api/network/stage", "POST")
+def network_stage_api():
+
+    data = request.get_json()
+
+    ok, message = validate_lan_config(data)
+
+    if not ok:
+        return fail(message)
+
+    save_running(NETWORK_STAGED, data)
+
+    return jsonify({"success": True, "pending": data})
+
+
+@api("/api/network/discard", "POST")
+def network_discard_api():
+
+    save_running(NETWORK_STAGED, {})
+
+    return jsonify({"success": True})
+
+
+@api("/api/network/apply", "POST")
+def network_apply_api():
+
+    staged = load_running(NETWORK_STAGED, {})
+
+    if not staged:
+        return fail("No pending changes.")
+
+    outcome = change_interface(staged)
+
+    if outcome["success"]:
+        save_running(NETWORK_STAGED, {})
+
+    return safe_apply_response(outcome)
+
+
+# ------------------------------------------------------------
+# WiFi (hostapd)
+# ------------------------------------------------------------
+
+
+@api("/api/wifi")
+def wifi_api():
+
+    networks = get_wifi_networks()
+
+    return jsonify({
+        # One network per radio (flat, with "interface").
+        "networks": networks,
+        "country": get_wifi_settings()["country"],
+        "status": get_wifi_status(),
+        # Radios that are ports of the LAN bridge have no own address.
+        "bridged": {name: bridges_interface(name) for name in networks},
+        "options": get_wifi_options(),
+        "interfaces": get_wireless_interfaces()
+    })
+
+
+@api("/api/wifi/qr")
+def wifi_qr_api():
+
+    # The saved network, so the code always matches what runs.
+    network = get_wifi_networks().get(request.args.get("interface", ""))
+
+    # ?guest=1: the radio's guest network.
+    if network and request.args.get("guest") == "1":
+        network = network.get("guest") or None
+
+    if not network or not network.get("ssid"):
+        return fail("No such Wi-Fi network.", 404)
+
+    text = qr.wifi_payload(network["ssid"], network.get("password") or "",
+               network.get("security", "wpa2"), network.get("hidden", False))
+
+    response = app.response_class(qr.svg(text), mimetype="image/svg+xml")
+
+    # Holds the password.
+    response.headers["Cache-Control"] = "no-store"
+
+    return response
+
+
+@api("/api/wifi/settings", "POST")
+def wifi_settings_api():
+
+    return safe_apply_response(save_wifi_settings(body()))
+
+
+@api("/api/wifi/preview", "POST")
+def wifi_preview_api():
+
+    ok, result = validate_wifi_network(body())
+
+    if not ok:
+        return fail(result)
+
+    return jsonify({"success": True, "config": render_hostapd_config(result)})
+
+
+@api("/api/wifi/apply", "POST")
+def wifi_apply_api():
+
+    applied, message = apply_wifi_settings()
+
+    return reply(applied, message, code=500)
+
+
+@api("/api/wifi/clients")
+def wifi_clients_api():
+
+    return jsonify(get_wifi_clients())
+
+
+# ------------------------------------------------------------
+# DNS (dnsmasq)
+# ------------------------------------------------------------
+
+
+@api("/api/dns")
+def dns_api():
+
+    return jsonify({
+        "settings": get_dns_settings(),
+        "status": get_dns_status(),
+        "options": get_dns_options()
+    })
+
+
+@api("/api/dns/settings", "POST")
+def dns_settings_api():
+
+    data = body()
+
+    # Records and the blocklist have their own endpoints.
+    data.pop("records", None)
+    data.pop("blocked_domains", None)
+
+    return safe_apply_response(save_dns_settings(data))
+
+
+@api("/api/dns/preview", "POST")
+def dns_preview_api():
+
+    ok, result = validate_dns_settings(body())
+
+    if not ok:
+        return fail(result)
+
+    return jsonify({"success": True, "config": render_dns_config(result)})
+
+
+@api("/api/dns/records", "POST")
+def dns_add_record_api():
+
+    data = body()
+
+    return safe_apply_response(add_dns_record(str(data.get("name", "")), str(data.get("ip", ""))))
+
+
+@api("/api/dns/records", "DELETE")
+def dns_remove_record_api():
+
+    data = body()
+
+    outcome = remove_dns_record(str(data.get("name", "")), str(data.get("ip", "")))
+
+    if outcome["message"] == "Record not found.":
+        return jsonify(outcome), 404
+
+    return safe_apply_response(outcome)
+
+
+@api("/api/dns/blocklist", "POST")
+def dns_blocklist_api():
+
+    return safe_apply_response(set_blocked_domains(body().get("domains", [])))
+
+
+@api("/api/dns/lookup", "POST")
+def dns_lookup_api():
+
+    data = body()
+
+    return jsonify(dns_lookup(data.get("name"), data.get("type", "A")))
+
+
+# ------------------------------------------------------------
+# DHCP (dnsmasq)
+# ------------------------------------------------------------
+
+
+@api("/api/notifications")
+def notifications_api():
+
+    return jsonify(notifications.get_notifications())
+
+
+@api("/api/notifications/read", "POST")
+def notifications_read_api():
+
+    ok = notifications.mark_read(body().get("until"))
+
+    return jsonify({"success": ok}), 200 if ok else 400
+
+
+@api("/api/gnss")
+def gnss_api():
+
+    return jsonify(gnss.get_status())
+
+
+@api("/api/gnss/settings", "POST")
+def gnss_settings_api():
+
+    data = body()
+
+    outcome = gnss.save_settings({k: data[k] for k in ("enabled", "set_clock", "track_days") if k in data})
+
+    outcome["status"] = gnss.get_status(refresh=True)
+
+    return safe_apply_response(outcome)
+
+
+@api("/api/gnss/track")
+def gnss_track_api():
+
+    return jsonify(gnss.get_track())
+
+
+@api("/api/gnss/track/clear", "POST")
+def gnss_track_clear_api():
+
+    ok, message = gnss.clear_track()
+
+    return jsonify({"success": ok, "message": message})
+
+
+@api("/api/maps")
+def maps_api():
+
+    status = offline_maps.get_status()
+
+    # For the country list: the one the router is in comes first.
+    position = gnss.get_status().get("position")
+
+    status["here"] = offline_maps.country_at(position["latitude"], position["longitude"]) if position else None
+
+    status["countries"] = sorted(
+        ({"code": code, "name": info["name"]} for code, info in offline_maps.countries().items()),
+        key=lambda c: c["name"]
+    )
+
+    return jsonify(status)
+
+
+@api("/api/maps/download", "POST")
+def maps_download_api():
+
+    data = body()
+
+    ok, message = offline_maps.start(data.get("country"), data.get("maxzoom"))
+
+    return reply(ok, message)
+
+
+@api("/api/maps/cancel", "POST")
+def maps_cancel_api():
+
+    ok, message = offline_maps.cancel()
+
+    return reply(ok, message)
+
+
+@api("/api/maps/delete", "POST")
+def maps_delete_api():
+
+    ok, message = offline_maps.delete()
+
+    return reply(ok, message)
+
+
+@api("/api/maps/settings", "POST")
+def maps_settings_api():
+
+    return safe_apply_response(offline_maps.save_settings(body()))
+
+
+@api("/maps/region.pmtiles")
+def maps_region_file():
+
+    if not offline_maps.read_meta():
+        abort(404)
+
+    # Range requests: the map reads only the pieces it shows.
+    return send_file(offline_maps.REGION, mimetype="application/octet-stream", conditional=True, max_age=0)
+
+
+@api("/api/tools")
+def tools_api():
+
+    return jsonify(net_tools.get_info())
+
+
+@api("/api/tools/run", "POST")
+def tools_run_api():
+
+    outcome = net_tools.run_tool(request.get_json(silent=True))
+
+    return jsonify(outcome), 400 if "error" in outcome else 200
+
+
+@api("/api/tools/capture")
+def tools_capture_api():
+
+    return jsonify(packet_capture.status())
+
+
+@api("/api/tools/capture/start", "POST")
+# Captures can hold other people's traffic: the password again.
+@password_again
+def tools_capture_start_api():
+
+    try:
+        result = packet_capture.start(body(), viewer=get_viewer_ip())
+    except packet_capture.CaptureError as error:
+        return fail(str(error))
+
+    log_event("system", f"Packet capture started on {result['interface']}"
+         + (f" ({result['filter']})." if result.get("filter") else "."))
+
+    return jsonify({"success": True, **result})
+
+
+@api("/api/tools/capture/stop", "POST")
+def tools_capture_stop_api():
+
+    return jsonify({"success": True, **packet_capture.stop()})
+
+
+@api("/api/tools/capture/delete", "POST")
+def tools_capture_delete_api():
+
+    try:
+        packet_capture.delete()
+    except packet_capture.CaptureError as error:
+        return fail(str(error), 409)
+
+    return jsonify({"success": True, **packet_capture.status()})
+
+
+@api("/api/tools/capture/download")
+def tools_capture_download_api():
+
+    info = packet_capture.status()
+
+    if not info["file"]:
+        return jsonify({"error": "No capture to download."}), 404
+
+    log_event("system", "Packet capture downloaded.")
+
+    return send_file(
+        packet_capture.CAPTURE_FILE, mimetype="application/vnd.tcpdump.pcap",
+        as_attachment=True, download_name=packet_capture.download_name(), max_age=0
+    )
+
+
+@api("/api/tools/iperf-server")
+def tools_iperf_server_api():
+
+    return jsonify(net_tools.server_status())
+
+
+@api("/api/tools/iperf-server", "POST")
+def tools_iperf_server_action_api():
+
+    outcome = net_tools.server_action(request.get_json(silent=True))
+
+    if "error" not in outcome:
+        log_event("system", "Speed test server started (port 5201 on the LAN)."
+             if outcome.get("running") else "Speed test server stopped.")
+
+    return jsonify(outcome), 400 if "error" in outcome else 200
+
+
+@api("/api/routes")
+def routes_api():
+
+    return jsonify(static_routes.get_status())
+
+
+@api("/api/routes/settings", "POST")
+def routes_settings_api():
+
+    ok, result = static_routes.validate_settings(request.get_json(silent=True))
+
+    if not ok:
+        return fail(result)
+
+    return safe_apply_response(transaction.change(static_routes.SETTINGS, result))
+
+
+@api("/api/dhcp")
+def dhcp_api():
+
+    return jsonify({
+        "settings": get_dhcp_settings(),
+        # Per interface, prefilled for interfaces without DHCP.
+        "scopes": get_dhcp_scopes(),
+        "status": get_dhcp_status(),
+        "interfaces": get_lan_interfaces()
+    })
+
+
+@api("/api/dhcp/settings", "POST")
+def dhcp_settings_api():
+
+    data = body()
+
+    # Reservations have their own endpoints.
+    data.pop("reservations", None)
+
+    return safe_apply_response(save_dhcp_settings(data))
+
+
+@api("/api/dhcp/preview", "POST")
+def dhcp_preview_api():
+
+    data = body()
+
+    data.pop("reservations", None)
+
+    ok, result = prepare_dhcp_change(data)
+
+    if not ok:
+        return fail(result)
+
+    return jsonify({"success": True, "config": render_dnsmasq_config(result)})
+
+
+@api("/api/dhcp/apply", "POST")
+def dhcp_apply_api():
+
+    applied, message = apply_dhcp_settings()
+
+    return reply(applied, message, code=500)
+
+
+@api("/api/dhcp/leases")
+def dhcp_leases_api():
+
+    return jsonify(get_dhcp_leases())
+
+
+@api("/api/dhcp/reservations", "POST")
+def dhcp_add_reservation_api():
+
+    return safe_apply_response(add_reservation(body()))
+
+
+@api("/api/dhcp/reservations/<mac>", "DELETE")
+def dhcp_remove_reservation_api(mac):
+
+    outcome = remove_reservation(mac)
+
+    if outcome["message"] == "Reservation not found.":
+        return jsonify(outcome), 404
+
+    return safe_apply_response(outcome)
+
+
+# ------------------------------------------------------------
+# VPN (WireGuard + OpenVPN)
+# ------------------------------------------------------------
+
+
+def vpn_download(ok, name, content):
+
+    if not ok:
+        return reply(False, name, code=404)
+
+    # Private keys inside.
+    return download(content, name, "text/plain", private=True)
+
+
+@api("/api/vpn")
+def vpn_api():
+
+    return jsonify({
+        "wireguard": get_wireguard_status(),
+        "openvpn": get_openvpn_status(),
+        "profiles": get_profiles_status()
+    })
+
+
+@api("/api/vpn/wireguard/server", "POST")
+def vpn_wireguard_server_api():
+
+    return safe_apply_response(save_wireguard_server(body()))
+
+
+@api("/api/vpn/wireguard/peers", "POST")
+def vpn_wireguard_add_peer_api():
+
+    data = body()
+
+    return safe_apply_response(add_wireguard_peer(data.get("name"), data.get("public_key")))
+
+
+@api("/api/vpn/wireguard/peers/<int:peer_id>", "DELETE")
+def vpn_wireguard_remove_peer_api(peer_id):
+
+    outcome = remove_wireguard_peer(peer_id)
+
+    if outcome["message"] == "Peer not found.":
+        return jsonify(outcome), 404
+
+    return safe_apply_response(outcome)
+
+
+@api("/api/vpn/wireguard/peers/<int:peer_id>/config")
+def vpn_wireguard_peer_config_api(peer_id):
+
+    return vpn_download(*get_wireguard_peer_config(peer_id))
+
+
+@api("/api/vpn/openvpn/server", "POST")
+def vpn_openvpn_server_api():
+
+    return safe_apply_response(save_openvpn_server(body()))
+
+
+@api("/api/vpn/openvpn/clients", "POST")
+def vpn_openvpn_add_client_api():
+
+    return reply(*add_openvpn_client(body().get("name")))
+
+
+@api("/api/vpn/openvpn/clients/<name>", "DELETE")
+def vpn_openvpn_revoke_client_api(name):
+
+    return reply(*revoke_openvpn_client(name))
+
+
+@api("/api/vpn/openvpn/clients/<name>/config")
+def vpn_openvpn_client_config_api(name):
+
+    return vpn_download(*get_openvpn_client_config(name))
+
+
+@api("/api/vpn/profiles", "POST")
+def vpn_import_profile_api():
+
+    ok, message, profile = import_vpn_profile(body())
+
+    return reply(ok, message, profile=profile)
+
+
+@api("/api/vpn/profiles/<int:profile_id>/config", "POST")
+# The config holds the tunnel's private key: password again.
+@password_again
+def vpn_profile_config_api(profile_id):
+
+    ok, message, profile = get_vpn_profile_for_edit(profile_id)
+
+    return reply(ok, message, code=404, profile=profile)
+
+
+@api("/api/vpn/profiles/<int:profile_id>", "PUT")
+def vpn_update_profile_api(profile_id):
+
+    ok, message, profile = update_vpn_profile(profile_id, body())
+
+    return reply(ok, message, profile=profile)
+
+
+@api("/api/vpn/profiles/<int:profile_id>", "DELETE")
+def vpn_delete_profile_api(profile_id):
+
+    return reply(*delete_vpn_profile(profile_id))
+
+
+@api("/api/vpn/profiles/<int:profile_id>/connect", "POST")
+def vpn_connect_profile_api(profile_id):
+
+    ok, message = connect_vpn_profile(profile_id)
+
+    log_event("vpn", message, "info" if ok else "error")
+
+    return reply(ok, message, code=500)
+
+
+@api("/api/vpn/profiles/<int:profile_id>/disconnect", "POST")
+def vpn_disconnect_profile_api(profile_id):
+
+    ok, message = disconnect_vpn_profile(profile_id)
+
+    log_event("vpn", message, "info" if ok else "error")
+
+    return reply(ok, message, code=500)
+
+
+@api("/api/vpn/profiles/<int:profile_id>/kill-switch", "POST")
+def vpn_kill_switch_profile_api(profile_id):
+
+    return reply(*set_vpn_kill_switch(profile_id, body().get("enabled") is True))
+
+
+@api("/api/vpn/profiles/<int:profile_id>/full-tunnel", "POST")
+def vpn_full_tunnel_profile_api(profile_id):
+
+    return reply(*set_vpn_full_tunnel(profile_id, body().get("enabled") is True))
+
+
+@api("/api/vpn/profiles/<int:profile_id>/autostart", "POST")
+def vpn_autostart_profile_api(profile_id):
+
+    return reply(*set_vpn_autostart(profile_id, body().get("enabled") is True))
+
+
+# ------------------------------------------------------------
+# Firewall (UFW)
+# ------------------------------------------------------------
+
+
+@api("/api/firewall")
+def firewall_api():
+
+    return jsonify(get_firewall_status())
+
+
+@api("/api/firewall/essentials")
+def firewall_essentials_api():
+
+    return jsonify([
+        {"description": rule["description"], "command": rule["command"]}
+        for rule in get_essential_rules()
+    ])
+
+
+@api("/api/firewall/essentials", "POST")
+def firewall_essentials_setting_api():
+
+    return safe_apply_response(set_firewall_essentials(body().get("enabled") is True))
+
+
+@api("/api/firewall/enable", "POST")
+def firewall_enable_api():
+
+    data = body()
+
+    essentials = data.get("essentials")
+
+    return safe_apply_response(set_firewall_enabled(
+        data.get("enabled") is True,
+        essentials=essentials if isinstance(essentials, bool) else None
+    ))
+
+
+@api("/api/firewall/policies", "POST")
+def firewall_policies_api():
+
+    return safe_apply_response(set_firewall_policies(body()))
+
+
+@api("/api/firewall/logging", "POST")
+def firewall_logging_api():
+
+    return safe_apply_response(set_firewall_logging(body().get("level")))
+
+
+@api("/api/firewall/rules", "POST")
+def firewall_add_rule_api():
+
+    return safe_apply_response(add_firewall_rule(body()))
+
+
+@api("/api/firewall/rules", "DELETE")
+def firewall_delete_rule_api():
+
+    return safe_apply_response(delete_firewall_rule(str(body().get("id", ""))))
+
+
+@api("/api/routing")
+def routing_api():
+
+    return jsonify(get_routing_status())
+
+
+@api("/api/routing/settings", "POST")
+def routing_settings_api():
+
+    return safe_apply_response(save_routing_settings(body()))
+
+
+# ------------------------------------------------------------
+# Safe apply (pending confirmation)
+# ------------------------------------------------------------
+
+
+@api("/api/config/pending")
+def config_pending_api():
+
+    return jsonify({
+        "pending": transaction.get_pending(),
+        "last_revert": load_running("last_revert", None)
+    })
+
+
+@api("/api/config/confirm", "POST")
+def config_confirm_api():
+
+    return safe_apply_response(transaction.confirm_pending())
+
+
+@api("/api/config/revert", "POST")
+def config_revert_api():
+
+    return safe_apply_response(transaction.revert_pending("Reverted from the dashboard."))
+
+
+# ------------------------------------------------------------
+# Backup & restore
+# ------------------------------------------------------------
+
+
+@api("/api/backup/export", "POST")
+def backup_export_api():
+
+    password = body().get("password") or ""
+
+    if not isinstance(password, str) or len(password) > 256:
+        return fail("Invalid password.")
+
+    filename, backup = create_backup()
+
+    if password:
+
+        try:
+            backup = encrypt_backup(backup, password)
+        except ValueError as error:
+            return fail(str(error))
+
+        filename = filename.replace(".json", ".encrypted.json")
+
+    # Passwords and keys inside.
+    return download(json.dumps(backup, indent=2), filename, "application/json", private=True)
+
+
+def backup_password(data):
+
+    password = data.get("password")
+
+    return password if isinstance(password, str) and len(password) <= 256 else None
+
+
+def backup_is_encrypted(raw):
+
+    try:
+        return is_encrypted(json.loads(raw) if isinstance(raw, str) else raw)
+    except ValueError:
+        return False
+
+
+@api("/api/backup/inspect", "POST")
+def backup_inspect_api():
+
+    data = body()
+
+    raw = data.get("backup", "")
+
+    ok, backup = parse_backup(raw, backup_password(data))
+
+    if not ok:
+        return jsonify({
+            "success": False,
+            "message": backup,
+            # The page then asks for the password.
+            "encrypted": backup_is_encrypted(raw)
+        }), 400
+
+    summary, _ = inspect_backup(backup)
+
+    return jsonify({"success": True, **summary})
+
+
+@api("/api/backup/restore", "POST")
+def backup_restore_api():
+
+    data = body()
+
+    areas = data.get("areas")
+
+    return safe_apply_response(restore_backup(
+        data.get("backup", ""),
+        areas if isinstance(areas, list) else None,
+        backup_password(data)
+    ))
+
+
+# ------------------------------------------------------------
+# Logs
+# ------------------------------------------------------------
+
+
+@api("/api/logs/sources")
+def logs_sources_api():
+
+    return jsonify(get_log_sources())
+
+
+@api("/api/logs")
+def logs_api():
+
+    return jsonify(get_logs(
+        source=request.args.get("source", "app"),
+        limit=request.args.get("limit", 200),
+        level=request.args.get("level"),
+        search=request.args.get("search", "")[:200]
+    ))
+
+
+@api("/api/logs/clear", "POST")
+def logs_clear_api():
+
+    clear_events()
+
+    return jsonify({"success": True, "message": "Router event log cleared."})
+
+
+# ------------------------------------------------------------
+# Modem + Header
+# ------------------------------------------------------------
+
+
+@api("/api/modem")
+def modem_api():
+
+    data = get_modem_data()
+
+    # When the watchdog last restarted a stuck modem (Unix time).
+    data["auto_restart"] = modem_watchdog.state["last_reset"]
+
+    return jsonify(data)
+
+
+@api("/api/modem/settings")
+def modem_settings_get_api():
+
+    return jsonify(modem_public_settings())
+
+
+@api("/api/modem/settings", "POST")
+def modem_settings_api():
+
+    return safe_apply_response(save_modem_settings(body()))
+
+
+@api("/api/modem/usb-mode", "POST")
+def modem_usb_mode_api():
+
+    outcome = switch_usb_mode(str(body().get("mode") or ""))
+
+    return safe_apply_response(outcome)
+
+
+@api("/api/modem/choose", "POST")
+def modem_choose_api():
+
+    outcome = choose_modem(body().get("id"))
+
+    return safe_apply_response(outcome)
+
+
+def pin_options(data):
+
+    return {"remember": data.get("remember") is not False, "confirm": data.get("confirm") is True}
+
+
+@api("/api/modem/unlock", "POST")
+def modem_unlock_api():
+
+    data = body()
+
+    outcome = unlock_sim(data.get("pin"), **pin_options(data))
+
+    return safe_apply_response(outcome)
+
+
+@api("/api/modem/pin-lock", "POST")
+def modem_pin_lock_api():
+
+    data = body()
+
+    outcome = set_pin_lock(data.get("enabled"), data.get("pin"), **pin_options(data))
+
+    return safe_apply_response(outcome)
+
+
+@api("/api/modem/change-pin", "POST")
+def modem_change_pin_api():
+
+    data = body()
+
+    outcome = change_pin(data.get("pin"), data.get("new_pin"), **pin_options(data))
+
+    return safe_apply_response(outcome)
+
+
+@api("/api/modem/unblock", "POST")
+def modem_unblock_api():
+
+    data = body()
+
+    outcome = unblock_sim(data.get("puk"), data.get("new_pin"), **pin_options(data))
+
+    return safe_apply_response(outcome)
+
+
+@api("/api/header")
+def header_api():
+
+    traffic = get_traffic()
+
+    modem = get_modem_data()
+
+    return jsonify({
+        # Online = the router has a default route to the internet.
+        "online": get_default_interface() != "Unknown",
+        "modem_state": modem["state"],
+        "network": modem["network"],
+        "model": modem["model"],
+        "carrier": modem["carrier"],
+        "ping": None,
+        "time": get_time(),
+        "user": session["user"],
+        "rx": traffic["rx"],
+        "tx": traffic["tx"],
+        "interface": traffic["interface"],
+        "unread": notifications.unread_count()
+    })
+
+
+# ------------------------------------------------------------
+# Clients
+# ------------------------------------------------------------
+
+
+def get_viewer_ip():
+
+    # Behind Caddy the request comes from localhost; the browser's
+    # address is in X-Forwarded-For. Caddy appends it last, earlier
+    # entries come from the client and can be faked.
+    if request.remote_addr in LOCALHOST:
+        forwarded = request.headers.get("X-Forwarded-For", "")
+
+        if forwarded:
+            return forwarded.split(",")[-1].strip()
+
+    return request.remote_addr
+
+
+@api("/api/clients")
+def clients_api():
+
+    return jsonify(get_client_list(get_viewer_ip()))
+
+
+@api("/api/clients/alias", "POST")
+def client_alias():
+
+    data = request.get_json()
+
+    mac = data.get("mac", "").strip()
+
+    alias = data.get("alias", "").strip()
+
+    if not mac:
+        return fail("MAC address is required.")
+
+    set_device_alias(mac, alias)
+
+    return jsonify({"success": True, "mac": mac.upper(), "alias": alias})
+
+
+@api("/api/clients/block", "POST")
+def client_block_api():
+
+    data = body()
+
+    return safe_apply_response(block_device(data.get("mac"), data.get("name")))
+
+
+@api("/api/clients/unblock", "POST")
+def client_unblock_api():
+
+    return safe_apply_response(unblock_device(body().get("mac")))
+
+
+@api("/api/clients/pause", "POST")
+def client_pause_api():
+
+    data = body()
+
+    return safe_apply_response(
+        internet_time.pause(data.get("mac"), data.get("until"), data.get("name"))
+    )
+
+
+@api("/api/clients/resume", "POST")
+def client_resume_api():
+
+    return safe_apply_response(internet_time.resume(body().get("mac")))
+
+
+@api("/api/clients/schedule", "POST")
+def client_schedule_api():
+
+    data = body()
+
+    return safe_apply_response(
+        internet_time.set_schedules(data.get("mac"), data.get("schedules"), data.get("name"))
+    )
+
+
+@api("/api/clients/speed-limit", "POST")
+def client_speed_limit_api():
+
+    data = body()
+
+    return safe_apply_response(
+        rate_limit.set_device(
+            data.get("mac"), data.get("mode"),
+            data.get("down"), data.get("up"), data.get("name"),
+            data.get("group")
+        )
+    )
+
+
+# -------------------------------------------------------------------
+# Website log (services/weblog.py)
+# -------------------------------------------------------------------
+
+
+def weblog_unlocked():
+
+    return session.get("weblog_until", 0) > time.time()
+
+
+def weblog_device_names():
+
+    try:
+        return {c["mac"]: c["hostname"] for c in get_client_list()["clients"]}
+    except Exception:
+        return {}
+
+
+@api("/api/weblog")
+def weblog_status_api():
+
+    names = weblog_device_names()
+
+    return jsonify({
+        **weblog.public_settings(),
+        "unlocked": weblog_unlocked(),
+        "unlocked_for": max(0, int(session.get("weblog_until", 0) - time.time())),
+        # Devices with entries (counts only, no domains: readable locked).
+        "history": [
+            {"mac": mac, "name": names.get(mac) or mac, **info}
+            for mac, info in weblog.summary().items()
+        ],
+        "groups_available": rate_limit.public_groups()["groups"]
+    })
+
+
+@api("/api/weblog/unlock", "POST")
+@password_again
+def weblog_unlock_api():
+
+    session["weblog_until"] = time.time() + weblog.UNLOCK_SECONDS
+
+    log_event("privacy", f"Website log opened by {session.get('user')} from {get_viewer_ip()}.")
+
+    return jsonify({"success": True, "message": "Unlocked for 10 minutes."})
+
+
+@api("/api/weblog/lock", "POST")
+def weblog_lock_api():
+
+    session.pop("weblog_until", None)
+
+    return jsonify({"success": True, "message": "Locked."})
+
+
+@api("/api/weblog/entries")
+def weblog_entries_api():
+
+    if not weblog_unlocked():
+        return fail("Unlock the website log first.", 403)
+
+    names = weblog_device_names()
+
+    rows = weblog.entries(
+        request.args.get("mac") or None,
+        request.args.get("search", "")[:100],
+        request.args.get("limit", 500)
+    )
+
+    for row in rows:
+        row["name"] = names.get(row["mac"]) or row["mac"]
+
+    return jsonify({"success": True, "entries": rows})
+
+
+@api("/api/weblog/export")
+def weblog_export_api():
+
+    if not weblog_unlocked():
+        return fail("Unlock the website log first.", 403)
+
+    mac = request.args.get("mac") or None
+    names = weblog_device_names()
+
+    lines = ["time,device,mac,domain,count"]
+
+    for row in weblog.entries(mac, "", 5000):
+        when = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(row["ts"])) if row["ts"] else row["day"]
+        name = str(names.get(row["mac"]) or "").replace('"', "'")
+        lines.append(f'{when},"{name}",{row["mac"]},{row["domain"]},{row["count"]}')
+
+    log_event("privacy", f"Website log exported by {session.get('user')} from {get_viewer_ip()}"
+         + (f" ({mac})." if mac else " (all devices)."))
+
+    return download("\n".join(lines) + "\n", "website-log.csv", "text/csv")
+
+
+@api("/api/weblog/delete", "POST")
+def weblog_delete_api():
+
+    if not weblog_unlocked():
+        return fail("Unlock the website log first.", 403)
+
+    ok, message = weblog.delete(body().get("mac") or None, session.get("user"))
+
+    return jsonify({"success": ok, "message": message})
+
+
+@api("/api/weblog/options", "POST")
+def weblog_options_api():
+
+    data = body()
+
+    return safe_apply_response(
+        weblog.set_options(data.get("groups"), data.get("retention_days"), data.get("mode"), session.get("user"))
+    )
+
+
+@api("/api/clients/weblog", "POST")
+def client_weblog_api():
+
+    data = body()
+
+    return safe_apply_response(
+        weblog.set_device(
+            data.get("mac"), data.get("enabled") is True, data.get("basis"),
+            data.get("name"), session.get("user")
+        )
+    )
+
+
+@api("/api/clients/speed-groups", "POST")
+def client_speed_groups_api():
+
+    data = body()
+
+    return safe_apply_response(rate_limit.set_groups(data.get("groups"), data.get("guest_group")))
+
+
+@api("/api/clients/ping", "POST")
+def client_ping_api():
+
+    ok, message = ping_device(str(body().get("ip", "")))
+
+    return jsonify({"success": ok, "message": message})
+
+
+@api("/api/clients/wake", "POST")
+def client_wake_api():
+
+    data = body()
+
+    ok, message = wake_device(data.get("mac"), str(data.get("interface", "")))
+
+    return reply(ok, message)
+
+
+@api("/api/clients/rename", "POST")
+def rename_client():
+
+    return client_alias()
+
+
+# ------------------------------------------------------------
+# Apps (Apps Addon)
+# ------------------------------------------------------------
+
+
+# Changes that can move the router's LAN addresses: the .local names
+# (DNS, mDNS) follow them.
+NAME_CHANGES = {
+    "/api/network/apply",
+    "/api/network/eth0-role",
+    "/api/network/lan",
+    "/api/wifi/settings",
+    "/api/config/confirm",
+    "/api/config/revert",
+    "/api/backup/restore"
+}
+
+
+@app.after_request
+def refresh_names(response):
+
+    if (request.method == "POST" and request.path in NAME_CHANGES and response.status_code == 200):
+        router_apps.sync_integration_later()
+
+    return response
+
+
+@api("/api/apps")
+def apps_api():
+
+    return jsonify(router_apps.get_apps())
+
+
+@api("/api/apps/addon/install", "POST")
+def apps_addon_install_api():
+
+    ok, message = router_apps.install_addon()
+
+    return reply(ok, message)
+
+
+@api("/api/apps/addon/update", "POST")
+def apps_addon_update_api():
+
+    ok, message = router_apps.update_addon()
+
+    return reply(ok, message)
+
+
+@api("/api/apps/addon/remove", "POST")
+def apps_addon_remove_api():
+
+    data = body()
+
+    ok, message = router_apps.remove_addon(
+      delete_data=data.get("delete_data") is True,
+      purge=data.get("purge") is True
+    )
+
+    return reply(ok, message)
+
+
+@api("/api/apps/custom/check", "POST")
+def apps_custom_check_api():
+
+    ok, result = router_apps.check_custom(request.get_json(silent=True))
+
+    if not ok:
+        return fail(result)
+
+    return jsonify({"success": True, **result})
+
+
+@api("/api/apps/custom/add", "POST")
+def apps_custom_add_api():
+
+    data = body()
+
+    ok, message = router_apps.add_custom(data.get("app"), accept_risks=data.get("accept_risks") is True)
+
+    return reply(ok, message)
+
+
+@api("/api/apps/<app_id>/<action>", "POST")
+def apps_action_api(app_id, action):
+
+    ok, message = router_apps.run_action(
+        action, app_id, delete_data=body().get("delete_data") is True
+    )
+
+    return reply(ok, message)
+
+
+@api("/api/apps/<app_id>/logs")
+def apps_logs_api(app_id):
+
+    ok, logs = router_apps.get_logs(app_id)
+
+    return reply(ok, "" if ok else logs, logs=logs if ok else "")
+
+
+# ------------------------------------------------------------
+# System
+# ------------------------------------------------------------
+
+
+@api("/api/system/hostname", "POST")
+def update_hostname():
+
+    data = request.get_json()
+
+    success, message = set_hostname(data["hostname"])
+
+    if success:
+        return jsonify({"success": True, "hostname": message})
+
+    return fail(message)
+
+
+@api("/api/system/security")
+def system_security():
+
+    return jsonify({"idle_timeout": get_idle_timeout(), "absolute_timeout": get_absolute_timeout()})
+
+
+@api("/api/system/security", "POST")
+def update_security():
+
+    data = request.get_json()
+
+    idle_timeout = data.get("idle_timeout")
+
+    absolute_timeout = data.get("absolute_timeout")
+
+    try:
+        idle_timeout = int(idle_timeout)
+
+        absolute_timeout = int(absolute_timeout)
+
+    except (TypeError, ValueError):
+        return fail("Timeout values must be numbers.")
+
+    if idle_timeout < 60:
+        return fail("Idle timeout must be at least 1 minute.")
+
+    if absolute_timeout < 60:
+        return fail("Absolute timeout must be at least 1 minute.")
+
+    if absolute_timeout < idle_timeout:
+        return fail("Absolute timeout must be greater than idle timeout.")
+
+    set_session_timeouts(idle_timeout=idle_timeout, absolute_timeout=absolute_timeout)
+
+    return jsonify({
+        "success": True,
+        "idle_timeout": idle_timeout,
+        "absolute_timeout": absolute_timeout
+    })
+
+
+@api("/api/system/update")
+def update_info_api():
+
+    return jsonify(get_update_info())
+
+
+@api("/api/system/update/check", "POST")
+def update_check_api():
+
+    ok, result = check_for_update()
+
+    if not ok:
+        return fail(result, 502)
+
+    return jsonify({"success": True, **result})
+
+
+@api("/api/system/update/start", "POST")
+@password_again
+def update_start_api():
+
+    ok, message = start_update()
+
+    if ok:
+        log_event("system", "Update started from the dashboard.")
+
+    return reply(ok, message, code=409)
+
+
+@api("/api/system/update/channel", "POST")
+@password_again
+def update_channel_api():
+
+    data = body()
+
+    ok, message = set_channel(data.get("channel"))
+
+    if ok:
+        log_event("system", f"Release channel set to {data.get('channel')}.")
+
+    return reply(ok, message, code=409)
+
+
+@api("/api/system/update/status")
+def update_status_api():
+
+    return jsonify({"status": get_update_status()})
+
+
+@api("/api/system/ping")
+def system_ping():
+
+    return jsonify(get_ping_config())
+
+
+@api("/api/system/shutdown", "POST")
+# Only someone at the router can turn it on again.
+@password_again
+def system_shutdown_api():
+
+    ok, message = shutdown_system()
+
+    if ok:
+        log_event("system", f"Shutdown requested by {session.get('user')} from {get_viewer_ip()}.")
+
+    return reply(ok, message)
+
+
+@api("/api/system/reboot", "POST")
+def system_reboot_api():
+
+    ok, message = reboot_system()
+
+    if ok:
+        log_event("system", f"Reboot requested by {session.get('user')} from {get_viewer_ip()}.")
+
+    return reply(ok, message)
+
+
+# ------------------------------------------------------------
+# Web shell
+# ------------------------------------------------------------
+
+
+def check_password_again(password):
+    """
+    Asks for the admin password again (shell). Wrong attempts count
+    towards the login lockout. Returns None or an error response.
+    """
+
+    address = get_viewer_ip()
+
+    wait = login_retry_after(address)
+
+    if wait:
+        return fail(f"Too many failed attempts. Try again in {wait} seconds.", 429)
+
+    if not verify_login(session.get("user"), str(password or "")):
+        lockout = record_login_failure(address)
+
+        log_event("auth", f"Wrong password (confirmation) from {address}.", "warning")
+
+        message = f"Wrong password. Locked for {lockout} seconds." if lockout else "Wrong password."
+
+        return fail(message, 403)
+
+    record_login_success(address)
+
+    return None
+
+
+# ------------------------------------------------------------
+# Account: signed-in devices and two-step login
+# ------------------------------------------------------------
+
+
+@api("/api/account/devices")
+def account_devices_api():
+
+    return jsonify({"devices": signed_in_devices()})
+
+
+@api("/api/account/devices/sign-out", "POST")
+def account_device_sign_out_api():
+
+    ok, message = sign_out_device(str(body().get("id") or ""))
+
+    if ok:
+        log_event("auth", f"{session['user']} signed out another device.")
+
+    return reply(ok, message)
+
+
+@api("/api/account/devices/sign-out-others", "POST")
+def account_sign_out_others_api():
+
+    count = sign_out_others()
+
+    log_event("auth", f"{session['user']} signed out everywhere else ({count} device(s)).")
+
+    return jsonify({
+        "success": True,
+        "message": f"Signed out {count} other device{'s' if count != 1 else ''}." if count
+        else "No other device was signed in."
+    })
+
+
+@api("/api/account/ssh")
+def account_ssh_api():
+
+    return jsonify(ssh_access.get_status())
+
+
+@api("/api/account/ssh", "POST")
+@password_again
+def account_ssh_change_api():
+    """
+    One change, with the password: {action: "enable" | "disable" |
+    "password-on" | "password-off" | "add-key" | "remove-key", key, fingerprint}.
+    """
+
+    data = body()
+
+    action = data.get("action")
+
+    actions = {
+        "enable": lambda: ssh_access.set_enabled(True),
+        "disable": lambda: ssh_access.set_enabled(False),
+        "password-on": lambda: ssh_access.set_password_login(True),
+        "password-off": lambda: ssh_access.set_password_login(False),
+        "add-key": lambda: ssh_access.add_key(data.get("key")),
+        "remove-key": lambda: ssh_access.remove_key(str(data.get("fingerprint") or "")),
+    }
+
+    if action not in actions:
+        return fail("Unknown change.")
+
+    ok, message = actions[action]()
+
+    log_event("system", f"SSH: {message}" if ok else f"SSH change ({action}) failed: {message}",
+         "info" if ok else "warning")
+
+    return reply(ok, message, status=ssh_access.get_status())
+
+
+@api("/api/account/2fa")
+def account_2fa_api():
+
+    return jsonify(two_factor_status(session["user"]))
+
+
+@api("/api/account/2fa/setup", "POST")
+@password_again
+def account_2fa_setup_api():
+
+    if second_factor(session["user"]):
+        return fail("Two-step login is already on.", 409)
+
+    # Kept in the (signed) session until a code proves the app has it.
+    secret = totp.new_secret()
+    session["totp_pending"] = secret
+
+    link = totp.uri(secret, session["user"])
+
+    return jsonify({"success": True, "secret": secret, "uri": link, "qr": qr_svg(link)})
+
+
+@api("/api/account/2fa/enable", "POST")
+def account_2fa_enable_api():
+
+    secret = session.get("totp_pending")
+
+    if not secret:
+        return fail("Start the setup again.")
+
+    ok, result = enable_two_factor(session["user"], secret, body().get("code"))
+
+    if not ok:
+        return fail(result)
+
+    session.pop("totp_pending", None)
+
+    log_event("auth", f"Two-step login turned on for {session['user']}.")
+
+    return jsonify({"success": True, "recovery_codes": result})
+
+
+@api("/api/account/2fa/recovery", "POST")
+@password_again
+def account_2fa_recovery_api():
+
+    ok, result = new_recovery_codes(session["user"])
+
+    if not ok:
+        return fail(result)
+
+    log_event("auth", f"New recovery codes generated for {session['user']}.")
+
+    return jsonify({"success": True, "recovery_codes": result})
+
+
+@api("/api/account/2fa/disable", "POST")
+@password_again
+def account_2fa_disable_api():
+
+    ok, message = disable_two_factor(session["user"])
+
+    if ok:
+        log_event("auth", f"Two-step login turned off for {session['user']}.", "warning")
+
+    return reply(ok, message)
+
+
+def shell_allowed(address):
+    """
+    (True, "") or (False, why): never from the WAN side, and behind
+    Caddy only over HTTPS (keystrokes include passwords). Without
+    Caddy there is no HTTPS at all; the page warns instead.
+    """
+
+    if BEHIND_CADDY and not is_https():
+        return False, "The shell only works over HTTPS. Open the dashboard with https:// and try again."
+
+    return web_shell.is_allowed_address(address)
+
+
+@api("/api/shell/status")
+def shell_status_api():
+
+    address = get_viewer_ip()
+
+    status = web_shell.get_shell_status(address)
+
+    status["allowed"], status["reason"] = shell_allowed(address)
+
+    # Plain HTTP without Caddy: typed text crosses the network unencrypted.
+    status["unencrypted"] = not is_https()
+
+    return jsonify(status)
+
+
+@api("/api/shell/settings", "POST")
+@password_again
+def shell_settings_api():
+
+    return safe_apply_response(web_shell.save_shell_settings(body().get("enabled") is True))
+
+
+@api("/api/shell/unlock", "POST")
+def shell_unlock_api():
+
+    address = get_viewer_ip()
+
+    if not web_shell.get_shell_settings()["enabled"]:
+        return fail("The web shell is turned off (System page).", 403)
+
+    allowed, reason = shell_allowed(address)
+
+    if not allowed:
+        return fail(reason, 403)
+
+    denied = check_password_again(body().get("password"))
+
+    if denied:
+        return denied
+
+    return jsonify({"success": True, "token": web_shell.issue_token(session.get("user"), address)})
+
+
+@sock.route("/api/shell/ws")
+def shell_ws(ws):
+
+    # Same checks as every page, by hand: a WebSocket gets no
+    # login_required redirect and no CSRF header.
+    address = get_viewer_ip()
+
+    def refuse(message):
+        ws.send(f"\r\n\x1b[31m{message}\x1b[0m\r\n")
+        ws.close()
+
+    if not is_logged_in():
+        return refuse("Not signed in.")
+
+    # Another website always has another host name; ports are left
+    # out because not every client sends them in the Host header.
+    origin = urlsplit(request.headers.get("Origin", "")).hostname
+    host = urlsplit(f"//{request.host}").hostname
+
+    if not origin or origin != host:
+        return refuse("Connection refused (wrong origin).")
+
+    if not web_shell.get_shell_settings()["enabled"]:
+        return refuse("The web shell is turned off.")
+
+    allowed, reason = shell_allowed(address)
+
+    if not allowed:
+        return refuse(reason)
+
+    user = session.get("user")
+
+    if not web_shell.redeem_token(request.args.get("token"), user, address):
+        return refuse("The key expired. Enter your password again.")
+
+    # Never longer than the dashboard session itself.
+    lifetime = max(0, session.get("created_at", 0) + get_absolute_timeout() - time.time())
+
+    web_shell.run_session(ws, user, address, lifetime)
+
+
+@api("/api/system/factory-reset", "POST")
+def system_factory_reset_api():
+
+    user = session.get("user")
+
+    ok, message = factory_reset(user, body().get("password"))
+
+    if ok:
+        print(f"[factory-reset] Requested by {user} from {get_viewer_ip()}.", flush=True)
+
+    return reply(ok, message)
+
+
+@api("/api/system/ping", "POST")
+def update_ping():
+
+    data = request.get_json() or {}
+
+    enabled = data.get("enabled")
+
+    interval = data.get("interval")
+
+    destination = data.get("destination", "")
+
+    if not isinstance(destination, str):
+        return fail("Ping destination must be text.")
+
+    destination = destination.strip()
+
+    if not isinstance(enabled, bool):
+        return fail("Ping enabled value must be true or false.")
+
+    try:
+        interval = int(interval)
+
+    except (TypeError, ValueError):
+        return fail("Ping interval must be a number.")
+
+    if interval not in VALID_PING_INTERVALS:
+        return fail("Ping interval must be 5, 10, 30, or 60 seconds.")
+
+    if not destination:
+        return fail("Ping destination cannot be empty.")
+
+    if len(destination) > 253:
+        return fail("Ping destination is too long.")
+
+    set_ping_config(enabled, interval, destination)
+
+    return jsonify({
+        "success": True,
+        "enabled": enabled,
+        "interval": interval,
+        "destination": destination
+    })
+
+
+@api("/api/system/ping/value")
+def system_ping_value():
+
+    config = get_ping_config()
+
+    if not config["enabled"]:
+        return jsonify({"enabled": False, "ping": None})
+
+    return jsonify({"enabled": True, "ping": get_ping(config["destination"])})
+
+
+@api("/api/system/password", "POST")
+def update_password():
+
+    data = request.get_json()
+
+    current_password = data.get("current_password", "")
+
+    new_password = data.get("new_password", "")
+
+    if not current_password or not new_password:
+        return fail("All password fields are required.")
+
+    if len(new_password) < 8:
+        return fail("Password must be at least 8 characters.")
+
+    user = session.get("user")
+
+    success, message = change_password(current_password, new_password)
+
+    log_event(
+        "auth",
+        f"Password changed for {user}." if success
+        else f"Password change for {user} failed: {message}",
+        "info" if success else "warning"
+    )
+
+    if not success:
+        return fail(message)
+
+    return jsonify({"success": True, "message": message})
+
+
+# ------------------------------------------------------------
+# Startup
+# ------------------------------------------------------------
+
+
+def startup():
+
+    # Settings files from an older Router OS are brought up to
+    # the current format before anything reads them.
+    schema.migrate()
+
+    # The speed test server's port, if the app stopped while it
+    # waited (it closes after the test otherwise).
+    try:
+        net_tools.close_server_port()
+    except Exception as e:
+        print(f"[tools] {e}")
+
+    # After a boot, the running config is rebuilt from the
+    # persistent (verified) config and applied to the system.
+    if sync_boot():
+        log_event("system", "Boot: running config rebuilt from the saved settings.")
+
+        transaction.apply_all()
+
+        router_apps.sync_integration_later()
+
+        return
+
+    # The app restarted while changes awaited confirmation.
+    transaction.recover_pending()
+
+    # App names and routes, e.g. after an update of Router OS.
+    router_apps.sync_integration_later()
+
+
+def watch_interfaces():
+
+    # New interfaces (USB Wi-Fi, VPN servers) get the names too.
+    router_apps.watch_interfaces()
+
+    # The LAN's IPv6 addresses come back after an interface reset.
+    ipv6.watch_lan_addresses()
+
+    # A modem that is "connected" but passes no data gets restarted.
+    modem_watchdog.watch()
+
+    # A SIM that asks for its PIN gets the saved one (once).
+    watch_sim()
+
+    # LAN traffic follows the WAN (its gateway changes with every
+    # modem connection) and steps aside for a full-tunnel VPN.
+    wan_routing.watch()
+
+    # Mobile data used this billing period, and the data limit.
+    data_usage.watch()
+
+    # Device pauses and offline times follow the clock.
+    internet_time.watch()
+
+    # Data used per device this billing period.
+    device_usage.watch()
+
+    # Website log: dnsmasq's lines of logged devices, and retention.
+    weblog.watch()
+
+    # DNS left behind by a VPN client tunnel that is gone.
+    vpn_profiles_service.watch_dns()
+
+    # Speed limits: devices that turn up get theirs.
+    rate_limit.watch()
+
+    # Guests stay off the LAN even after a firewall reload.
+    guest_wifi.watch()
+
+    # USB Wi-Fi adapters plugged in or pulled out: their networks
+    # start and stop by themselves.
+    wifi_hotplug.watch()
+
+    # The modem's GNSS: back on after a reboot or a modem restart.
+    gnss.watch()
+
+
+def start_setup_wifi():
+
+    # Not set up yet: open the setup Wi-Fi with its captive portal.
+    if is_setup_complete():
+        return
+
+    ok, result = setup_network.start()
+
+    if ok:
+        print(
+            f"[setup] Setup Wi-Fi '{result}' is on. Show its password "
+            f"and QR code with: python backend/setup_wifi.py"
+        )
+    else:
+        print(f"[setup] No setup Wi-Fi: {result}")
+
+
+# The debug reloader imports this file twice; only the process that
+# serves requests runs the startup. CHARDSOFT_SKIP_STARTUP is for tools
+# and tests that only need the app object.
+if (
+    os.getenv("CHARDSOFT_SKIP_STARTUP") != "1"
+    and not (__name__ == "__main__" and os.getenv("WERKZEUG_RUN_MAIN") != "true")
+):
+    startup()
+
+    start_setup_wifi()
+
+    watch_interfaces()
+
+# ------------------------------------------------------------
+# Development
+# ------------------------------------------------------------
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)

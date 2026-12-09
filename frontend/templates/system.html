@@ -1,0 +1,522 @@
+<section class="page">
+    <div class="page-header">
+        <h1>System</h1>
+    </div>
+
+    <!-- Device, account and maintenance: one row each, cards side by side. -->
+
+    <div class="system-sections system-columns">
+        <!-- ===================================================== -->
+        <!-- Device                                                -->
+        <!-- ===================================================== -->
+
+        <div class="system-column">
+            <h2 class="system-column-title">Device</h2>
+
+            <!-- Hostname -->
+
+            <div class="card">
+                <span>Hostname</span>
+
+                <div class="setting-row">
+                    <input
+                        id="hostnameInput"
+                        class="setting-input"
+                        type="text"
+                        placeholder="Hostname">
+
+                    <button
+                        id="saveHostname"
+                        class="save-btn">
+                        Save
+                    </button>
+                </div>
+
+                <div
+                    id="hostnameStatus"
+                    class="setting-status">
+                    Changes apply immediately.
+                </div>
+            </div>
+
+            <!-- Ping -->
+
+            <div class="card">
+                <span>Ping</span>
+
+                <p class="setting-hint">
+                    Latency to this address is shown in the status bar.
+                </p>
+
+                <div class="setting-group">
+                    <label for="pingDestinationInput">
+                        Ping destination
+                    </label>
+
+                    <input
+                        id="pingDestinationInput"
+                        class="setting-input"
+                        type="text"
+                        placeholder="Default: 1.1.1.1"
+                        autocomplete="off"
+                        spellcheck="false">
+                </div>
+
+                <div class="system-pair">
+                    <div class="setting-group">
+                        <label for="pingEnabledInput">
+                            Ping display
+                        </label>
+
+                        <select
+                            id="pingEnabledInput"
+                            class="setting-input">
+
+                            <option value="false">
+                                Disabled
+                            </option>
+
+                            <option value="true">
+                                Enabled
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="pingIntervalInput">
+                            Ping interval
+                        </label>
+
+                        <select
+                            id="pingIntervalInput"
+                            class="setting-input">
+
+                            <option value="5">
+                                5 seconds
+                            </option>
+
+                            <option value="10">
+                                10 seconds
+                            </option>
+
+                            <option value="30">
+                                30 seconds
+                            </option>
+
+                            <option value="60">
+                                60 seconds
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <button
+                        id="savePing"
+                        class="save-btn">
+                        Save
+                    </button>
+                </div>
+
+                <div
+                    id="pingStatus"
+                    class="setting-status">
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- Account                                               -->
+        <!-- ===================================================== -->
+
+        <div class="system-column">
+            <h2 class="system-column-title">Account</h2>
+
+            <!-- Change Password -->
+
+            <div class="card">
+                <span>Change password</span>
+
+                <div class="setting-group">
+                    <label for="currentPasswordInput">
+                        Current password
+                    </label>
+
+                    <input
+                        id="currentPasswordInput"
+                        class="setting-input"
+                        type="password"
+                        autocomplete="current-password">
+                </div>
+
+                <div class="system-pair">
+                    <div class="setting-group">
+                        <label for="newPasswordInput">
+                            New password
+                        </label>
+
+                        <input
+                            id="newPasswordInput"
+                            class="setting-input"
+                            type="password"
+                            autocomplete="new-password">
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="confirmPasswordInput">
+                            Confirm new password
+                        </label>
+
+                        <input
+                            id="confirmPasswordInput"
+                            class="setting-input"
+                            type="password"
+                            autocomplete="new-password">
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <button
+                        id="changePassword"
+                        class="save-btn">
+                        Change password
+                    </button>
+                </div>
+
+                <div
+                    id="passwordStatus"
+                    class="setting-status">
+                </div>
+            </div>
+
+            <!-- Two-step login (TOTP) -->
+
+            <div class="card">
+                <span>Two-step login</span>
+
+                <p class="setting-hint">
+                    Sign-in additionally requires a 6-digit code from an authenticator app (Aegis, Google Authenticator, 1Password, ...), so a leaked password alone is not enough. If both the phone and the recovery codes are lost, run backend/reset_2fa.py on the router (see README).
+                </p>
+
+                <p class="setting-hint">
+                    Status: <strong id="twoFactorState">--</strong>
+                    <span id="twoFactorRecovery"></span>
+                </p>
+
+                <div class="setting-row">
+                    <button id="twoFactorRecoveryButton" class="secondary-btn hidden">New recovery codes</button>
+                    <button id="twoFactorToggle" class="save-btn">Turn on</button>
+                </div>
+
+                <div id="twoFactorStatus" class="setting-status"></div>
+            </div>
+
+            <!-- Signed-in devices -->
+
+            <div class="card">
+                <span>Signed-in devices</span>
+
+                <p class="setting-hint">
+                    Browsers signed in to this dashboard right now:
+                    <strong id="devicesCount">--</strong>. Sign out a device
+                    you do not use any more, or all of them but this one.
+                </p>
+
+                <div class="setting-row">
+                    <button id="devicesShow" class="secondary-btn">Show devices</button>
+                    <button id="devicesSignOutOthers" class="save-btn danger-btn">Sign out everywhere else</button>
+                </div>
+
+                <div id="devicesStatus" class="setting-status"></div>
+            </div>
+
+            <!-- Security -->
+
+            <div class="card">
+                <span>Sessions</span>
+
+                <p class="setting-hint">
+                    Sessions end after this period of inactivity, and always after the maximum lifetime.
+                </p>
+
+                <div class="system-pair">
+                    <div class="setting-group">
+                        <label for="idleTimeoutInput">
+                            Idle timeout
+                        </label>
+
+                        <div class="input-unit">
+                            <input
+                                id="idleTimeoutInput"
+                                class="setting-input"
+                                type="number"
+                                min="1"
+                                step="1"
+                                placeholder="5">
+
+                            <span>min</span>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="absoluteTimeoutInput">
+                            Session lifetime
+                        </label>
+
+                        <div class="input-unit">
+                            <input
+                                id="absoluteTimeoutInput"
+                                class="setting-input"
+                                type="number"
+                                min="1"
+                                step="1"
+                                placeholder="60">
+
+                            <span>min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-row">
+                    <button
+                        id="saveSecurity"
+                        class="save-btn">
+                        Save
+                    </button>
+                </div>
+
+                <div
+                    id="securityStatus"
+                    class="setting-status">
+                </div>
+            </div>
+
+            <!-- SSH access and keys (services/ssh.py) -->
+
+            <div class="card">
+                <span>SSH access</span>
+
+                <p class="setting-hint">
+                    SSH: <strong id="sshState">--</strong>
+                    <span id="sshDetails"></span>
+                </p>
+
+                <p class="setting-hint">
+                    Password login: <strong id="sshPasswordState">--</strong>.
+                    Keys sign in as <strong id="sshAccount">--</strong>.
+                </p>
+
+                <ul id="sshKeys" class="ssh-keys"></ul>
+
+                <div class="setting-row">
+                    <button id="sshAddKey" class="secondary-btn">Add key</button>
+                    <button id="sshPasswordToggle" class="secondary-btn">Turn password login off</button>
+                    <button id="sshToggle" class="save-btn">Turn SSH off</button>
+                </div>
+
+                <div id="sshStatus" class="setting-status"></div>
+            </div>
+
+            <!-- HTTPS certificate -->
+
+            <div class="card">
+                <span>HTTPS certificate</span>
+
+                <p class="setting-hint">
+                    The dashboard and apps use HTTPS with the router's own certificate authority. Install its certificate once per device to remove browser warnings for all router addresses and apps.
+                </p>
+
+                <div class="setting-row">
+                    <a class="save-btn" href="/router-ca.crt" download>Download certificate</a>
+                </div>
+
+                <p class="setting-hint">
+                    Windows: open the file → Install Certificate → Local Machine → "Trusted Root Certification Authorities". macOS: open in Keychain Access and set to Always Trust. iPhone: install the profile, then enable it under Settings → General → About → Certificate Trust Settings. Android: Settings → Security → Install a certificate → CA certificate.
+                </p>
+            </div>
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- Maintenance                                           -->
+        <!-- ===================================================== -->
+
+        <div class="system-column">
+            <h2 class="system-column-title">Maintenance</h2>
+
+            <!-- Version and updates (system.js; deploy/update.sh) -->
+
+            <div class="card">
+                <span>Updates</span>
+
+                <p class="setting-hint">
+                    Installed: <strong id="updateVersion">--</strong>
+                    <span id="updateBranch"></span>
+                </p>
+
+                <div id="updateChannelGroup" class="setting-group hidden">
+                    <label for="updateChannelInput">
+                        Release channel
+                    </label>
+
+                    <select
+                        id="updateChannelInput"
+                        class="setting-input">
+
+                        <option value="stable">
+                            Stable: finished releases
+                        </option>
+
+                        <option value="development">
+                            Development: latest changes, may be unstable
+                        </option>
+                    </select>
+                </div>
+
+                <p id="updateChannelHint" class="setting-hint hidden">
+                    Stable is recommended for production use. Switching to Stable never downgrades: the current version stays until Stable has a newer one.
+                </p>
+
+                <p id="updateLatest" class="setting-hint hidden"></p>
+
+                <div class="setting-row">
+                    <button id="updateCheck" class="secondary-btn">Check for updates</button>
+                    <button id="updateStart" class="save-btn hidden">Update now</button>
+                </div>
+
+                <div id="updateStatus" class="setting-status"></div>
+            </div>
+
+            <!-- Backup & Restore -->
+
+            <div class="card">
+                <span>Backup &amp; restore</span>
+
+                <p class="setting-hint">
+                    Exports all settings as a single file that can be restored here or on another Chardsoft router. The file contains passwords and VPN keys; encrypting it is strongly recommended. Unconfirmed changes are not included.
+                </p>
+
+                <div class="setting-row">
+                    <button id="backupDownload" class="save-btn">
+                        Download backup
+                    </button>
+
+                    <button id="backupChoose" class="secondary-btn">
+                        Restore from file…
+                    </button>
+
+                    <input
+                        id="backupFileInput"
+                        type="file"
+                        accept=".json,application/json"
+                        class="hidden">
+                </div>
+
+                <div id="backupSummary" class="backup-summary hidden">
+                    <p id="backupInfo" class="backup-info"></p>
+
+                    <div id="backupAreas" class="check-list backup-areas"></div>
+
+                    <p id="backupCerts" class="setting-hint"></p>
+
+                    <div class="setting-row">
+                        <button id="backupRestore" class="save-btn">
+                            Restore selected
+                        </button>
+
+                        <button id="backupCancel" class="secondary-btn">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <div id="backupStatus" class="setting-status"></div>
+
+                <ul id="backupResults" class="backup-results hidden"></ul>
+            </div>
+
+            <!-- Web shell -->
+
+            <div class="card">
+                <span>Web shell</span>
+
+                <p class="setting-hint">
+                    Browser-based terminal on the Shell page, disabled by default. Every session requires your password and is only available from the LAN.
+                </p>
+
+                <div class="setting-row">
+                    <button id="shellToggle" class="save-btn" disabled>Turn on…</button>
+                </div>
+
+                <div id="shellSettingStatus" class="setting-status"></div>
+            </div>
+
+            <!-- Power -->
+
+            <div class="card">
+                <span>Power</span>
+
+                <p class="setting-hint">
+                    Reboot: devices are offline for about a minute; unconfirmed changes are reverted. Shut down: the router stays off until it is switched on locally.
+                </p>
+
+                <div class="setting-row">
+                    <button id="rebootButton" class="save-btn">Reboot</button>
+                    <button id="shutdownButton" class="secondary-btn">Shut down</button>
+                </div>
+
+                <div id="rebootStatus" class="setting-status"></div>
+            </div>
+
+            <!-- Factory reset -->
+
+            <div class="card danger-card">
+                <span>Factory reset</span>
+
+                <p class="setting-hint">
+                    Erases all settings, accounts, VPN keys and certificates, restores the default services and reboots into the setup Wi-Fi. Download a backup first if you might need your settings again.
+                </p>
+
+                <div class="setting-row">
+                    <button id="factoryResetButton" class="save-btn danger-btn">
+                        Factory reset…
+                    </button>
+                </div>
+
+                <div id="factoryResetStatus" class="setting-status"></div>
+            </div>
+
+            <!-- How to uninstall (uninstall.sh; only by hand, never from here) -->
+
+            <div class="card">
+                <span>Uninstall</span>
+
+                <p class="setting-hint">
+                    Removes Chardsoft Router OS and everything it configured: the Apps Addon with all apps, Wi-Fi, DHCP, DNS, VPNs, firewall rules, installed packages and all files. The eth0 address, hostname and Wi-Fi country are kept, so the Pi stays reachable by cable. Run it via SSH, preferably over eth0, since Wi-Fi and VPN go down during removal.
+                </p>
+
+                <span class="system-subtitle">Dry run (no changes)</span>
+
+                <div class="uninstall-command">
+                    <pre class="config-preview" data-uninstall-command="--dry-run"></pre>
+                    <button class="secondary-btn" data-copy-command>Copy</button>
+                </div>
+
+                <span class="system-subtitle">Uninstall (with confirmation)</span>
+
+                <div class="uninstall-command">
+                    <pre class="config-preview" data-uninstall-command=""></pre>
+                    <button class="secondary-btn" data-copy-command>Copy</button>
+                </div>
+
+                <p class="setting-hint">
+                    Use <code>--keep-packages</code> to keep dnsmasq, hostapd, Caddy
+                    and the other packages. A dropped SSH connection does not interrupt
+                    it; the log is written to /tmp/chardsoft-router-os-uninstall.log.
+                    Download a backup first if you plan to reinstall.
+                </p>
+
+                <div id="uninstallStatus" class="setting-status"></div>
+            </div>
+        </div>
+    </div>
+</section>

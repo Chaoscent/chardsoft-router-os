@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Chardsoft Router OS</title>
+    <!-- The light/dark choice from the header switch, before the first paint. -->
+    <script>try{var t=localStorage.getItem("chardsoft-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+
+    <link rel="icon" sizes="16x16 32x32 48x48" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
+    <link rel="stylesheet" href="{{ asset('chardsoft/chardsoft.css') }}">
+
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+</head>
+<body>
+<div class="app">
+    <!-- Menu bar: product, account -->
+    <header class="menubar">
+        <!-- Phones and narrow windows: opens the navigation. -->
+        <button id="navToggle" class="menubar-button nav-toggle" type="button"
+                aria-label="Navigation" aria-controls="sidebar" aria-expanded="false">
+            <span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/panel-left.svg') }})" aria-hidden="true"></span>
+        </button>
+
+        <a class="menubar-brand" href="#/dashboard" aria-label="Chardsoft Router OS, dashboard">
+            <img src="{{ asset('logo-128.png') }}" alt="" width="28" height="28">
+            <span class="wordmark">Chard<span>soft</span></span>
+            <span class="menubar-product">Router OS</span>
+        </a>
+
+        <span class="menubar-spacer"></span>
+
+        <span class="menubar-user" title="Signed in">
+            <span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/user.svg') }})" aria-hidden="true"></span><span id="headerUser">admin</span>
+        </span>
+
+        <!-- Notifications (notifications.js, services/notifications.py) -->
+        <div class="notify-wrap">
+            <button id="notifyToggle" class="menubar-button menubar-icon notify-toggle" type="button"
+                    aria-label="Notifications" title="Notifications" aria-expanded="false" aria-controls="notifyPanel">
+                <span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/bell.svg') }})" aria-hidden="true"></span>
+                <span id="notifyCount" class="notify-count hidden" aria-hidden="true"></span>
+            </button>
+
+            <div id="notifyPanel" class="notify-panel hidden" role="dialog" aria-label="Notifications">
+                <div class="notify-head">
+                    <strong>Notifications</strong>
+                    <a href="#/logs" class="notify-all">All events</a>
+                </div>
+
+                <ol id="notifyList" class="notify-list"></ol>
+            </div>
+        </div>
+
+        <!-- Light / dark (header.js); shared with chardsoft.com. -->
+        <button id="themeToggle" class="menubar-button menubar-icon theme-toggle" type="button"
+                aria-label="Switch to light mode" title="Switch to light mode">
+            <span class="cs-icon icon-sun" style="--icon:url({{ asset('chardsoft/icons/sun.svg') }})" aria-hidden="true"></span>
+            <span class="cs-icon icon-moon" style="--icon:url({{ asset('chardsoft/icons/moon.svg') }})" aria-hidden="true"></span>
+        </button>
+
+        <button class="menubar-button signout" type="button" onclick="chardsoftLogout()" aria-label="Sign out">
+            <span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/log-out.svg') }})" aria-hidden="true"></span><span>Sign out</span>
+        </button>
+    </header>
+
+    <div class="app-body">
+        <aside id="sidebar" class="sidebar" aria-label="Navigation">
+            <nav>
+            <div class="nav-group">Overview</div>
+            <a href="#/dashboard" data-route="dashboard" data-group="overview"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/layout-grid.svg') }})" aria-hidden="true"></span><span>Dashboard</span></a>
+            <div class="nav-group">Network</div>
+            <a href="#/modem" data-route="modem" data-group="network"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/radio-tower.svg') }})" aria-hidden="true"></span><span>Modem</span></a>
+            <a href="#/network" data-route="network" data-group="network"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/network.svg') }})" aria-hidden="true"></span><span>Network</span></a>
+            <a href="#/wifi" data-route="wifi" data-group="network"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/wifi.svg') }})" aria-hidden="true"></span><span>WiFi</span></a>
+            <a href="#/dhcp" data-route="dhcp" data-group="network"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/route.svg') }})" aria-hidden="true"></span><span>DHCP</span></a>
+            <a href="#/dns" data-route="dns" data-group="network"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/globe.svg') }})" aria-hidden="true"></span><span>DNS</span></a>
+            <a href="#/routes" data-route="routes" data-group="network"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/signpost.svg') }})" aria-hidden="true"></span><span>Routes</span></a>
+            <a href="#/clients" data-route="clients" data-group="network"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/users.svg') }})" aria-hidden="true"></span><span>Clients</span></a>
+            <div class="nav-group">Security</div>
+            <a href="#/firewall" data-route="firewall" data-group="security"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/shield-check.svg') }})" aria-hidden="true"></span><span>Firewall</span></a>
+            <a href="#/vpn" data-route="vpn" data-group="security"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/lock.svg') }})" aria-hidden="true"></span><span>VPN</span></a>
+            <div class="nav-group">System</div>
+            <a href="#/logs" data-route="logs" data-group="system"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/file-text.svg') }})" aria-hidden="true"></span><span>Logs</span></a>
+            <a href="#/system" data-route="system" data-group="system"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/settings.svg') }})" aria-hidden="true"></span><span>System</span></a>
+            <a href="#/tools" data-route="tools" data-group="system"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/activity.svg') }})" aria-hidden="true"></span><span>Tools</span></a>
+            <a href="#/shell" data-route="shell" data-group="system" class="nav-desktop-only"
+               data-mobile-title="The shell requires a keyboard"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/terminal.svg') }})" aria-hidden="true"></span><span>Shell</span></a>
+            <div class="nav-group">Add-ons</div>
+            <a href="#/apps" data-route="apps" data-group="apps"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/layers.svg') }})" aria-hidden="true"></span><span>Apps</span></a>
+            </nav>
+
+            <footer class="sidebar-credits">
+                Made by
+                <a href="https://chardsoft.com" target="_blank" rel="noopener">Chaoscent</a> ·
+                <a href="https://github.com/chaoscent/chardsoft-router-os" target="_blank" rel="noopener">GitHub</a>
+            </footer>
+        </aside>
+
+        <!-- Phones: tapping outside the open navigation closes it. -->
+        <div id="navBackdrop" class="nav-backdrop"></div>
+
+        <main>
+            <!-- Safe apply: unconfirmed changes (see apply.js) -->
+
+            <div id="applyBanner" class="apply-banner hidden" role="alert">
+                <div class="apply-text">
+                    <strong id="applyBannerTitle"></strong>
+                    <span id="applyBannerCountdown"></span>
+                    <span id="applyBannerHint" class="apply-hint hidden"></span>
+                </div>
+
+                <div class="apply-actions">
+                    <button id="applyRevert" class="secondary-btn">Revert</button>
+                    <button id="applyKeep" class="save-btn">Keep changes</button>
+                </div>
+            </div>
+
+            <div id="applyNotice" class="apply-notice hidden" role="status">
+                <span id="applyNoticeText"></span>
+                <button id="applyNoticeClose" class="icon-btn" aria-label="Dismiss">×</button>
+            </div>
+
+            <div id="content"></div>
+        </main>
+    </div>
+
+    <!-- Status bar: connection, traffic, ping, time, version -->
+    <footer class="statusbar">
+        <span class="status-item"><span id="headerStatus" class="status">--</span></span>
+
+        <span class="status-item" title="Network">
+            <span class="status-label">Network</span><strong id="headerNetwork">--</strong>
+        </span>
+
+        <span class="status-item status-optional" title="WWAN module">
+            <span class="status-label">Module</span><strong id="headerModule">--</strong>
+        </span>
+
+        <span class="status-item status-optional" title="Carrier">
+            <span class="status-label">Carrier</span><strong id="headerCarrier">--</strong>
+        </span>
+
+        <span class="status-item network-pulse" title="Traffic">
+            <span class="pulse-track"><span class="pulse-fill" id="pulseFill"></span></span>
+            <span id="pulseDown" class="num">↓ 0 Mbps</span>
+            <span id="pulseUp" class="num">↑ 0 Mbps</span>
+        </span>
+
+        <span class="status-spacer"></span>
+
+        <span class="status-item status-divider" title="Ping">
+            <span class="status-label">Ping</span><strong id="headerPing" class="num">-- ms</strong>
+        </span>
+
+        <span class="status-item" title="Router time">
+            <strong id="headerTime" class="num">--:--</strong>
+        </span>
+
+        <span class="status-item status-optional sidebar-version num">v{{ app_version }}</span>
+    </footer>
+</div>
+
+<!-- Global Confirmation Modal -->
+
+<div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">Confirm changes</h2>
+            <button id="modalClose" class="icon-btn">×</button>
+        </div>
+
+        <p id="modalSubtitle" class="modal-subtitle">
+            Review your changes before applying them.
+        </p>
+
+        <div id="modalBody" class="modal-body"></div>
+
+        <div class="modal-actions">
+            <button id="modalCancel" class="secondary-btn">
+                Cancel
+            </button>
+
+            <button id="modalConfirm" class="save-btn">
+                Apply changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- router.js adds this to the page scripts it loads (cache busting). -->
+<script>window.ASSET_VERSION = "{{ page_scripts_version() }}";</script>
+<script src="{{ asset('js/csrf.js') }}"></script>
+<script src="{{ asset('js/common.js') }}"></script>
+<script src="{{ asset('js/poll.js') }}"></script>
+<script src="{{ asset('js/header.js') }}"></script>
+<script src="{{ asset('js/notifications.js') }}"></script>
+<script src="{{ asset('js/select.js') }}"></script>
+<script src="{{ asset('js/modal.js') }}"></script>
+<script src="{{ asset('js/apply.js') }}"></script>
+<script src="{{ asset('js/router.js') }}"></script>
+</body>
+</html>

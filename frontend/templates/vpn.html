@@ -1,0 +1,348 @@
+<section class="page">
+    <div class="page-header">
+        <h1>VPN</h1>
+    </div>
+
+    <!-- Status -->
+
+    <div class="card-grid status-cards">
+        <div class="card">
+            <span>WireGuard server</span>
+            <h2 id="vpnWgState">--</h2>
+        </div>
+
+        <div class="card">
+            <span>OpenVPN server</span>
+            <h2 id="vpnOvpnState">--</h2>
+        </div>
+
+        <div class="card">
+            <span>Remote devices online</span>
+            <h2 id="vpnRemoteCount">--</h2>
+        </div>
+
+        <div class="card">
+            <span>VPN client</span>
+            <h2 id="vpnClientState">--</h2>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+
+    <div class="tab-bar" role="tablist">
+        <button class="tab-btn" data-tab="wireguard" role="tab">
+            WireGuard server
+        </button>
+
+        <button class="tab-btn" data-tab="openvpn" role="tab">
+            OpenVPN server
+        </button>
+
+        <button class="tab-btn" data-tab="client" role="tab">
+            VPN client
+        </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- WireGuard Server                                          -->
+    <!-- ========================================================= -->
+
+    <div class="settings-sections tab-panel" data-panel="wireguard">
+        <div class="card">
+            <span>Server</span>
+
+            <div class="settings-grid">
+                <div class="setting-field">
+                    <label for="wgEnabledInput">WireGuard server</label>
+                    <select id="wgEnabledInput" class="setting-input">
+                        <option value="false">Off</option>
+                        <option value="true">On</option>
+                    </select>
+                </div>
+
+                <div class="setting-field">
+                    <label for="wgPortInput">Listen port (UDP)</label>
+                    <input id="wgPortInput" class="setting-input" type="number"
+                        min="1" max="65535" placeholder="51820">
+                </div>
+
+                <div class="setting-field">
+                    <label for="wgAddressInput">Tunnel address</label>
+                    <input id="wgAddressInput" class="setting-input" type="text"
+                        placeholder="10.8.0.1/24" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+
+            <div class="settings-grid">
+                <div class="setting-field">
+                    <label for="wgEndpointInput">Public address</label>
+                    <input id="wgEndpointInput" class="setting-input" type="text"
+                        placeholder="e.g. home.example.com" autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="setting-field">
+                    <label for="wgDnsInput">DNS for devices</label>
+                    <input id="wgDnsInput" class="setting-input" type="text"
+                        placeholder="Optional, e.g. 1.1.1.1" autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="setting-field">
+                    <label for="wgRoutingInput">Device traffic</label>
+                    <select id="wgRoutingInput" class="setting-input">
+                        <option value="full">All traffic through the router</option>
+                        <option value="lan">Only the home network</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="setting-hint">
+                Devices connect to the public address. Many mobile carriers use CGNAT, which blocks incoming connections; if devices cannot connect, ask your carrier for a public IP.
+            </p>
+
+            <div id="wgPublicKeyRow" class="key-row hidden">
+                <label>Server public key</label>
+                <code id="wgPublicKey"></code>
+            </div>
+
+            <div class="setting-row">
+                <button id="wgSave" class="save-btn">Save &amp; apply</button>
+            </div>
+
+            <div id="wgStatus" class="setting-status"></div>
+        </div>
+
+        <div class="card">
+            <span>Devices (Peers)</span>
+
+            <div class="table-scroll">
+                <table class="client-table data-table">
+                    <thead>
+                        <tr>
+                            <th>Device</th>
+                            <th>Status</th>
+                            <th>Traffic</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="wgPeerTable"></tbody>
+                </table>
+            </div>
+
+            <div class="settings-grid">
+                <div class="setting-field">
+                    <label for="wgPeerNameInput">Device name</label>
+                    <input id="wgPeerNameInput" class="setting-input" type="text"
+                        placeholder="e.g. phone" maxlength="32" autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="setting-field">
+                    <label for="wgPeerKeyInput">Public key</label>
+                    <input id="wgPeerKeyInput" class="setting-input" type="text"
+                        placeholder="Optional; generated if empty" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <button id="wgAddPeer" class="save-btn">Add device</button>
+            </div>
+
+            <div id="wgPeerStatus" class="setting-status"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- OpenVPN Server                                            -->
+    <!-- ========================================================= -->
+
+    <div class="settings-sections tab-panel hidden" data-panel="openvpn">
+        <div class="card">
+            <span>Server</span>
+
+            <div class="settings-grid">
+                <div class="setting-field">
+                    <label for="ovpnEnabledInput">OpenVPN server</label>
+                    <select id="ovpnEnabledInput" class="setting-input">
+                        <option value="false">Off</option>
+                        <option value="true">On</option>
+                    </select>
+                </div>
+
+                <div class="setting-field">
+                    <label for="ovpnPortInput">Port</label>
+                    <input id="ovpnPortInput" class="setting-input" type="number"
+                        min="1" max="65535" placeholder="1194">
+                </div>
+
+                <div class="setting-field">
+                    <label for="ovpnProtoInput">Protocol</label>
+                    <select id="ovpnProtoInput" class="setting-input">
+                        <option value="udp">UDP (faster)</option>
+                        <option value="tcp">TCP (for restrictive networks)</option>
+                    </select>
+                </div>
+
+                <div class="setting-field">
+                    <label for="ovpnNetworkInput">Tunnel network</label>
+                    <input id="ovpnNetworkInput" class="setting-input" type="text"
+                        placeholder="10.9.0.0/24" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+
+            <div class="settings-grid">
+                <div class="setting-field">
+                    <label for="ovpnEndpointInput">Public address</label>
+                    <input id="ovpnEndpointInput" class="setting-input" type="text"
+                        placeholder="e.g. home.example.com" autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="setting-field">
+                    <label for="ovpnDnsInput">DNS for devices</label>
+                    <input id="ovpnDnsInput" class="setting-input" type="text"
+                        placeholder="Optional, e.g. 1.1.1.1" autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="setting-field">
+                    <label for="ovpnRoutingInput">Device traffic</label>
+                    <select id="ovpnRoutingInput" class="setting-input">
+                        <option value="full">All traffic through the router</option>
+                        <option value="lan">Only the home network</option>
+                    </select>
+                </div>
+            </div>
+
+            <p class="setting-hint">
+                The first start creates the certificate authority, which can take a moment.
+            </p>
+
+            <div class="setting-row">
+                <button id="ovpnSave" class="save-btn">Save &amp; apply</button>
+            </div>
+
+            <div id="ovpnStatus" class="setting-status"></div>
+        </div>
+
+        <div class="card">
+            <span>Devices (Clients)</span>
+
+            <div class="table-scroll">
+                <table class="client-table data-table">
+                    <thead>
+                        <tr>
+                            <th>Device</th>
+                            <th>Status</th>
+                            <th>Traffic</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="ovpnClientTable"></tbody>
+                </table>
+            </div>
+
+            <div class="settings-grid">
+                <div class="setting-field">
+                    <label for="ovpnClientNameInput">Device name</label>
+                    <input id="ovpnClientNameInput" class="setting-input" type="text"
+                        placeholder="e.g. laptop" maxlength="32" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <button id="ovpnAddClient" class="save-btn">Add device</button>
+            </div>
+
+            <div id="ovpnClientStatus" class="setting-status"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VPN Client                                                -->
+    <!-- ========================================================= -->
+
+    <div class="settings-sections tab-panel hidden" data-panel="client">
+        <div class="card">
+            <span>Profiles</span>
+
+            <div class="table-scroll">
+                <table class="client-table data-table">
+                    <thead>
+                        <tr>
+                            <th>Profile</th>
+                            <th>Status</th>
+                            <th>All traffic</th>
+                            <th>Connect at boot</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="vpnProfileTable"></tbody>
+                </table>
+            </div>
+
+            <p class="setting-hint">
+                While connected, the router and all LAN devices use the VPN. "All traffic" routes everything through the tunnel, regardless of the routes in the profile. Only one profile can be connected at a time.
+            </p>
+
+            <div id="vpnProfileStatus" class="setting-status"></div>
+        </div>
+
+        <div id="vpnImportCard" class="card">
+            <span id="vpnImportTitle">Import profile</span>
+
+            <p id="vpnEditHint" class="setting-hint hidden">
+                The config is validated like a new import. Leave the password empty to keep the current one. A connected profile reconnects with the new settings.
+            </p>
+
+            <div class="settings-grid">
+                <div class="setting-field">
+                    <label for="vpnImportNameInput">Name</label>
+                    <input id="vpnImportNameInput" class="setting-input" type="text"
+                        placeholder="e.g. provider-de" maxlength="32" autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="setting-field">
+                    <label for="vpnImportTypeInput">Type</label>
+                    <select id="vpnImportTypeInput" class="setting-input">
+                        <option value="wireguard">WireGuard (.conf)</option>
+                        <option value="openvpn">OpenVPN (.ovpn)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settings-grid vpn-credentials hidden">
+                <div class="setting-field">
+                    <label for="vpnImportUserInput">Username</label>
+                    <input id="vpnImportUserInput" class="setting-input" type="text"
+                        placeholder="If the provider requires one" autocomplete="off" spellcheck="false">
+                </div>
+
+                <div class="setting-field">
+                    <label for="vpnImportPassInput">Password</label>
+                    <input id="vpnImportPassInput" class="setting-input" type="password"
+                        autocomplete="new-password">
+                </div>
+            </div>
+
+            <div class="setting-field config-field">
+                <label for="vpnImportConfigInput">Config</label>
+                <textarea id="vpnImportConfigInput" class="setting-textarea"
+                    rows="8" spellcheck="false"
+                    placeholder="Paste the config or choose a file."></textarea>
+            </div>
+
+            <label id="vpnImportFullTunnelRow" class="modal-check vpn-full-tunnel">
+                <input id="vpnImportFullTunnelInput" type="checkbox" checked>
+                <span>Route all internet traffic through this VPN</span>
+            </label>
+
+            <input id="vpnImportFileInput" type="file"
+                accept=".conf,.ovpn,text/plain" class="hidden">
+
+            <div class="setting-row">
+                <button id="vpnImportFile" class="secondary-btn">Choose file</button>
+                <button id="vpnEditCancel" class="secondary-btn hidden">Cancel</button>
+                <button id="vpnImport" class="save-btn">Import</button>
+            </div>
+
+            <div id="vpnImportStatus" class="setting-status"></div>
+        </div>
+    </div>
+</section>

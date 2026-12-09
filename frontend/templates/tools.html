@@ -1,0 +1,204 @@
+<section class="page">
+    <div class="page-header">
+        <h1>Tools</h1>
+    </div>
+
+    <!-- One test at a time, run by the router (services/net_tools.py) -->
+
+    <div class="card">
+        <span>Test from the router</span>
+
+        <div class="tool-tabs" role="group" aria-label="Tool">
+            <button class="secondary-btn" type="button" data-tool="ping" aria-pressed="true">Ping</button>
+            <button class="secondary-btn" type="button" data-tool="traceroute" aria-pressed="false">Traceroute</button>
+            <button class="secondary-btn" type="button" data-tool="lookup" aria-pressed="false">Name lookup</button>
+            <button class="secondary-btn" type="button" data-tool="port" aria-pressed="false">Port check</button>
+            <button class="secondary-btn" type="button" data-tool="route" aria-pressed="false">Which way</button>
+            <button class="secondary-btn" type="button" data-tool="iperf" aria-pressed="false">Speed (iperf3)</button>
+        </div>
+
+        <p id="toolHint" class="setting-hint"></p>
+
+        <div class="settings-grid">
+            <div class="setting-field">
+                <label for="toolTarget">Address or name</label>
+                <input
+                    id="toolTarget"
+                    class="setting-input"
+                    type="text"
+                    placeholder="e.g. 1.1.1.1 or example.com"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false">
+            </div>
+
+            <div class="setting-field" id="toolPortField">
+                <label for="toolPort">Port</label>
+                <input
+                    id="toolPort"
+                    class="setting-input"
+                    type="number"
+                    min="1"
+                    max="65535"
+                    value="443"
+                    inputmode="numeric">
+            </div>
+
+            <div class="setting-field hidden" id="toolDirectionField">
+                <label for="toolDirection">Direction</label>
+                <select id="toolDirection" class="setting-input">
+                    <option value="download">Download (server to router)</option>
+                    <option value="upload">Upload (router to server)</option>
+                </select>
+            </div>
+
+            <div class="setting-field">
+                <label for="toolFamily">IP version</label>
+                <select id="toolFamily" class="setting-input">
+                    <option value="auto">Automatic</option>
+                    <option value="4">IPv4</option>
+                    <option value="6">IPv6</option>
+                </select>
+            </div>
+
+            <div class="setting-field" id="toolInterfaceField">
+                <label for="toolInterface">Send from</label>
+                <select id="toolInterface" class="setting-input">
+                    <option value="">Automatic (normal route)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="tool-quick" id="toolQuick"></div>
+
+        <div class="setting-row">
+            <button id="toolRun" class="save-btn" type="button">Run</button>
+        </div>
+    </div>
+
+    <!-- The router as the iperf3 server for one test from a device -->
+
+    <div class="card" id="speedServerCard">
+        <span>Speed test from a device</span>
+
+        <p class="setting-hint">
+            Measures Wi-Fi or Ethernet throughput between a device and the router, independent of the internet. Start the server, then run iperf3 on the device (on phones, an iperf3 app). The server accepts one test within five minutes; port 5201 is only open on the LAN during that time.
+        </p>
+
+        <div class="tool-verdict">
+            <span id="speedServerPill" class="status"></span>
+            <p id="speedServerText"></p>
+        </div>
+
+        <div id="speedServerCommands"></div>
+
+        <div id="speedServerResult"></div>
+
+        <div class="setting-row">
+            <button id="speedServerButton" class="save-btn" type="button">Start server</button>
+        </div>
+    </div>
+
+    <!-- Packet capture into a .pcap file for Wireshark (services/capture.py) -->
+
+    <div class="card" id="captureCard">
+        <span>Packet capture</span>
+
+        <p class="setting-hint">
+            Records traffic on an interface to a file for Wireshark. The capture stops at the time or size limit. Captures may contain other users' traffic and unencrypted passwords, so starting one requires your password; the file is deleted one hour after the capture ends.
+        </p>
+
+        <div class="settings-grid">
+            <div class="setting-field">
+                <label for="captureInterface">Interface</label>
+                <select id="captureInterface" class="setting-input"></select>
+            </div>
+
+            <div class="setting-field">
+                <label for="captureSeconds">Stop after</label>
+                <select id="captureSeconds" class="setting-input">
+                    <option value="30">30 seconds</option>
+                    <option value="60">1 minute</option>
+                    <option value="300" selected>5 minutes</option>
+                    <option value="900">15 minutes</option>
+                    <option value="1800">30 minutes</option>
+                    <option value="3600">1 hour</option>
+                </select>
+            </div>
+
+            <div class="setting-field">
+                <label for="captureLimit">Size limit</label>
+                <select id="captureLimit" class="setting-input">
+                    <option value="10">10 MB</option>
+                    <option value="25">25 MB</option>
+                    <option value="50" selected>50 MB</option>
+                    <option value="100">100 MB</option>
+                </select>
+            </div>
+
+            <div class="setting-field">
+                <label for="captureHost">Only this device (optional)</label>
+                <input id="captureHost" class="setting-input" type="text" placeholder="e.g. 192.168.1.20"
+                       autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="setting-field">
+                <label for="capturePort">Only this port (optional)</label>
+                <input id="capturePort" class="setting-input" type="text" inputmode="numeric" maxlength="5"
+                       placeholder="e.g. 53" autocomplete="off">
+            </div>
+
+            <div class="setting-field">
+                <label for="captureProtocol">Protocol</label>
+                <select id="captureProtocol" class="setting-input">
+                    <option value="">All</option>
+                    <option value="tcp">TCP</option>
+                    <option value="udp">UDP</option>
+                    <option value="icmp">ICMP (IPv4)</option>
+                    <option value="icmp6">ICMPv6</option>
+                    <option value="arp">ARP</option>
+                </select>
+            </div>
+        </div>
+
+        <details class="tool-raw">
+            <summary>Capture filter (advanced)</summary>
+            <div class="setting-field">
+                <label for="captureFilter">Additional capture filter (tcpdump syntax)</label>
+                <input id="captureFilter" class="setting-input" type="text" maxlength="400"
+                       placeholder="e.g. net 192.168.1.0/24 and not port 443" autocomplete="off" spellcheck="false">
+            </div>
+        </details>
+
+        <label class="check-item">
+            <input id="captureExcludeSelf" type="checkbox" checked>
+            <span>Exclude my dashboard and SSH connections</span>
+        </label>
+
+        <p id="captureState" class="setting-hint"></p>
+
+        <div class="setting-row">
+            <button id="captureDelete" class="secondary-btn hidden" type="button">Delete</button>
+            <button id="captureDownload" class="secondary-btn hidden" type="button">Download .pcap</button>
+            <button id="captureStart" class="save-btn" type="button">Start capture</button>
+        </div>
+
+        <div id="captureStatus" class="setting-status"></div>
+    </div>
+
+    <div class="card hidden" id="toolResultCard">
+        <span id="toolResultTitle">Result</span>
+
+        <div class="tool-verdict">
+            <span id="toolPill" class="status"></span>
+            <p id="toolSummary"></p>
+        </div>
+
+        <div id="toolDetail"></div>
+
+        <details class="tool-raw">
+            <summary>Raw output</summary>
+            <pre id="toolRaw"></pre>
+        </details>
+    </div>
+</section>

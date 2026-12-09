@@ -1,0 +1,50 @@
+# Chardsoft Router OS dashboard and router control.
+#
+# Installed by deploy/install-service.sh, which fills in @USER@,
+# @GROUP@, @APP_DIR@ and @BIND@. Logs: journalctl -u chardsoft-router-os
+
+[Unit]
+Description=Chardsoft Router OS
+Documentation=https://github.com/chaoscent/chardsoft-router-os
+# The app applies the network, Wi-Fi, DHCP and firewall settings at
+# boot, so NetworkManager has to be up first.
+After=network-online.target NetworkManager.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+# The modem's NMEA port (/dev/ttyUSB*, group dialout) for GNSS.
+SupplementaryGroups=dialout
+WorkingDirectory=@APP_DIR@/backend
+
+Environment=PYTHONUNBUFFERED=1
+Environment=CHARDSOFT_PORT=5000
+# 127.0.0.1 with Caddy in front (deploy/Caddyfile serves ports 80 and
+# 443), 0.0.0.0 without it.
+Environment=CHARDSOFT_BIND=@BIND@
+
+# One process: Safe Apply's confirmation timer and the traffic sampler
+# live in it. Threads serve requests in parallel. No control socket:
+# its default place (/run/user/<uid>) does not exist at boot.
+ExecStart=@APP_DIR@/.venv/bin/gunicorn \
+    --workers 1 \
+    --threads 8 \
+    --bind ${CHARDSOFT_BIND}:${CHARDSOFT_PORT} \
+    --timeout 120 \
+    --graceful-timeout 10 \
+    --access-logfile - \
+    --no-control-socket \
+    app:app
+
+Restart=on-failure
+RestartSec=3
+
+# Not hardened on purpose:
+# - no NoNewPrivileges: the app runs system changes through `sudo -n`;
+# - no PrivateTmp: /tmp/chardsoft-router-os holds the running config, which
+#   must survive an app restart (Safe Apply reverts from there).
+
+[Install]
+WantedBy=multi-user.target

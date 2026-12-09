@@ -1,0 +1,20 @@
+# Chardsoft Router OS: one Wi-Fi access point per radio, e.g.
+# chardsoft-hostapd@wlan0 and chardsoft-hostapd@wlan1, each with its own
+# config (/etc/hostapd/chardsoft-<interface>.conf, written by the WiFi
+# page). Installed by deploy/install-service.sh; started, stopped and
+# enabled by the app.
+
+[Unit]
+Description=Chardsoft Router OS: Wi-Fi access point on %I
+Documentation=https://github.com/chaoscent/chardsoft-router-os
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/hostapd /etc/hostapd/chardsoft-%I.conf
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
