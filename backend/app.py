@@ -288,10 +288,10 @@ app.jinja_env.globals["csrf_token"] = csrf_token
 
 def asset(filename):
     """
-        A static file's URL with its modification time (?v=...): a
-        changed file gets a new URL, so browsers never keep an old copy
-        (tab icons are cached especially stubbornly).
-        """
+    A static file's URL with its modification time (?v=...): a
+    changed file gets a new URL, so browsers never keep an old copy
+    (tab icons are cached especially stubbornly).
+    """
 
     try:
         version = int(os.path.getmtime(os.path.join(app.static_folder, filename)))
@@ -303,9 +303,9 @@ def asset(filename):
 
 def page_scripts_version():
     """
-        Newest change among the page scripts that router.js loads by
-        name (/static/js/<page>.js).
-        """
+    Newest change among the page scripts that router.js loads by
+    name (/static/js/<page>.js).
+    """
 
     folder = os.path.join(app.static_folder, "js")
 
@@ -321,9 +321,9 @@ app.jinja_env.globals["page_scripts_version"] = page_scripts_version
 
 def read_app_version():
     """
-        The version from VERSION, plus the commit when running from a
-        clone, e.g. "0.1.0-alpha (c827d5b)". Read once at startup.
-        """
+    The version from VERSION, plus the commit when running from a
+    clone, e.g. "0.1.0-alpha (c827d5b)". Read once at startup.
+    """
 
     commit = read_commit()
 
@@ -522,8 +522,6 @@ def set_ping_config(enabled, interval, destination):
 
 
 @app.route("/")
-
-
 def home():
 
     if not is_logged_in():
@@ -534,8 +532,6 @@ def home():
 
 # Browsers ask for /favicon.ico on their own.
 @app.route("/favicon.ico")
-
-
 def favicon():
 
     return app.send_static_file("favicon.ico")
@@ -546,8 +542,6 @@ def favicon():
 # a certificate, not a key) and over plain HTTP too: devices need it
 # before they trust HTTPS.
 @app.route("/router-ca.crt")
-
-
 def router_ca():
 
     pem = root_certificate()
@@ -571,8 +565,6 @@ def router_ca():
 # X-Forwarded-For (requests it forwards from browsers carry that header,
 # and the Caddyfile does not forward /caddy/ at all).
 @app.route("/caddy/tls-allowed")
-
-
 def caddy_tls_allowed():
 
     if request.remote_addr not in LOCALHOST or "X-Forwarded-For" in request.headers:
@@ -585,32 +577,24 @@ def caddy_tls_allowed():
 
 
 @app.route("/setup")
-
-
 def setup_page():
 
     return render_template("setup.html")
 
 
 @app.route("/api/setup/info")
-
-
 def setup_info_api():
 
     return jsonify(get_setup_info(get_viewer_ip()))
 
 
 @app.route("/api/setup/internet")
-
-
 def setup_internet_api():
 
     return jsonify(get_internet_check())
 
 
 @app.route("/api/setup/complete", methods=["POST"])
-
-
 def setup_complete_api():
 
     data = request.get_json(silent=True) or {}
@@ -627,16 +611,12 @@ def setup_complete_api():
 
 
 @app.route("/login")
-
-
 def login_page():
 
     return render_template("login.html")
 
 
 @app.route("/api/login", methods=["POST"])
-
-
 def api_login():
 
     data = request.get_json(silent=True) or {}
@@ -721,8 +701,6 @@ def api_login():
 
 # POST only (with the CSRF token), so other sites cannot log you out.
 @app.route("/logout", methods=["POST"])
-
-
 def logout():
 
     if session.get("user"):
@@ -762,11 +740,7 @@ VALID_PAGES = {
 
 
 @app.route("/fragment/<page>")
-
-
 @login_required
-
-
 def fragment(page):
 
     if page not in VALID_PAGES:
@@ -786,8 +760,8 @@ def fragment(page):
 
 def interface_kind(name, wan):
     """
-        What an interface is, for the dashboard's interface list.
-        """
+    What an interface is, for the dashboard's interface list.
+    """
 
     if wan:
         return "WAN"
@@ -806,11 +780,7 @@ def interface_kind(name, wan):
 
 
 @app.route("/api/dashboard")
-
-
 @login_required
-
-
 def dashboard_api():
 
     traffic = get_traffic()
@@ -855,22 +825,14 @@ def dashboard_api():
 
 
 @app.route("/api/dashboard/layout")
-
-
 @login_required
-
-
 def dashboard_layout():
 
     return jsonify({"layout": get_layout(load_dashboard_config()), "default": default_layout()})
 
 
 @app.route("/api/dashboard/layout", methods=["POST"])
-
-
 @login_required
-
-
 def update_dashboard_layout():
 
     data = request.get_json(silent=True) or {}
@@ -900,22 +862,14 @@ def update_dashboard_layout():
 
 
 @app.route("/api/internet/check")
-
-
 @login_required
-
-
 def internet_check_api():
 
     return jsonify(internet_check.run_check())
 
 
 @app.route("/api/internet/fix", methods=["POST"])
-
-
 @login_required
-
-
 def internet_fix_api():
 
     data = request.get_json(silent=True) or {}
@@ -926,11 +880,7 @@ def internet_fix_api():
 
 
 @app.route("/api/data-usage")
-
-
 @login_required
-
-
 def data_usage_api():
 
     status = data_usage.get_status()
@@ -941,11 +891,7 @@ def data_usage_api():
 
 
 @app.route("/api/data-usage/settings", methods=["POST"])
-
-
 @login_required
-
-
 def data_usage_settings_api():
 
     ok, result = data_usage.validate_settings(request.get_json(silent=True))
@@ -962,11 +908,7 @@ def data_usage_settings_api():
 
 
 @app.route("/api/data-usage/used", methods=["POST"])
-
-
 @login_required
-
-
 def data_usage_used_api():
 
     data = request.get_json(silent=True) or {}
@@ -990,11 +932,7 @@ def data_usage_used_api():
 
 
 @app.route("/api/network")
-
-
 @login_required
-
-
 def network_api():
 
     interface = get_default_interface()
@@ -1012,22 +950,14 @@ def network_api():
 
 
 @app.route("/api/network/lan")
-
-
 @login_required
-
-
 def network_lan_api():
 
     return jsonify(get_lan_bridge_status())
 
 
 @app.route("/api/network/lan", methods=["POST"])
-
-
 @login_required
-
-
 def network_lan_save_api():
 
     data = request.get_json(silent=True) or {}
@@ -1036,11 +966,7 @@ def network_lan_save_api():
 
 
 @app.route("/api/network/eth0-role", methods=["POST"])
-
-
 @login_required
-
-
 def network_eth0_role_api():
 
     data = request.get_json(silent=True) or {}
@@ -1051,44 +977,28 @@ def network_eth0_role_api():
 
 
 @app.route("/api/network/interfaces")
-
-
 @login_required
-
-
 def network_interfaces_api():
 
     return jsonify(get_interfaces())
 
 
 @app.route("/api/network/config")
-
-
 @login_required
-
-
 def network_config_api():
 
     return jsonify(get_lan_config())
 
 
 @app.route("/api/network/pending")
-
-
 @login_required
-
-
 def network_pending_api():
 
     return jsonify(load_running(NETWORK_STAGED, {}))
 
 
 @app.route("/api/network/stage", methods=["POST"])
-
-
 @login_required
-
-
 def network_stage_api():
 
     data = request.get_json()
@@ -1110,11 +1020,7 @@ def network_stage_api():
 
 
 @app.route("/api/network/discard", methods=["POST"])
-
-
 @login_required
-
-
 def network_discard_api():
 
     save_running(NETWORK_STAGED, {})
@@ -1125,11 +1031,7 @@ def network_discard_api():
 
 
 @app.route("/api/network/apply", methods=["POST"])
-
-
 @login_required
-
-
 def network_apply_api():
 
     staged = load_running(NETWORK_STAGED, {})
@@ -1158,11 +1060,7 @@ def network_apply_api():
 
 
 @app.route("/api/wifi")
-
-
 @login_required
-
-
 def wifi_api():
 
     networks = get_wifi_networks()
@@ -1180,11 +1078,7 @@ def wifi_api():
 
 
 @app.route("/api/wifi/qr")
-
-
 @login_required
-
-
 def wifi_qr_api():
 
     # The saved network, so the code always matches what runs.
@@ -1209,11 +1103,7 @@ def wifi_qr_api():
 
 
 @app.route("/api/wifi/settings", methods=["POST"])
-
-
 @login_required
-
-
 def wifi_settings_api():
 
     data = request.get_json(silent=True) or {}
@@ -1224,11 +1114,7 @@ def wifi_settings_api():
 
 
 @app.route("/api/wifi/preview", methods=["POST"])
-
-
 @login_required
-
-
 def wifi_preview_api():
 
     data = request.get_json(silent=True) or {}
@@ -1248,11 +1134,7 @@ def wifi_preview_api():
 
 
 @app.route("/api/wifi/apply", methods=["POST"])
-
-
 @login_required
-
-
 def wifi_apply_api():
 
     applied, message = apply_wifi_settings()
@@ -1264,11 +1146,7 @@ def wifi_apply_api():
 
 
 @app.route("/api/wifi/clients")
-
-
 @login_required
-
-
 def wifi_clients_api():
 
     return jsonify(get_wifi_clients())
@@ -1284,11 +1162,7 @@ def wifi_clients_api():
 
 
 @app.route("/api/dns")
-
-
 @login_required
-
-
 def dns_api():
 
     return jsonify({
@@ -1299,11 +1173,7 @@ def dns_api():
 
 
 @app.route("/api/dns/settings", methods=["POST"])
-
-
 @login_required
-
-
 def dns_settings_api():
 
     data = request.get_json(silent=True) or {}
@@ -1318,11 +1188,7 @@ def dns_settings_api():
 
 
 @app.route("/api/dns/preview", methods=["POST"])
-
-
 @login_required
-
-
 def dns_preview_api():
 
     data = request.get_json(silent=True) or {}
@@ -1342,11 +1208,7 @@ def dns_preview_api():
 
 
 @app.route("/api/dns/records", methods=["POST"])
-
-
 @login_required
-
-
 def dns_add_record_api():
 
     data = request.get_json(silent=True) or {}
@@ -1357,11 +1219,7 @@ def dns_add_record_api():
 
 
 @app.route("/api/dns/records", methods=["DELETE"])
-
-
 @login_required
-
-
 def dns_remove_record_api():
 
     data = request.get_json(silent=True) or {}
@@ -1375,11 +1233,7 @@ def dns_remove_record_api():
 
 
 @app.route("/api/dns/blocklist", methods=["POST"])
-
-
 @login_required
-
-
 def dns_blocklist_api():
 
     data = request.get_json(silent=True) or {}
@@ -1390,11 +1244,7 @@ def dns_blocklist_api():
 
 
 @app.route("/api/dns/lookup", methods=["POST"])
-
-
 @login_required
-
-
 def dns_lookup_api():
 
     data = request.get_json(silent=True) or {}
@@ -1419,22 +1269,14 @@ def safe_apply_response(outcome):
 
 
 @app.route("/api/notifications")
-
-
 @login_required
-
-
 def notifications_api():
 
     return jsonify(notifications.get_notifications())
 
 
 @app.route("/api/notifications/read", methods=["POST"])
-
-
 @login_required
-
-
 def notifications_read_api():
 
     data = request.get_json(silent=True) or {}
@@ -1445,22 +1287,14 @@ def notifications_read_api():
 
 
 @app.route("/api/gnss")
-
-
 @login_required
-
-
 def gnss_api():
 
     return jsonify(gnss.get_status())
 
 
 @app.route("/api/gnss/settings", methods=["POST"])
-
-
 @login_required
-
-
 def gnss_settings_api():
 
     data = request.get_json(silent=True) or {}
@@ -1473,22 +1307,14 @@ def gnss_settings_api():
 
 
 @app.route("/api/gnss/track")
-
-
 @login_required
-
-
 def gnss_track_api():
 
     return jsonify(gnss.get_track())
 
 
 @app.route("/api/gnss/track/clear", methods=["POST"])
-
-
 @login_required
-
-
 def gnss_track_clear_api():
 
     ok, message = gnss.clear_track()
@@ -1497,11 +1323,7 @@ def gnss_track_clear_api():
 
 
 @app.route("/api/maps")
-
-
 @login_required
-
-
 def maps_api():
 
     status = offline_maps.get_status()
@@ -1520,11 +1342,7 @@ def maps_api():
 
 
 @app.route("/api/maps/download", methods=["POST"])
-
-
 @login_required
-
-
 def maps_download_api():
 
     data = request.get_json(silent=True) or {}
@@ -1535,11 +1353,7 @@ def maps_download_api():
 
 
 @app.route("/api/maps/cancel", methods=["POST"])
-
-
 @login_required
-
-
 def maps_cancel_api():
 
     ok, message = offline_maps.cancel()
@@ -1548,11 +1362,7 @@ def maps_cancel_api():
 
 
 @app.route("/api/maps/delete", methods=["POST"])
-
-
 @login_required
-
-
 def maps_delete_api():
 
     ok, message = offline_maps.delete()
@@ -1561,22 +1371,14 @@ def maps_delete_api():
 
 
 @app.route("/api/maps/settings", methods=["POST"])
-
-
 @login_required
-
-
 def maps_settings_api():
 
     return safe_apply_response(offline_maps.save_settings(request.get_json(silent=True) or {}))
 
 
 @app.route("/maps/region.pmtiles")
-
-
 @login_required
-
-
 def maps_region_file():
 
     if not offline_maps.read_meta():
@@ -1587,22 +1389,14 @@ def maps_region_file():
 
 
 @app.route("/api/tools")
-
-
 @login_required
-
-
 def tools_api():
 
     return jsonify(net_tools.get_info())
 
 
 @app.route("/api/tools/run", methods=["POST"])
-
-
 @login_required
-
-
 def tools_run_api():
 
     outcome = net_tools.run_tool(request.get_json(silent=True))
@@ -1611,22 +1405,14 @@ def tools_run_api():
 
 
 @app.route("/api/tools/capture")
-
-
 @login_required
-
-
 def tools_capture_api():
 
     return jsonify(packet_capture.status())
 
 
 @app.route("/api/tools/capture/start", methods=["POST"])
-
-
 @login_required
-
-
 def tools_capture_start_api():
 
     data = request.get_json(silent=True) or {}
@@ -1649,22 +1435,14 @@ def tools_capture_start_api():
 
 
 @app.route("/api/tools/capture/stop", methods=["POST"])
-
-
 @login_required
-
-
 def tools_capture_stop_api():
 
     return jsonify({"success": True, **packet_capture.stop()})
 
 
 @app.route("/api/tools/capture/delete", methods=["POST"])
-
-
 @login_required
-
-
 def tools_capture_delete_api():
 
     try:
@@ -1676,11 +1454,7 @@ def tools_capture_delete_api():
 
 
 @app.route("/api/tools/capture/download")
-
-
 @login_required
-
-
 def tools_capture_download_api():
 
     info = packet_capture.status()
@@ -1697,22 +1471,14 @@ def tools_capture_download_api():
 
 
 @app.route("/api/tools/iperf-server")
-
-
 @login_required
-
-
 def tools_iperf_server_api():
 
     return jsonify(net_tools.server_status())
 
 
 @app.route("/api/tools/iperf-server", methods=["POST"])
-
-
 @login_required
-
-
 def tools_iperf_server_action_api():
 
     outcome = net_tools.server_action(request.get_json(silent=True))
@@ -1725,22 +1491,14 @@ def tools_iperf_server_action_api():
 
 
 @app.route("/api/routes")
-
-
 @login_required
-
-
 def routes_api():
 
     return jsonify(static_routes.get_status())
 
 
 @app.route("/api/routes/settings", methods=["POST"])
-
-
 @login_required
-
-
 def routes_settings_api():
 
     ok, result = static_routes.validate_settings(request.get_json(silent=True))
@@ -1752,11 +1510,7 @@ def routes_settings_api():
 
 
 @app.route("/api/dhcp")
-
-
 @login_required
-
-
 def dhcp_api():
 
     return jsonify({
@@ -1769,11 +1523,7 @@ def dhcp_api():
 
 
 @app.route("/api/dhcp/settings", methods=["POST"])
-
-
 @login_required
-
-
 def dhcp_settings_api():
 
     data = request.get_json(silent=True) or {}
@@ -1787,11 +1537,7 @@ def dhcp_settings_api():
 
 
 @app.route("/api/dhcp/preview", methods=["POST"])
-
-
 @login_required
-
-
 def dhcp_preview_api():
 
     data = request.get_json(silent=True) or {}
@@ -1813,11 +1559,7 @@ def dhcp_preview_api():
 
 
 @app.route("/api/dhcp/apply", methods=["POST"])
-
-
 @login_required
-
-
 def dhcp_apply_api():
 
     applied, message = apply_dhcp_settings()
@@ -1829,22 +1571,14 @@ def dhcp_apply_api():
 
 
 @app.route("/api/dhcp/leases")
-
-
 @login_required
-
-
 def dhcp_leases_api():
 
     return jsonify(get_dhcp_leases())
 
 
 @app.route("/api/dhcp/reservations", methods=["POST"])
-
-
 @login_required
-
-
 def dhcp_add_reservation_api():
 
     data = request.get_json(silent=True) or {}
@@ -1855,11 +1589,7 @@ def dhcp_add_reservation_api():
 
 
 @app.route("/api/dhcp/reservations/<mac>", methods=["DELETE"])
-
-
 @login_required
-
-
 def dhcp_remove_reservation_api(mac):
 
     outcome = remove_reservation(mac)
@@ -1911,11 +1641,7 @@ def vpn_download(ok, name, content):
 
 
 @app.route("/api/vpn")
-
-
 @login_required
-
-
 def vpn_api():
 
     return jsonify({
@@ -1926,11 +1652,7 @@ def vpn_api():
 
 
 @app.route("/api/vpn/wireguard/server", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_wireguard_server_api():
 
     data = request.get_json(silent=True) or {}
@@ -1941,11 +1663,7 @@ def vpn_wireguard_server_api():
 
 
 @app.route("/api/vpn/wireguard/peers", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_wireguard_add_peer_api():
 
     data = request.get_json(silent=True) or {}
@@ -1957,11 +1675,7 @@ def vpn_wireguard_add_peer_api():
 
 
 @app.route("/api/vpn/wireguard/peers/<int:peer_id>", methods=["DELETE"])
-
-
 @login_required
-
-
 def vpn_wireguard_remove_peer_api(peer_id):
 
     outcome = remove_wireguard_peer(peer_id)
@@ -1973,11 +1687,7 @@ def vpn_wireguard_remove_peer_api(peer_id):
 
 
 @app.route("/api/vpn/wireguard/peers/<int:peer_id>/config")
-
-
 @login_required
-
-
 def vpn_wireguard_peer_config_api(peer_id):
 
     return vpn_download(
@@ -1986,11 +1696,7 @@ def vpn_wireguard_peer_config_api(peer_id):
 
 
 @app.route("/api/vpn/openvpn/server", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_openvpn_server_api():
 
     data = request.get_json(silent=True) or {}
@@ -2001,11 +1707,7 @@ def vpn_openvpn_server_api():
 
 
 @app.route("/api/vpn/openvpn/clients", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_openvpn_add_client_api():
 
     data = request.get_json(silent=True) or {}
@@ -2016,11 +1718,7 @@ def vpn_openvpn_add_client_api():
 
 
 @app.route("/api/vpn/openvpn/clients/<name>", methods=["DELETE"])
-
-
 @login_required
-
-
 def vpn_openvpn_revoke_client_api(name):
 
     return vpn_response(
@@ -2029,11 +1727,7 @@ def vpn_openvpn_revoke_client_api(name):
 
 
 @app.route("/api/vpn/openvpn/clients/<name>/config")
-
-
 @login_required
-
-
 def vpn_openvpn_client_config_api(name):
 
     return vpn_download(
@@ -2042,11 +1736,7 @@ def vpn_openvpn_client_config_api(name):
 
 
 @app.route("/api/vpn/profiles", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_import_profile_api():
 
     data = request.get_json(silent=True) or {}
@@ -2057,11 +1747,7 @@ def vpn_import_profile_api():
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>/config", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_profile_config_api(profile_id):
 
     # The config holds the tunnel's private key: password again.
@@ -2078,11 +1764,7 @@ def vpn_profile_config_api(profile_id):
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>", methods=["PUT"])
-
-
 @login_required
-
-
 def vpn_update_profile_api(profile_id):
 
     data = request.get_json(silent=True) or {}
@@ -2093,11 +1775,7 @@ def vpn_update_profile_api(profile_id):
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>", methods=["DELETE"])
-
-
 @login_required
-
-
 def vpn_delete_profile_api(profile_id):
 
     return vpn_response(
@@ -2106,11 +1784,7 @@ def vpn_delete_profile_api(profile_id):
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>/connect", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_connect_profile_api(profile_id):
 
     ok, message = connect_vpn_profile(profile_id)
@@ -2121,11 +1795,7 @@ def vpn_connect_profile_api(profile_id):
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>/disconnect", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_disconnect_profile_api(profile_id):
 
     ok, message = disconnect_vpn_profile(profile_id)
@@ -2136,11 +1806,7 @@ def vpn_disconnect_profile_api(profile_id):
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>/kill-switch", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_kill_switch_profile_api(profile_id):
 
     data = request.get_json(silent=True) or {}
@@ -2151,11 +1817,7 @@ def vpn_kill_switch_profile_api(profile_id):
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>/full-tunnel", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_full_tunnel_profile_api(profile_id):
 
     data = request.get_json(silent=True) or {}
@@ -2166,11 +1828,7 @@ def vpn_full_tunnel_profile_api(profile_id):
 
 
 @app.route("/api/vpn/profiles/<int:profile_id>/autostart", methods=["POST"])
-
-
 @login_required
-
-
 def vpn_autostart_profile_api(profile_id):
 
     data = request.get_json(silent=True) or {}
@@ -2195,22 +1853,14 @@ def firewall_response(outcome):
 
 
 @app.route("/api/firewall")
-
-
 @login_required
-
-
 def firewall_api():
 
     return jsonify(get_firewall_status())
 
 
 @app.route("/api/firewall/essentials")
-
-
 @login_required
-
-
 def firewall_essentials_api():
 
     return jsonify([
@@ -2223,11 +1873,7 @@ def firewall_essentials_api():
 
 
 @app.route("/api/firewall/essentials", methods=["POST"])
-
-
 @login_required
-
-
 def firewall_essentials_setting_api():
 
     data = request.get_json(silent=True) or {}
@@ -2238,11 +1884,7 @@ def firewall_essentials_setting_api():
 
 
 @app.route("/api/firewall/enable", methods=["POST"])
-
-
 @login_required
-
-
 def firewall_enable_api():
 
     data = request.get_json(silent=True) or {}
@@ -2256,11 +1898,7 @@ def firewall_enable_api():
 
 
 @app.route("/api/firewall/policies", methods=["POST"])
-
-
 @login_required
-
-
 def firewall_policies_api():
 
     data = request.get_json(silent=True) or {}
@@ -2271,11 +1909,7 @@ def firewall_policies_api():
 
 
 @app.route("/api/firewall/logging", methods=["POST"])
-
-
 @login_required
-
-
 def firewall_logging_api():
 
     data = request.get_json(silent=True) or {}
@@ -2286,11 +1920,7 @@ def firewall_logging_api():
 
 
 @app.route("/api/firewall/rules", methods=["POST"])
-
-
 @login_required
-
-
 def firewall_add_rule_api():
 
     data = request.get_json(silent=True) or {}
@@ -2301,11 +1931,7 @@ def firewall_add_rule_api():
 
 
 @app.route("/api/firewall/rules", methods=["DELETE"])
-
-
 @login_required
-
-
 def firewall_delete_rule_api():
 
     data = request.get_json(silent=True) or {}
@@ -2316,22 +1942,14 @@ def firewall_delete_rule_api():
 
 
 @app.route("/api/routing")
-
-
 @login_required
-
-
 def routing_api():
 
     return jsonify(get_routing_status())
 
 
 @app.route("/api/routing/settings", methods=["POST"])
-
-
 @login_required
-
-
 def routing_settings_api():
 
     data = request.get_json(silent=True) or {}
@@ -2351,11 +1969,7 @@ def routing_settings_api():
 
 
 @app.route("/api/config/pending")
-
-
 @login_required
-
-
 def config_pending_api():
 
     return jsonify({
@@ -2365,11 +1979,7 @@ def config_pending_api():
 
 
 @app.route("/api/config/confirm", methods=["POST"])
-
-
 @login_required
-
-
 def config_confirm_api():
 
     return safe_apply_response(
@@ -2378,11 +1988,7 @@ def config_confirm_api():
 
 
 @app.route("/api/config/revert", methods=["POST"])
-
-
 @login_required
-
-
 def config_revert_api():
 
     return safe_apply_response(
@@ -2400,11 +2006,7 @@ def config_revert_api():
 
 
 @app.route("/api/backup/export", methods=["POST"])
-
-
 @login_required
-
-
 def backup_export_api():
 
     data = request.get_json(silent=True) or {}
@@ -2453,11 +2055,7 @@ def backup_is_encrypted(raw):
 
 
 @app.route("/api/backup/inspect", methods=["POST"])
-
-
 @login_required
-
-
 def backup_inspect_api():
 
     data = request.get_json(silent=True) or {}
@@ -2483,11 +2081,7 @@ def backup_inspect_api():
 
 
 @app.route("/api/backup/restore", methods=["POST"])
-
-
 @login_required
-
-
 def backup_restore_api():
 
     data = request.get_json(silent=True) or {}
@@ -2511,22 +2105,14 @@ def backup_restore_api():
 
 
 @app.route("/api/logs/sources")
-
-
 @login_required
-
-
 def logs_sources_api():
 
     return jsonify(get_log_sources())
 
 
 @app.route("/api/logs")
-
-
 @login_required
-
-
 def logs_api():
 
     return jsonify(get_logs(
@@ -2538,11 +2124,7 @@ def logs_api():
 
 
 @app.route("/api/logs/clear", methods=["POST"])
-
-
 @login_required
-
-
 def logs_clear_api():
 
     clear_events()
@@ -2563,11 +2145,7 @@ def logs_clear_api():
 
 
 @app.route("/api/modem")
-
-
 @login_required
-
-
 def modem_api():
 
     data = get_modem_data()
@@ -2579,22 +2157,14 @@ def modem_api():
 
 
 @app.route("/api/modem/settings")
-
-
 @login_required
-
-
 def modem_settings_get_api():
 
     return jsonify(modem_public_settings())
 
 
 @app.route("/api/modem/settings", methods=["POST"])
-
-
 @login_required
-
-
 def modem_settings_api():
 
     data = request.get_json(silent=True) or {}
@@ -2603,11 +2173,7 @@ def modem_settings_api():
 
 
 @app.route("/api/modem/usb-mode", methods=["POST"])
-
-
 @login_required
-
-
 def modem_usb_mode_api():
 
     data = request.get_json(silent=True) or {}
@@ -2618,11 +2184,7 @@ def modem_usb_mode_api():
 
 
 @app.route("/api/modem/choose", methods=["POST"])
-
-
 @login_required
-
-
 def modem_choose_api():
 
     data = request.get_json(silent=True) or {}
@@ -2633,11 +2195,7 @@ def modem_choose_api():
 
 
 @app.route("/api/modem/unlock", methods=["POST"])
-
-
 @login_required
-
-
 def modem_unlock_api():
 
     data = request.get_json(silent=True) or {}
@@ -2652,11 +2210,7 @@ def modem_unlock_api():
 
 
 @app.route("/api/modem/pin-lock", methods=["POST"])
-
-
 @login_required
-
-
 def modem_pin_lock_api():
 
     data = request.get_json(silent=True) or {}
@@ -2672,11 +2226,7 @@ def modem_pin_lock_api():
 
 
 @app.route("/api/modem/change-pin", methods=["POST"])
-
-
 @login_required
-
-
 def modem_change_pin_api():
 
     data = request.get_json(silent=True) or {}
@@ -2692,11 +2242,7 @@ def modem_change_pin_api():
 
 
 @app.route("/api/modem/unblock", methods=["POST"])
-
-
 @login_required
-
-
 def modem_unblock_api():
 
     data = request.get_json(silent=True) or {}
@@ -2712,11 +2258,7 @@ def modem_unblock_api():
 
 
 @app.route("/api/header")
-
-
 @login_required
-
-
 def header_api():
 
     traffic = get_traffic()
@@ -2764,22 +2306,14 @@ def get_viewer_ip():
 
 
 @app.route("/api/clients")
-
-
 @login_required
-
-
 def clients_api():
 
     return jsonify(get_client_list(get_viewer_ip()))
 
 
 @app.route("/api/clients/alias", methods=["POST"])
-
-
 @login_required
-
-
 def client_alias():
 
     data = request.get_json()
@@ -2804,11 +2338,7 @@ def client_alias():
 
 
 @app.route("/api/clients/block", methods=["POST"])
-
-
 @login_required
-
-
 def client_block_api():
 
     data = request.get_json(silent=True) or {}
@@ -2819,11 +2349,7 @@ def client_block_api():
 
 
 @app.route("/api/clients/unblock", methods=["POST"])
-
-
 @login_required
-
-
 def client_unblock_api():
 
     data = request.get_json(silent=True) or {}
@@ -2834,11 +2360,7 @@ def client_unblock_api():
 
 
 @app.route("/api/clients/pause", methods=["POST"])
-
-
 @login_required
-
-
 def client_pause_api():
 
     data = request.get_json(silent=True) or {}
@@ -2849,11 +2371,7 @@ def client_pause_api():
 
 
 @app.route("/api/clients/resume", methods=["POST"])
-
-
 @login_required
-
-
 def client_resume_api():
 
     data = request.get_json(silent=True) or {}
@@ -2862,11 +2380,7 @@ def client_resume_api():
 
 
 @app.route("/api/clients/schedule", methods=["POST"])
-
-
 @login_required
-
-
 def client_schedule_api():
 
     data = request.get_json(silent=True) or {}
@@ -2877,11 +2391,7 @@ def client_schedule_api():
 
 
 @app.route("/api/clients/speed-limit", methods=["POST"])
-
-
 @login_required
-
-
 def client_speed_limit_api():
 
     data = request.get_json(silent=True) or {}
@@ -2914,11 +2424,7 @@ def weblog_device_names():
 
 
 @app.route("/api/weblog")
-
-
 @login_required
-
-
 def weblog_status_api():
 
     names = weblog_device_names()
@@ -2937,11 +2443,7 @@ def weblog_status_api():
 
 
 @app.route("/api/weblog/unlock", methods=["POST"])
-
-
 @login_required
-
-
 def weblog_unlock_api():
 
     data = request.get_json(silent=True) or {}
@@ -2959,11 +2461,7 @@ def weblog_unlock_api():
 
 
 @app.route("/api/weblog/lock", methods=["POST"])
-
-
 @login_required
-
-
 def weblog_lock_api():
 
     session.pop("weblog_until", None)
@@ -2972,11 +2470,7 @@ def weblog_lock_api():
 
 
 @app.route("/api/weblog/entries")
-
-
 @login_required
-
-
 def weblog_entries_api():
 
     if not weblog_unlocked():
@@ -2997,11 +2491,7 @@ def weblog_entries_api():
 
 
 @app.route("/api/weblog/export")
-
-
 @login_required
-
-
 def weblog_export_api():
 
     if not weblog_unlocked():
@@ -3028,11 +2518,7 @@ def weblog_export_api():
 
 
 @app.route("/api/weblog/delete", methods=["POST"])
-
-
 @login_required
-
-
 def weblog_delete_api():
 
     if not weblog_unlocked():
@@ -3046,11 +2532,7 @@ def weblog_delete_api():
 
 
 @app.route("/api/weblog/options", methods=["POST"])
-
-
 @login_required
-
-
 def weblog_options_api():
 
     data = request.get_json(silent=True) or {}
@@ -3061,11 +2543,7 @@ def weblog_options_api():
 
 
 @app.route("/api/clients/weblog", methods=["POST"])
-
-
 @login_required
-
-
 def client_weblog_api():
 
     data = request.get_json(silent=True) or {}
@@ -3079,11 +2557,7 @@ def client_weblog_api():
 
 
 @app.route("/api/clients/speed-groups", methods=["POST"])
-
-
 @login_required
-
-
 def client_speed_groups_api():
 
     data = request.get_json(silent=True) or {}
@@ -3094,11 +2568,7 @@ def client_speed_groups_api():
 
 
 @app.route("/api/clients/ping", methods=["POST"])
-
-
 @login_required
-
-
 def client_ping_api():
 
     data = request.get_json(silent=True) or {}
@@ -3109,11 +2579,7 @@ def client_ping_api():
 
 
 @app.route("/api/clients/wake", methods=["POST"])
-
-
 @login_required
-
-
 def client_wake_api():
 
     data = request.get_json(silent=True) or {}
@@ -3124,11 +2590,7 @@ def client_wake_api():
 
 
 @app.route("/api/clients/rename", methods=["POST"])
-
-
 @login_required
-
-
 def rename_client():
 
     return client_alias()
@@ -3170,22 +2632,14 @@ def refresh_names(response):
 
 
 @app.route("/api/apps")
-
-
 @login_required
-
-
 def apps_api():
 
     return jsonify(router_apps.get_apps())
 
 
 @app.route("/api/apps/addon/install", methods=["POST"])
-
-
 @login_required
-
-
 def apps_addon_install_api():
 
     ok, message = router_apps.install_addon()
@@ -3194,11 +2648,7 @@ def apps_addon_install_api():
 
 
 @app.route("/api/apps/addon/update", methods=["POST"])
-
-
 @login_required
-
-
 def apps_addon_update_api():
 
     ok, message = router_apps.update_addon()
@@ -3207,11 +2657,7 @@ def apps_addon_update_api():
 
 
 @app.route("/api/apps/addon/remove", methods=["POST"])
-
-
 @login_required
-
-
 def apps_addon_remove_api():
 
     data = request.get_json(silent=True) or {}
@@ -3225,11 +2671,7 @@ def apps_addon_remove_api():
 
 
 @app.route("/api/apps/custom/check", methods=["POST"])
-
-
 @login_required
-
-
 def apps_custom_check_api():
 
     ok, result = router_apps.check_custom(request.get_json(silent=True))
@@ -3241,11 +2683,7 @@ def apps_custom_check_api():
 
 
 @app.route("/api/apps/custom/add", methods=["POST"])
-
-
 @login_required
-
-
 def apps_custom_add_api():
 
     data = request.get_json(silent=True) or {}
@@ -3256,11 +2694,7 @@ def apps_custom_add_api():
 
 
 @app.route("/api/apps/<app_id>/<action>", methods=["POST"])
-
-
 @login_required
-
-
 def apps_action_api(app_id, action):
 
     data = request.get_json(silent=True) or {}
@@ -3273,11 +2707,7 @@ def apps_action_api(app_id, action):
 
 
 @app.route("/api/apps/<app_id>/logs")
-
-
 @login_required
-
-
 def apps_logs_api(app_id):
 
     ok, logs = router_apps.get_logs(app_id)
@@ -3295,11 +2725,7 @@ def apps_logs_api(app_id):
 
 
 @app.route("/api/system/hostname", methods=["POST"])
-
-
 @login_required
-
-
 def update_hostname():
 
     data = request.get_json()
@@ -3321,11 +2747,7 @@ def update_hostname():
 
 
 @app.route("/api/system/security")
-
-
 @login_required
-
-
 def system_security():
 
     return jsonify({
@@ -3335,11 +2757,7 @@ def system_security():
 
 
 @app.route("/api/system/security", methods=["POST"])
-
-
 @login_required
-
-
 def update_security():
 
     data = request.get_json()
@@ -3390,22 +2808,14 @@ def update_security():
 
 
 @app.route("/api/system/update")
-
-
 @login_required
-
-
 def update_info_api():
 
     return jsonify(get_update_info())
 
 
 @app.route("/api/system/update/check", methods=["POST"])
-
-
 @login_required
-
-
 def update_check_api():
 
     ok, result = check_for_update()
@@ -3417,11 +2827,7 @@ def update_check_api():
 
 
 @app.route("/api/system/update/start", methods=["POST"])
-
-
 @login_required
-
-
 def update_start_api():
 
     data = request.get_json(silent=True) or {}
@@ -3440,11 +2846,7 @@ def update_start_api():
 
 
 @app.route("/api/system/update/channel", methods=["POST"])
-
-
 @login_required
-
-
 def update_channel_api():
 
     data = request.get_json(silent=True) or {}
@@ -3463,22 +2865,14 @@ def update_channel_api():
 
 
 @app.route("/api/system/update/status")
-
-
 @login_required
-
-
 def update_status_api():
 
     return jsonify({"status": get_update_status()})
 
 
 @app.route("/api/system/ping")
-
-
 @login_required
-
-
 def system_ping():
 
     config = get_ping_config()
@@ -3491,11 +2885,7 @@ def system_ping():
 
 
 @app.route("/api/system/shutdown", methods=["POST"])
-
-
 @login_required
-
-
 def system_shutdown_api():
 
     data = request.get_json(silent=True) or {}
@@ -3515,11 +2905,7 @@ def system_shutdown_api():
 
 
 @app.route("/api/system/reboot", methods=["POST"])
-
-
 @login_required
-
-
 def system_reboot_api():
 
     ok, message = reboot_system()
@@ -3541,9 +2927,9 @@ def system_reboot_api():
 
 def check_password_again(password):
     """
-        Asks for the admin password again (shell). Wrong attempts count
-        towards the login lockout. Returns None or an error response.
-        """
+    Asks for the admin password again (shell). Wrong attempts count
+    towards the login lockout. Returns None or an error response.
+    """
 
     address = get_viewer_ip()
 
@@ -3576,22 +2962,14 @@ def check_password_again(password):
 
 
 @app.route("/api/account/devices")
-
-
 @login_required
-
-
 def account_devices_api():
 
     return jsonify({"devices": signed_in_devices()})
 
 
 @app.route("/api/account/devices/sign-out", methods=["POST"])
-
-
 @login_required
-
-
 def account_device_sign_out_api():
 
     data = request.get_json(silent=True) or {}
@@ -3605,11 +2983,7 @@ def account_device_sign_out_api():
 
 
 @app.route("/api/account/devices/sign-out-others", methods=["POST"])
-
-
 @login_required
-
-
 def account_sign_out_others_api():
 
     count = sign_out_others()
@@ -3624,27 +2998,19 @@ def account_sign_out_others_api():
 
 
 @app.route("/api/account/ssh")
-
-
 @login_required
-
-
 def account_ssh_api():
 
     return jsonify(ssh_access.get_status())
 
 
 @app.route("/api/account/ssh", methods=["POST"])
-
-
 @login_required
-
-
 def account_ssh_change_api():
     """
-        One change, with the password: {action: "enable" | "disable" |
-        "password-on" | "password-off" | "add-key" | "remove-key", key, fingerprint}.
-        """
+    One change, with the password: {action: "enable" | "disable" |
+    "password-on" | "password-off" | "add-key" | "remove-key", key, fingerprint}.
+    """
 
     data = request.get_json(silent=True) or {}
 
@@ -3676,22 +3042,14 @@ def account_ssh_change_api():
 
 
 @app.route("/api/account/2fa")
-
-
 @login_required
-
-
 def account_2fa_api():
 
     return jsonify(two_factor_status(session["user"]))
 
 
 @app.route("/api/account/2fa/setup", methods=["POST"])
-
-
 @login_required
-
-
 def account_2fa_setup_api():
 
     data = request.get_json(silent=True) or {}
@@ -3714,11 +3072,7 @@ def account_2fa_setup_api():
 
 
 @app.route("/api/account/2fa/enable", methods=["POST"])
-
-
 @login_required
-
-
 def account_2fa_enable_api():
 
     data = request.get_json(silent=True) or {}
@@ -3741,11 +3095,7 @@ def account_2fa_enable_api():
 
 
 @app.route("/api/account/2fa/recovery", methods=["POST"])
-
-
 @login_required
-
-
 def account_2fa_recovery_api():
 
     data = request.get_json(silent=True) or {}
@@ -3766,11 +3116,7 @@ def account_2fa_recovery_api():
 
 
 @app.route("/api/account/2fa/disable", methods=["POST"])
-
-
 @login_required
-
-
 def account_2fa_disable_api():
 
     data = request.get_json(silent=True) or {}
@@ -3790,10 +3136,10 @@ def account_2fa_disable_api():
 
 def shell_allowed(address):
     """
-        (True, "") or (False, why): never from the WAN side, and behind
-        Caddy only over HTTPS (keystrokes include passwords). Without
-        Caddy there is no HTTPS at all; the page warns instead.
-        """
+    (True, "") or (False, why): never from the WAN side, and behind
+    Caddy only over HTTPS (keystrokes include passwords). Without
+    Caddy there is no HTTPS at all; the page warns instead.
+    """
 
     if BEHIND_CADDY and not is_https():
         return False, "The shell only works over HTTPS. Open the dashboard with https:// and try again."
@@ -3802,11 +3148,7 @@ def shell_allowed(address):
 
 
 @app.route("/api/shell/status")
-
-
 @login_required
-
-
 def shell_status_api():
 
     address = get_viewer_ip()
@@ -3822,11 +3164,7 @@ def shell_status_api():
 
 
 @app.route("/api/shell/settings", methods=["POST"])
-
-
 @login_required
-
-
 def shell_settings_api():
 
     data = request.get_json(silent=True) or {}
@@ -3840,11 +3178,7 @@ def shell_settings_api():
 
 
 @app.route("/api/shell/unlock", methods=["POST"])
-
-
 @login_required
-
-
 def shell_unlock_api():
 
     address = get_viewer_ip()
@@ -3868,8 +3202,6 @@ def shell_unlock_api():
 
 
 @sock.route("/api/shell/ws")
-
-
 def shell_ws(ws):
 
     # Same checks as every page, by hand: a WebSocket gets no
@@ -3911,11 +3243,7 @@ def shell_ws(ws):
 
 
 @app.route("/api/system/factory-reset", methods=["POST"])
-
-
 @login_required
-
-
 def system_factory_reset_api():
 
     data = request.get_json(silent=True) or {}
@@ -3931,11 +3259,7 @@ def system_factory_reset_api():
 
 
 @app.route("/api/system/ping", methods=["POST"])
-
-
 @login_required
-
-
 def update_ping():
 
     data = request.get_json() or {}
@@ -3998,11 +3322,7 @@ def update_ping():
 
 
 @app.route("/api/system/ping/value")
-
-
 @login_required
-
-
 def system_ping_value():
 
     config = get_ping_config()
@@ -4020,11 +3340,7 @@ def system_ping_value():
 
 
 @app.route("/api/system/password", methods=["POST"])
-
-
 @login_required
-
-
 def update_password():
 
     data = request.get_json()
