@@ -12,7 +12,6 @@
  * Light and dark follow the system, or the switch in the menu bar.
  */
 
-
 /* ========================================================= */
 /* Touch screens: larger controls                            */
 /* ========================================================= */
@@ -27,7 +26,6 @@
     }
 
 }
-
 
 /* ========================================================= */
 /* Base                                                      */
@@ -56,7 +54,6 @@ code{
     scrollbar-width:thin;
     scrollbar-color:var(--color-border-strong) transparent;
 }
-
 
 /* ========================================================= */
 /* Window: menu bar, navigation, content, status bar         */
@@ -334,7 +331,6 @@ main{
     transition:width var(--duration-fast) linear;
 }
 
-
 /* ========================================================= */
 /* Status badge (state only)                                 */
 /* ========================================================= */
@@ -383,7 +379,6 @@ main{
     color:var(--color-text-disabled);
 }
 
-
 /* ========================================================= */
 /* Page: title bar and content                               */
 /* ========================================================= */
@@ -416,7 +411,6 @@ main{
 .page-header p{
     color:var(--color-text-muted);
 }
-
 
 /* ========================================================= */
 /* Group boxes and tiles                                     */
@@ -532,14 +526,6 @@ main{
     flex-direction:column;
     gap:var(--space-4);
 }
-
-.card-divider{
-    height:1px;
-    margin:var(--space-3) 0;
-    border:0;
-    background:var(--color-border);
-}
-
 
 /* ========================================================= */
 /* Forms: label left, field right                            */
@@ -811,7 +797,6 @@ select.setting-input{
     color:var(--color-text-muted);
 }
 
-
 /* ========================================================= */
 /* Buttons                                                   */
 /* ========================================================= */
@@ -949,7 +934,6 @@ select.setting-input{
     outline-offset:1px;
 }
 
-
 /* ========================================================= */
 /* Dropdown (select.js)                                      */
 /* ========================================================= */
@@ -1073,7 +1057,6 @@ select.setting-input{
     visibility:visible;
 }
 
-
 /* ========================================================= */
 /* Segmented choice (eth0 LAN/WAN, LAN bridge on/off)        */
 /* ========================================================= */
@@ -1126,7 +1109,6 @@ select.setting-input{
     text-align:right;
 }
 
-
 /* ========================================================= */
 /* Tabs (VPN)                                                */
 /* ========================================================= */
@@ -1161,7 +1143,6 @@ select.setting-input{
     border-color:var(--color-border);
     box-shadow:inset 0 2px 0 var(--color-accent);
 }
-
 
 /* ========================================================= */
 /* Tables                                                    */
@@ -1420,7 +1401,6 @@ select.setting-input{
     word-break:break-all;
 }
 
-
 /* ========================================================= */
 /* Property lists (modem info, client details)               */
 /* ========================================================= */
@@ -1484,7 +1464,6 @@ select.setting-input{
     font-weight:var(--weight-semibold);
     font-variant-numeric:tabular-nums;
 }
-
 
 /* ========================================================= */
 /* Notices (inline messages)                                 */
@@ -1567,7 +1546,6 @@ select.setting-input{
     flex-shrink:0;
     gap:var(--space-2);
 }
-
 
 /* ========================================================= */
 /* Dialog (modal.js and page dialogs)                        */
@@ -1702,7 +1680,6 @@ select.setting-input{
     margin-top:var(--space-2);
 }
 
-
 /* ========================================================= */
 /* Client details: side panel                                */
 /* ========================================================= */
@@ -1780,7 +1757,6 @@ select.setting-input{
     font-size:var(--text-sm);
 }
 
-
 /* ========================================================= */
 /* Network page                                              */
 /* ========================================================= */
@@ -1841,7 +1817,6 @@ select.setting-input{
 .lan-bridge-ports{
     margin-top:var(--space-2);
 }
-
 
 /* ========================================================= */
 /* Dashboard                                                 */
@@ -2318,7 +2293,6 @@ td.mono{
 
 }
 
-
 /* The dashboard editor: one row per widget. */
 .layout-modal{
     width:640px;
@@ -2381,7 +2355,6 @@ td.mono{
     visibility:hidden;
 }
 
-
 /* Read by screen readers only (moves and widths in edit mode). */
 .sr-only{
     position:absolute;
@@ -2394,7 +2367,6 @@ td.mono{
     white-space:nowrap;
     border:0;
 }
-
 
 /* Dashboard edit mode: the widgets are moved and resized in place. */
 .dashboard-tray{
@@ -2622,11 +2594,6 @@ td.mono{
 
 }
 
-.layout-reset{
-    margin-right:auto;
-}
-
-
 /* System page                                               */
 /* ========================================================= */
 
@@ -2723,7 +2690,6 @@ td.mono{
     color:var(--color-danger);
 }
 
-
 /* ========================================================= */
 /* VPN page                                                  */
 /* ========================================================= */
@@ -2744,7 +2710,6 @@ td.mono{
     margin-top:var(--space-2);
 }
 
-
 /* ========================================================= */
 /* WiFi page                                                 */
 /* ========================================================= */
@@ -2760,7 +2725,6 @@ td.mono{
 #wifiAddressInterface{
     display:inline;
 }
-
 
 /* ========================================================= */
 /* Apps page: one row per app                                */
@@ -2922,7 +2886,6 @@ td.mono{
     overflow:auto;
 }
 
-
 /* ========================================================= */
 /* Web shell                                                 */
 /* ========================================================= */
@@ -2997,7 +2960,6 @@ td.mono{
 .shell-notice a.secondary-btn{
     margin-top:var(--space-1);
 }
-
 
 /* ========================================================= */
 /* Setup wizard and sign-in (own pages, no window chrome)    */
@@ -3197,7 +3159,6 @@ a.setup-open{
     }
 }
 
-
 /* ========================================================= */
 /* Narrow windows and phones                                 */
 /* ========================================================= */
@@ -3365,7 +3326,6 @@ a.setup-open{
     color:var(--color-warning);
 }
 
-
 /* ========================================================= */
 /* Clients: internet time (pause, offline times)             */
 /* ========================================================= */
@@ -3445,10 +3405,6 @@ a.setup-open{
     font-size:var(--text-sm);
     color:var(--color-text-muted);
     white-space:nowrap;
-}
-
-.speed-guest-check{
-    margin-top:var(--space-3);
 }
 
 /* Speed limit groups: name, download, upload, delete */
@@ -3598,7 +3554,6 @@ a.setup-open{
     margin-top:var(--space-2);
 }
 
-
 /* ========================================================= */
 /* Tools page                                                */
 /* ========================================================= */
@@ -3685,7 +3640,6 @@ a.setup-open{
     border:var(--hairline) solid var(--color-border);
 }
 
-
 /* ========================================================= */
 /* Dashboard: mobile data per device                         */
 /* ========================================================= */
@@ -3748,7 +3702,6 @@ a.setup-open{
 .usage-devices li.muted .usage-device-bar > span{
     background:var(--color-text-disabled);
 }
-
 
 /* ========================================================= */
 /* Header: notifications                                     */
@@ -3882,13 +3835,11 @@ a.setup-open{
 
 }
 
-
 /* Wi-Fi page: the guest network card */
 #wifiGuestCard > .setting-hint:first-of-type,
 #wifiGuestUnsupported{
     margin-bottom:var(--space-3);
 }
-
 
 /* ========================================================= */
 /* Modem page: GNSS                                          */
