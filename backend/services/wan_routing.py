@@ -31,8 +31,8 @@ WAN (the modem's gateway changes with every connection).
 """
 
 import threading
-import time
 
+from services import background
 from services.config import load_settings
 from services.network import (
     run,
@@ -260,41 +260,27 @@ def remove():
         _ip(family, "route", "flush", "table", TABLE)
 
 
-_watching = False
+def _sync_clat():
+
+    from services import clat
+
+    clat.sync()
+
+
+def _sync_static_routes():
+
+    from services import routes
+
+    routes.sync()
 
 
 def watch():
 
-    global _watching
-
-    if _watching:
-        return
-
-    _watching = True
-
-    def loop():
-
-        while True:
-
-            try:
-                from services import clat
-                clat.sync()
-            except Exception as e:
-                print(f"[routing] CLAT: {e}")
-
-            try:
-                sync()
-            except Exception as e:
-                print(f"[routing] LAN routing: {e}")
-
-            # Static routes the kernel dropped with their interface, or
-            # that waited for their gateway (Routes page).
-            try:
-                from services import routes
-                routes.sync()
-            except Exception as e:
-                print(f"[routing] static routes: {e}")
-
-            time.sleep(WATCH_SECONDS)
-
-    threading.Thread(target=loop, daemon=True, name="lan-routing").start()
+    # Static routes come back when the kernel dropped them with their
+    # interface, or once their gateway answers (Routes page).
+    background.every(
+        WATCH_SECONDS, "lan-routing",
+        ("[routing] CLAT:", _sync_clat),
+        ("[routing] LAN routing:", sync),
+        ("[routing] static routes:", _sync_static_routes)
+    )

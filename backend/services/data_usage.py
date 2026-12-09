@@ -32,6 +32,7 @@ import threading
 import time
 from shutil import which
 
+from services import background
 from services.config import load_settings, load_persistent, save_persistent
 from services.logs import log_event
 from services.network import run_command, privileged
@@ -503,30 +504,8 @@ def flush():
             _save(force=True)
 
 
-_watching = False
-
-
 def watch():
 
-    global _watching
-
-    if _watching:
-        return
-
-    _watching = True
-
     # A clean stop (restart, update, shutdown) writes the latest count.
-    atexit.register(flush)
-
-    def loop():
-
-        while True:
-
-            try:
-                sample()
-            except Exception as e:
-                print(f"[data] {e}")
-
-            time.sleep(SAMPLE_SECONDS)
-
-    threading.Thread(target=loop, daemon=True, name="data-usage").start()
+    if background.every(SAMPLE_SECONDS, "data-usage", ("[data]", sample)):
+        atexit.register(flush)

@@ -47,6 +47,7 @@ import syslog
 import threading
 import time
 
+from services import background
 from services import transaction
 from services.config import load_settings, STATE_DIR
 from services.logs import log_event
@@ -91,7 +92,6 @@ _db_lock = threading.Lock()
 # (mac, domain) -> (row id, last time), for merging.
 _recent = {}
 
-_watching = False
 
 # Whether the last look found the log on: after turning it off, the
 # file is emptied once more (queries dropped, the rest forwarded).
@@ -653,34 +653,24 @@ def read_once():
         forward(ident, message)
 
 
+# When the watcher last pruned old entries (hourly).
+_last_prune = 0
+
+
+def _read_and_prune():
+
+    global _last_prune
+
+    read_once()
+
+    if time.time() - _last_prune > 3600:
+        prune()
+        _last_prune = time.time()
+
+
 def watch():
 
-    global _watching
-
-    if _watching:
-        return
-
-    _watching = True
-
-    def loop():
-
-        last_prune = 0
-
-        while True:
-
-            try:
-                read_once()
-
-                if time.time() - last_prune > 3600:
-                    prune()
-                    last_prune = time.time()
-
-            except Exception as e:
-                print(f"[web log] {e}")
-
-            time.sleep(READ_SECONDS)
-
-    threading.Thread(target=loop, daemon=True, name="web-log").start()
+    background.every(READ_SECONDS, "web-log", ("[web log]", _read_and_prune))
 
 
 def apply():

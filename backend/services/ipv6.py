@@ -25,10 +25,9 @@ re-added by a small watcher when an interface was reset.
 
 import ipaddress
 import secrets
-import threading
-import time
 import zlib
 
+from services import background
 from services.config import load_settings, load_running, save_running
 from services.network import run, run_command, privileged, get_wan_interface, pick_ipv6
 
@@ -407,32 +406,18 @@ def get_status():
 # Watcher
 # -------------------------------------------------------------------
 
-_watching = False
+
+def _restore_lan_addresses():
+
+    if is_enabled():
+        sync_lan_addresses()
 
 
 def watch_lan_addresses():
     """
     Puts the LAN addresses back when an interface lost them (a Wi-Fi
-    access point or the bridge restarted).
+    access point or the bridge restarted). Errors are logged by the
+    next apply; the watcher keeps going.
     """
 
-    global _watching
-
-    if _watching:
-        return
-
-    _watching = True
-
-    def loop():
-
-        while True:
-            time.sleep(WATCH_SECONDS)
-
-            try:
-                if is_enabled():
-                    sync_lan_addresses()
-            except Exception:
-                # Logged by the next apply; the watcher keeps going.
-                pass
-
-    threading.Thread(target=loop, daemon=True, name="ipv6-watch").start()
+    background.every(WATCH_SECONDS, "ipv6-watch", (None, _restore_lan_addresses), wait_first=True)

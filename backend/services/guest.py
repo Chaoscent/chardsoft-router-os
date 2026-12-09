@@ -22,6 +22,7 @@ the access point).
 
 from shutil import which
 
+from services import background
 from services.network import run_command, privileged
 
 IN_CHAIN = "CHARDSOFT-GUEST-IN"
@@ -162,30 +163,6 @@ def remove():
             run_command(privileged([tool, "-X", chain]))
 
 
-_watching = False
-
-
 def watch():
 
-    import threading
-    import time
-
-    global _watching
-
-    if _watching:
-        return
-
-    _watching = True
-
-    def loop():
-
-        while True:
-
-            try:
-                watch_once()
-            except Exception as e:
-                print(f"[guest] {e}")
-
-            time.sleep(30)
-
-    threading.Thread(target=loop, daemon=True, name="guest-firewall").start()
+    background.every(30, "guest-firewall", ("[guest]", watch_once))

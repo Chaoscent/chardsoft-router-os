@@ -28,6 +28,7 @@ jam the link this way within a minute of real traffic.
 import threading
 import time
 
+from services import background
 from services import modem
 from services.logs import log_event
 
@@ -45,7 +46,6 @@ state = {
     "last_reset": None  # wall-clock time of the last reset, for the Modem page
 }
 
-_started = False
 _lock = threading.Lock()
 
 
@@ -163,21 +163,4 @@ def check():
 def watch():
     """Starts the watchdog thread once."""
 
-    global _started
-
-    if _started:
-        return
-
-    _started = True
-
-    def loop():
-
-        while True:
-            time.sleep(SAMPLE_SECONDS)
-
-            try:
-                check()
-            except Exception as e:
-                print(f"[modem] Watchdog: {e}")
-
-    threading.Thread(target=loop, daemon=True, name="modem-watchdog").start()
+    background.every(SAMPLE_SECONDS, "modem-watchdog", ("[modem] Watchdog:", check), wait_first=True)

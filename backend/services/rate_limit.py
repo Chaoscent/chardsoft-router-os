@@ -56,6 +56,7 @@ import threading
 import time
 from shutil import which
 
+from services import background
 from services import transaction
 from services.config import load_settings
 from services.logs import log_event
@@ -109,8 +110,6 @@ _applied = None
 _seen = {}
 
 _last_error = None
-
-_watching = False
 
 
 def normalize_mac(mac):
@@ -1097,22 +1096,4 @@ def check():
 
 def watch():
 
-    global _watching
-
-    if _watching:
-        return
-
-    _watching = True
-
-    def loop():
-
-        while True:
-
-            try:
-                check()
-            except Exception as e:
-                print(f"[speed limits] {e}")
-
-            time.sleep(WATCH_SECONDS)
-
-    threading.Thread(target=loop, daemon=True, name="speed-limits").start()
+    background.every(WATCH_SECONDS, "speed-limits", ("[speed limits]", check))

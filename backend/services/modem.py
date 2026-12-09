@@ -4,6 +4,7 @@ import re
 import threading
 import time
 
+from services import background
 from services.modem_detector import detect_modem
 from services.config import load_settings, load_system, save_system
 from services.network import pick_ipv6
@@ -1314,38 +1315,22 @@ def auto_unlock():
 
 AUTO_UNLOCK_SECONDS = 10
 
-_auto_unlock_started = False
+
+def _unlock_unless_rejected():
+
+    if auto_unlock_state["rejected"] is None:
+        auto_unlock()
 
 
 def watch_sim():
     """Starts the auto-unlock thread once."""
 
-    global _auto_unlock_started
-
-    if _auto_unlock_started:
-        return
-
-    _auto_unlock_started = True
-
-    def loop():
-
-        while True:
-
-            try:
-                if auto_unlock_state["rejected"] is None:
-                    auto_unlock()
-            except Exception as e:
-                print(f"[modem] SIM unlock: {e}")
-
-            # Mobile data stays on the chosen modem (with more than one).
-            try:
-                sync_modem_binding()
-            except Exception as e:
-                print(f"[modem] Modem choice: {e}")
-
-            time.sleep(AUTO_UNLOCK_SECONDS)
-
-    threading.Thread(target=loop, daemon=True, name="sim-unlock").start()
+    # Mobile data also stays on the chosen modem (with more than one).
+    background.every(
+        AUTO_UNLOCK_SECONDS, "sim-unlock",
+        ("[modem] SIM unlock:", _unlock_unless_rejected),
+        ("[modem] Modem choice:", sync_modem_binding)
+    )
 
 
 def unlocked_sim_data():

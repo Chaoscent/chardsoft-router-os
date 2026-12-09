@@ -26,9 +26,9 @@ adapter is picked up right after.
 """
 
 import os
-import threading
 import time
 
+from services import background
 from services import transaction, wifi
 from services.config import load_persistent, save_persistent
 from services.logs import log_event
@@ -43,7 +43,6 @@ START_SETTLE = 4
 SEEN = "wifi_adapters_seen"
 SEEN_MAX = 50
 
-_watching = False
 
 # {interface: radio MAC} at the last look; None before the first.
 _last = None
@@ -311,22 +310,4 @@ def _wanted(interface):
 
 def watch():
 
-    global _watching
-
-    if _watching:
-        return
-
-    _watching = True
-
-    def loop():
-
-        while True:
-
-            try:
-                check()
-            except Exception as e:
-                print(f"[wifi-hotplug] {e}")
-
-            time.sleep(WATCH_SECONDS)
-
-    threading.Thread(target=loop, daemon=True, name="wifi-hotplug").start()
+    background.every(WATCH_SECONDS, "wifi-hotplug", ("[wifi-hotplug]", check))

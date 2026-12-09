@@ -17,9 +17,9 @@ internet instead of silently leaving the VPN when the tunnel drops.
 import os
 import re
 import shutil
-import threading
 import time
 
+from services import background
 from services.config import load_running, load_system, save_system, get_boot_id
 from services.network import get_wan_interface, privileged, run_command
 from services import transaction
@@ -826,8 +826,6 @@ TUNNEL_DNS_RE = re.compile(r"^# resolv\.conf from ((?:tun\.)?wgc\d{1,4})$", re.M
 
 DNS_WATCH_SECONDS = 15
 
-_dns_watching = False
-
 
 def stale_tunnel_dns(listing, interface_exists=None):
     """The resolvconf entries (from `resolvconf -l`) of tunnels that are gone."""
@@ -868,25 +866,7 @@ def clear_stale_dns():
 
 def watch_dns():
 
-    global _dns_watching
-
-    if _dns_watching:
-        return
-
-    _dns_watching = True
-
-    def loop():
-
-        while True:
-
-            try:
-                clear_stale_dns()
-            except Exception as e:
-                print(f"[vpn] tunnel DNS: {e}")
-
-            time.sleep(DNS_WATCH_SECONDS)
-
-    threading.Thread(target=loop, daemon=True, name="vpn-tunnel-dns").start()
+    background.every(DNS_WATCH_SECONDS, "vpn-tunnel-dns", ("[vpn] tunnel DNS:", clear_stale_dns))
 
 
 # -------------------------------------------------------------------

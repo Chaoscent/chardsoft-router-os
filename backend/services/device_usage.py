@@ -25,6 +25,7 @@ import threading
 import time
 from shutil import which
 
+from services import background
 from services.config import load_persistent, save_persistent
 from services.logs import log_event
 from services.network import run_command, privileged
@@ -50,8 +51,6 @@ _saved_at = 0.0
 
 # The slots the chains were last built with ({mac: slot}), None: not yet.
 _built = None
-
-_watching = False
 
 
 # ------------------------------------------------------------------
@@ -408,24 +407,5 @@ def get_status(total=None, limit=8):
 
 def watch():
 
-    global _watching
-
-    if _watching:
-        return
-
-    _watching = True
-
-    atexit.register(flush)
-
-    def loop():
-
-        while True:
-
-            try:
-                sample()
-            except Exception as e:
-                print(f"[device usage] {e}")
-
-            time.sleep(SAMPLE_SECONDS)
-
-    threading.Thread(target=loop, daemon=True, name="device-usage").start()
+    if background.every(SAMPLE_SECONDS, "device-usage", ("[device usage]", sample)):
+        atexit.register(flush)

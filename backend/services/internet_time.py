@@ -33,6 +33,7 @@ import threading
 import time
 from shutil import which
 
+from services import background
 from services import transaction
 from services.config import load_settings
 from services.logs import log_event
@@ -56,8 +57,6 @@ _lock = threading.Lock()
 
 # MACs in the chain, as last applied (None: not known yet).
 _applied = None
-
-_watching = False
 
 
 def normalize_mac(mac):
@@ -608,22 +607,4 @@ def check():
 
 def watch():
 
-    global _watching
-
-    if _watching:
-        return
-
-    _watching = True
-
-    def loop():
-
-        while True:
-
-            try:
-                check()
-            except Exception as e:
-                print(f"[internet time] {e}")
-
-            time.sleep(WATCH_SECONDS)
-
-    threading.Thread(target=loop, daemon=True, name="internet-time").start()
+    background.every(WATCH_SECONDS, "internet-time", ("[internet time]", check))
