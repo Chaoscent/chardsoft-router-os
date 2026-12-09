@@ -314,14 +314,14 @@ A ready-made sudoers file will ship with the installer.
 | ✅ | DNS page (dnsmasq, upstream providers, local records, blocklist, lookup) |
 | ✅ | Clients page (reserve DHCP IP, block device, ping, Wake-on-LAN, search, filter, sort, names from the router's DNS) |
 | ✅ | Speed limits (groups, guest group, per device) |
-| 🧪 | Website log (opt-in per device or group with a legal basis, never guests, retention 1-30 days, password to view) |
+| ✅ | Website log (opt-in per device or group with a legal basis, never guests, retention 1-30 days, password to view) |
 | ✅ | Firewall page (ufw, default policies, rules) |
 | ✅ | Routing & NAT (IP forwarding, masquerading to the WAN, MSS clamping) |
 | ✅ | IPv6 for the LAN (own prefix per LAN, router advertisements, NAT66; off by default) |
 | ✅ | IPv4 over IPv6-only mobile plans (CLAT/464XLAT with tayga; automatic) |
 | ✅ | eth0 LAN/WAN switch (Ethernet uplink instead of the modem) |
 | ✅ | LAN bridge (br0: chosen Ethernet and Wi-Fi ports in one network, own DNS servers) |
-| 🧪 | Secondary DNS server per interface |
+| ✅ | Secondary DNS server per interface |
 | ✅ | VPN page: WireGuard server |
 | ✅ | VPN page: OpenVPN server with its own certificate authority |
 | ✅ | VPN page: WireGuard and OpenVPN client profiles (all traffic, kill switch, edit after import, DNS left by a failed tunnel removed) |
