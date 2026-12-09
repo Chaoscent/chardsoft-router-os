@@ -23,8 +23,13 @@ class EveryTest(unittest.TestCase):
 
         ran = threading.Event()
 
+        failed = []
+
+        # Fails once, so the thread (alive until the tests end) stays quiet.
         def broken():
-            raise RuntimeError("boom")
+            if not failed:
+                failed.append(True)
+                raise RuntimeError("boom")
 
         out = io.StringIO()
 

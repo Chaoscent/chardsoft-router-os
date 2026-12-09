@@ -26,12 +26,13 @@ No telemetry. To work, the router pings Cloudflare's 1.1.1.1 every 30 seconds (t
 
 ### I forgot my dashboard password.
 
-There is no password reset in the dashboard yet, and a factory reset needs the password. Over SSH you can start from scratch: uninstall, install again and run the setup (all settings are lost):
+Set a new one on the router (SSH or a keyboard); your settings stay:
 
 ```bash
-sudo /opt/chardsoft-router-os/uninstall.sh
-curl -fsSL https://chardsoft.com/router-os/core | sudo bash
+sudo -u "$(stat -c %U /var/lib/chardsoft-router-os)" /opt/chardsoft-router-os/.venv/bin/python /opt/chardsoft-router-os/backend/reset_password.py
 ```
+
+It asks for the new password twice (at least 8 characters) and signs out every device. With more than one account, add the username at the end. Two-step login stays on; see the next question to turn it off.
 
 ### I lost my phone and the recovery codes for two-step login.
 

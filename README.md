@@ -91,6 +91,12 @@ sudo /opt/chardsoft-router-os/uninstall.sh            # asks for confirmation
 sudo /opt/chardsoft-router-os/uninstall.sh --dry-run  # only shows what it would do
 ```
 
+Forgot the dashboard password? Set a new one on the router (settings stay, every device is signed out):
+
+```bash
+sudo -u "$(stat -c %U /var/lib/chardsoft-router-os)" /opt/chardsoft-router-os/.venv/bin/python /opt/chardsoft-router-os/backend/reset_password.py
+```
+
 Lost your phone and the recovery codes for two-step login? On the router, turn it off (the password stays):
 
 ```bash
