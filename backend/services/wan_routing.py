@@ -35,11 +35,7 @@ import threading
 from services import background
 from services.config import load_settings
 from services.network import (
-    run,
-    run_command,
-    privileged,
-    get_wan_interface,
-    get_lan_interface_names
+    run, run_command, privileged, get_wan_interface, get_lan_interface_names
 )
 
 TABLE = "4242"

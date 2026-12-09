@@ -24,17 +24,8 @@ from services.config import load_running, load_system, save_system, get_boot_id
 from services.network import get_wan_interface, privileged, run_command
 from services import transaction
 from services.vpn_common import (
-    which,
-    valid_name,
-    write_root_file,
-    remove_root_file,
-    unit_active,
-    systemctl,
-    start_unit,
-    stop_unit,
-    get_lan_interfaces,
-    firewall_rules_for,
-    sync_firewall
+    which, valid_name, write_root_file, remove_root_file, unit_active, systemctl, start_unit,
+    stop_unit, get_lan_interfaces, firewall_rules_for, sync_firewall
 )
 
 from services.wireguard import valid_key, has_wireguard

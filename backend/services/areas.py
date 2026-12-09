@@ -9,22 +9,8 @@ from dataclasses import dataclass
 from typing import Callable, Optional, Tuple
 
 from services import (
-    modem,
-    network,
-    firewall,
-    routing,
-    routes,
-    clients,
-    rate_limit,
-    weblog,
-    internet_time,
-    gnss,
-    dhcp,
-    dns,
-    wifi,
-    wireguard,
-    openvpn,
-    vpn_profiles
+    modem, network, firewall, routing, routes, clients, rate_limit, weblog, internet_time, gnss,
+    dhcp, dns, wifi, wireguard, openvpn, vpn_profiles
 )
 
 

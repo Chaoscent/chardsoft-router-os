@@ -3,185 +3,77 @@ import os
 import time
 from functools import wraps
 from urllib.parse import urlsplit
+
 from flask_sock import Sock
 from flask import (
-    Flask,
-    render_template,
-    abort,
-    jsonify,
-    request,
-    session,
-    redirect,
-    url_for,
-    Response,
-    send_file
+    Flask, render_template, abort, jsonify, request, session, redirect, url_for, Response, send_file
 )
 
 from auth import (
-    verify_login,
-    login_user,
-    is_logged_in,
-    login_required,
-    get_idle_timeout,
-    get_absolute_timeout,
-    set_session_timeouts,
-    change_password,
-    logout_user,
-    signed_in_devices,
-    sign_out_device,
-    sign_out_others,
-    second_factor,
-    two_factor_status,
-    verify_second_factor,
-    enable_two_factor,
-    new_recovery_codes,
-    disable_two_factor
+    verify_login, login_user, is_logged_in, login_required, get_idle_timeout, get_absolute_timeout,
+    set_session_timeouts, change_password, logout_user, signed_in_devices, sign_out_device,
+    sign_out_others, second_factor, two_factor_status, verify_second_factor, enable_two_factor,
+    new_recovery_codes, disable_two_factor
 )
-
 from services import totp
 from services import ssh as ssh_access
 from services import capture as packet_capture
 from services.qr import svg as qr_svg
 from services.system import (
-    get_hostname,
-    set_hostname,
-    get_uptime,
-    get_cpu_temp,
-    get_ram,
-    get_ram_used,
-    get_cpu_load,
-    reboot_system,
-    shutdown_system,
-    get_time,
-    get_ping
+    get_hostname, set_hostname, get_uptime, get_cpu_temp, get_ram, get_ram_used, get_cpu_load,
+    reboot_system, shutdown_system, get_time, get_ping
 )
-
 from services.network import (
-    get_default_interface,
-    get_gateway,
-    get_dns,
-    get_connection_type,
-    get_ip as get_network_ip,
-    get_lan_client_counts,
-    get_lan_config,
-    get_interfaces,
-    validate_lan_config,
-    change_interface,
-    set_eth0_role,
-    set_lan_bridge,
-    bridges_interface,
-    get_lan_bridge_status,
-    get_eth0_role,
-    get_wan_interface,
-    set_device_alias
+    get_default_interface, get_gateway, get_dns, get_connection_type, get_ip as get_network_ip,
+    get_lan_client_counts, get_lan_config, get_interfaces, validate_lan_config, change_interface,
+    set_eth0_role, set_lan_bridge, bridges_interface, get_lan_bridge_status, get_eth0_role,
+    get_wan_interface, set_device_alias
 )
-
 from services.dhcp import (
-    get_dhcp_settings,
-    get_dhcp_status,
-    get_dhcp_leases,
-    get_lan_interfaces,
-    render_dnsmasq_config,
-    prepare_change as prepare_dhcp_change,
-    get_scopes as get_dhcp_scopes,
-    save_dhcp_settings,
-    apply_dhcp_settings,
-    add_reservation,
-    remove_reservation
+    get_dhcp_settings, get_dhcp_status, get_dhcp_leases, get_lan_interfaces, render_dnsmasq_config,
+    prepare_change as prepare_dhcp_change, get_scopes as get_dhcp_scopes, save_dhcp_settings,
+    apply_dhcp_settings, add_reservation, remove_reservation
 )
-
 from services.firewall import (
-    get_firewall_status,
-    get_essential_rules,
-    set_firewall_enabled,
-    set_essentials as set_firewall_essentials,
-    set_policies as set_firewall_policies,
-    set_logging as set_firewall_logging,
-    add_rule as add_firewall_rule,
+    get_firewall_status, get_essential_rules, set_firewall_enabled,
+    set_essentials as set_firewall_essentials, set_policies as set_firewall_policies,
+    set_logging as set_firewall_logging, add_rule as add_firewall_rule,
     delete_rule as delete_firewall_rule
 )
-
 from services.routing import get_routing_status, save_routing_settings
-
 from services.wifi import (
-    get_wifi_settings,
-    get_wifi_status,
-    get_wifi_options,
-    get_wireless_interfaces,
-    get_wifi_clients,
-    validate_network as validate_wifi_network,
-    get_networks as get_wifi_networks,
-    render_hostapd_config,
-    save_wifi_settings,
-    apply_wifi_settings
+    get_wifi_settings, get_wifi_status, get_wifi_options, get_wireless_interfaces, get_wifi_clients,
+    validate_network as validate_wifi_network, get_networks as get_wifi_networks,
+    render_hostapd_config, save_wifi_settings, apply_wifi_settings
 )
-
 from services.wireguard import (
-    get_wireguard_status,
-    save_server as save_wireguard_server,
-    add_peer as add_wireguard_peer,
-    remove_peer as remove_wireguard_peer,
-    get_peer_config as get_wireguard_peer_config
+    get_wireguard_status, save_server as save_wireguard_server, add_peer as add_wireguard_peer,
+    remove_peer as remove_wireguard_peer, get_peer_config as get_wireguard_peer_config
 )
-
 from services.openvpn import (
-    get_openvpn_status,
-    save_server as save_openvpn_server,
-    add_client as add_openvpn_client,
-    revoke_client as revoke_openvpn_client,
-    get_client_config as get_openvpn_client_config
+    get_openvpn_status, save_server as save_openvpn_server, add_client as add_openvpn_client,
+    revoke_client as revoke_openvpn_client, get_client_config as get_openvpn_client_config
 )
-
 from services.vpn_profiles import (
-    get_profiles_status,
-    import_profile as import_vpn_profile,
-    delete_profile as delete_vpn_profile,
-    get_profile_for_edit as get_vpn_profile_for_edit,
-    update_profile as update_vpn_profile,
-    connect_profile as connect_vpn_profile,
-    disconnect_profile as disconnect_vpn_profile,
-    set_autostart as set_vpn_autostart,
-    set_full_tunnel as set_vpn_full_tunnel,
+    get_profiles_status, import_profile as import_vpn_profile, delete_profile as delete_vpn_profile,
+    get_profile_for_edit as get_vpn_profile_for_edit, update_profile as update_vpn_profile,
+    connect_profile as connect_vpn_profile, disconnect_profile as disconnect_vpn_profile,
+    set_autostart as set_vpn_autostart, set_full_tunnel as set_vpn_full_tunnel,
     set_kill_switch as set_vpn_kill_switch
 )
-
 from services.clients import get_client_list, block_device, unblock_device, ping_device, wake_device
-
 from services.dns import (
-    get_dns_settings,
-    get_dns_status,
-    get_dns_options,
-    validate_dns_settings,
-    render_dns_config,
-    save_dns_settings,
-    add_record as add_dns_record,
-    remove_record as remove_dns_record,
-    set_blocked_domains,
-    lookup as dns_lookup
+    get_dns_settings, get_dns_status, get_dns_options, validate_dns_settings, render_dns_config,
+    save_dns_settings, add_record as add_dns_record, remove_record as remove_dns_record,
+    set_blocked_domains, lookup as dns_lookup
 )
-
 from services.backup import (
-    create_backup,
-    encrypt_backup,
-    is_encrypted,
-    parse_backup,
-    inspect_backup,
-    restore_backup
+    create_backup, encrypt_backup, is_encrypted, parse_backup, inspect_backup, restore_backup
 )
-
 from services.modem import (
-    get_modem_data,
-    public_settings as modem_public_settings,
-    save_modem_settings,
-    unlock_sim,
-    set_pin_lock,
-    change_pin,
-    unblock_sim,
-    watch_sim,
-    switch_usb_mode,
-    choose_modem
+    get_modem_data, public_settings as modem_public_settings, save_modem_settings, unlock_sim,
+    set_pin_lock, change_pin, unblock_sim, watch_sim, switch_usb_mode, choose_modem
 )
-
 from services import transaction
 from services import setup_network
 from services import shell as web_shell
@@ -206,32 +98,16 @@ from services import internet_check
 from services import qr
 from services import routes as static_routes
 from services.update import (
-    read_version,
-    read_commit,
-    get_update_info,
-    check_for_update,
-    start_update,
-    set_channel,
+    read_version, read_commit, get_update_info, check_for_update, start_update, set_channel,
     get_update_status
 )
-
 from factory_reset import factory_reset
 from setup import is_setup_complete, get_setup_info, get_internet_check, complete_setup
-
 from security import (
-    load_secret_key,
-    SessionInterface,
-    is_https,
-    LOCALHOST,
-    csrf_token,
-    check_csrf,
-    login_retry_after,
-    record_login_failure,
-    record_login_success
+    load_secret_key, SessionInterface, is_https, LOCALHOST, csrf_token, check_csrf,
+    login_retry_after, record_login_failure, record_login_success
 )
-
 from services.logs import log_event, get_logs, get_sources as get_log_sources, clear_events
-
 from services.config import sync_boot
 from services import schema
 from services.traffic import get_traffic, get_history, get_interfaces as get_traffic_interfaces

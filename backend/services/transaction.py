@@ -24,14 +24,8 @@ import threading
 import time
 
 from services.config import (
-    load_running,
-    has_defaults,
-    save_running,
-    delete_running,
-    has_persistent,
-    save_persistent,
-    commit,
-    revert
+    load_running, has_defaults, save_running, delete_running, has_persistent, save_persistent,
+    commit, revert
 )
 
 from services.logs import log_event

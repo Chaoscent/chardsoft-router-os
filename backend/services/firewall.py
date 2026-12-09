@@ -5,11 +5,7 @@ import shlex
 import shutil
 
 from services.network import (
-    run,
-    run_command,
-    privileged,
-    get_wan_interface,
-    get_lan_interface_names
+    run, run_command, privileged, get_wan_interface, get_lan_interface_names
 )
 
 from services.config import load_defaults, has_defaults, load_running, load_system, save_system

@@ -7,15 +7,8 @@ import time
 from services.config import load_defaults, load_running
 from services import transaction
 from services.network import (
-    MAC_RE,
-    run,
-    run_command,
-    privileged,
-    unit_stays_active,
-    is_wan_interface,
-    is_lan_capable,
-    get_lan_interface_names,
-    effective_interface
+    MAC_RE, run, run_command, privileged, unit_stays_active, is_wan_interface, is_lan_capable,
+    get_lan_interface_names, effective_interface
 )
 
 # -------------------------------------------------------------------

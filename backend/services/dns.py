@@ -19,11 +19,7 @@ from services import transaction
 from services.network import unit_stays_active, get_lan_interface_names, effective_interface
 
 from services.dhcp import (
-    has_dnsmasq,
-    install_dnsmasq_config,
-    remove_dnsmasq_config,
-    restart_dnsmasq,
-    get_dhcp_settings,
+    has_dnsmasq, install_dnsmasq_config, remove_dnsmasq_config, restart_dnsmasq, get_dhcp_settings,
     is_dnsmasq_running
 )
 

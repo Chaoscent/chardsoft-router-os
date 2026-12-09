@@ -12,16 +12,8 @@ from services.config import load_defaults, load_running
 from services import transaction
 from services.network import run_command, privileged
 from services.vpn_common import (
-    which,
-    valid_name,
-    write_root_file,
-    unit_active,
-    start_unit,
-    stop_unit,
-    get_wan_interface,
-    get_lan_networks,
-    firewall_rules_for,
-    sync_firewall
+    which, valid_name, write_root_file, unit_active, start_unit, stop_unit, get_wan_interface,
+    get_lan_networks, firewall_rules_for, sync_firewall
 )
 
 from services.network import unit_stays_active
