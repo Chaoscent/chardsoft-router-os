@@ -18,12 +18,9 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
 <body>
-
 <div class="app">
-
     <!-- Menu bar: product, account -->
     <header class="menubar">
-
         <!-- Phones and narrow windows: opens the navigation. -->
         <button id="navToggle" class="menubar-button nav-toggle" type="button"
                 aria-label="Navigation" aria-controls="sidebar" aria-expanded="false">
@@ -44,7 +41,6 @@
 
         <!-- Notifications (notifications.js, services/notifications.py) -->
         <div class="notify-wrap">
-
             <button id="notifyToggle" class="menubar-button menubar-icon notify-toggle" type="button"
                     aria-label="Notifications" title="Notifications" aria-expanded="false" aria-controls="notifyPanel">
                 <span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/bell.svg') }})" aria-hidden="true"></span>
@@ -52,16 +48,13 @@
             </button>
 
             <div id="notifyPanel" class="notify-panel hidden" role="dialog" aria-label="Notifications">
-
                 <div class="notify-head">
                     <strong>Notifications</strong>
                     <a href="#/logs" class="notify-all">All events</a>
                 </div>
 
                 <ol id="notifyList" class="notify-list"></ol>
-
             </div>
-
         </div>
 
         <!-- Light / dark (header.js); shared with chardsoft.com. -->
@@ -74,13 +67,10 @@
         <button class="menubar-button signout" type="button" onclick="chardsoftLogout()" aria-label="Sign out">
             <span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/log-out.svg') }})" aria-hidden="true"></span><span>Sign out</span>
         </button>
-
     </header>
 
     <div class="app-body">
-
         <aside id="sidebar" class="sidebar" aria-label="Navigation">
-
             <nav>
             <div class="nav-group">Overview</div>
             <a href="#/dashboard" data-route="dashboard" data-group="overview"><span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/layout-grid.svg') }})" aria-hidden="true"></span><span>Dashboard</span></a>
@@ -110,18 +100,15 @@
                 <a href="https://chardsoft.com" target="_blank" rel="noopener">Chaoscent</a> ·
                 <a href="https://github.com/chaoscent/chardsoft-router-os" target="_blank" rel="noopener">GitHub</a>
             </footer>
-
         </aside>
 
         <!-- Phones: tapping outside the open navigation closes it. -->
         <div id="navBackdrop" class="nav-backdrop"></div>
 
         <main>
-
             <!-- Safe apply: unconfirmed changes (see apply.js) -->
 
             <div id="applyBanner" class="apply-banner hidden" role="alert">
-
                 <div class="apply-text">
                     <strong id="applyBannerTitle"></strong>
                     <span id="applyBannerCountdown"></span>
@@ -132,7 +119,6 @@
                     <button id="applyRevert" class="secondary-btn">Revert</button>
                     <button id="applyKeep" class="save-btn">Keep changes</button>
                 </div>
-
             </div>
 
             <div id="applyNotice" class="apply-notice hidden" role="status">
@@ -141,14 +127,11 @@
             </div>
 
             <div id="content"></div>
-
         </main>
-
     </div>
 
     <!-- Status bar: connection, traffic, ping, time, version -->
     <footer class="statusbar">
-
         <span class="status-item"><span id="headerStatus" class="status">--</span></span>
 
         <span class="status-item" title="Network">
@@ -180,17 +163,13 @@
         </span>
 
         <span class="status-item status-optional sidebar-version num">v{{ app_version }}</span>
-
     </footer>
-
 </div>
 
 <!-- Global Confirmation Modal -->
 
 <div id="confirmModal" class="modal-overlay hidden">
-
     <div class="modal">
-
         <div class="modal-header">
             <h2 id="modalTitle">Confirm changes</h2>
             <button id="modalClose" class="icon-btn">×</button>
@@ -211,9 +190,7 @@
                 Apply changes
             </button>
         </div>
-
     </div>
-
 </div>
 
 <!-- router.js adds this to the page scripts it loads (cache busting). -->
@@ -227,6 +204,5 @@
 <script src="{{ asset('js/modal.js') }}"></script>
 <script src="{{ asset('js/apply.js') }}"></script>
 <script src="{{ asset('js/router.js') }}"></script>
-
 </body>
 </html>

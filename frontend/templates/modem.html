@@ -1,5 +1,4 @@
 <section class="page">
-
     <div class="page-header">
         <h1>Modem</h1>
     </div>
@@ -9,7 +8,6 @@
     <!-- More than one modem: which one the router uses -->
 
     <div id="modemChoiceCard" class="card hidden">
-
         <span>Modem in use</span>
 
         <p class="setting-hint">Several modems are connected. Mobile data, SIM PIN, signal and all other settings on this page apply to the selected modem.</p>
@@ -26,13 +24,11 @@
         </div>
 
         <div id="modemChoiceStatus" class="setting-status"></div>
-
     </div>
 
     <!-- Received data is dropped (Quectel in MBIM mode) -->
 
     <div id="modemDataCard" class="card sim-pin-card hidden">
-
         <span>Mobile data receives nothing</span>
 
         <p id="modemDataInfo" class="setting-hint"></p>
@@ -42,19 +38,16 @@
         </div>
 
         <div id="modemDataStatus" class="setting-status"></div>
-
     </div>
 
     <!-- SIM PIN: only while the SIM asks for it -->
 
     <div id="simPinCard" class="card sim-pin-card hidden">
-
         <span id="simPinTitle">SIM PIN</span>
 
         <p id="simPinInfo" class="setting-hint"></p>
 
         <div id="simPinFields" class="settings-grid">
-
             <div class="setting-field">
                 <label for="simPinInput">PIN</label>
                 <input
@@ -74,13 +67,11 @@
                     <span>Unlock at every start</span>
                 </label>
             </div>
-
         </div>
 
         <!-- Blocked SIM: PUK and a new PIN -->
 
         <div id="simPukFields" class="settings-grid hidden">
-
             <div class="setting-field">
                 <label for="simPukInput">PUK</label>
                 <input
@@ -124,7 +115,6 @@
                     <span>Unlock at every start</span>
                 </label>
             </div>
-
         </div>
 
         <div class="setting-row">
@@ -133,11 +123,9 @@
         </div>
 
         <div id="simPinStatus" class="setting-status"></div>
-
     </div>
 
     <div class="card-grid">
-
         <div class="card">
             <span>Carrier</span>
             <div class="card-metric" id="carrier">--</div>
@@ -152,15 +140,12 @@
             <span>Signal</span>
             <div class="card-metric" id="signal">--%</div>
         </div>
-
     </div>
 
     <div class="card">
-
         <span>Signal quality</span>
 
         <div class="signal-grid">
-
             <div class="signal-box">
                 <label>RSRP</label>
                 <strong id="rsrp">--</strong>
@@ -175,17 +160,13 @@
                 <label>SINR</label>
                 <strong id="sinr">--</strong>
             </div>
-
         </div>
-
     </div>
 
     <div class="card">
-
         <span>Modem information</span>
 
         <div class="info-grid">
-
             <div class="info-row">
                 <label>Modem</label>
                 <strong id="modemName">--</strong>
@@ -215,19 +196,15 @@
                 <label>Addresses</label>
                 <strong id="mobileAddresses">--</strong>
             </div>
-
         </div>
-
     </div>
 
     <!-- Mobile data: the modem's internet connection -->
 
     <div class="card">
-
         <span>Mobile data</span>
 
         <div class="settings-grid">
-
             <div class="setting-field">
                 <label for="mobileEnabledInput">Mobile data</label>
                 <select id="mobileEnabledInput" class="setting-input">
@@ -254,11 +231,9 @@
                     <option value="true">On</option>
                 </select>
             </div>
-
         </div>
 
         <div class="settings-grid">
-
             <div class="setting-field">
                 <label for="mobileUsernameInput">Username</label>
                 <input
@@ -284,7 +259,6 @@
                 <label>Connection</label>
                 <div id="mobileConnection" class="setting-input setting-readonly">--</div>
             </div>
-
         </div>
 
         <p class="setting-hint">
@@ -299,19 +273,16 @@
         </div>
 
         <div id="mobileStatus" class="setting-status"></div>
-
     </div>
 
     <!-- SIM PIN on/off and change: while the SIM is unlocked -->
 
     <div id="simLockCard" class="card hidden">
-
         <span>SIM PIN</span>
 
         <p id="simLockInfo" class="setting-hint"></p>
 
         <div class="settings-grid">
-
             <div class="setting-field">
                 <label for="simLockPin">Current PIN</label>
                 <input
@@ -343,7 +314,6 @@
                     <span>Unlock at every start</span>
                 </label>
             </div>
-
         </div>
 
         <div class="setting-row">
@@ -352,13 +322,11 @@
         </div>
 
         <div id="simLockStatus" class="setting-status"></div>
-
     </div>
 
     <!-- Mobile data used, and the plan's monthly limit (/api/data-usage) -->
 
     <div id="dataLimitCard" class="card">
-
         <span>Data limit</span>
 
         <p class="setting-hint">
@@ -366,7 +334,6 @@
         </p>
 
         <div class="settings-grid">
-
             <div class="setting-field">
                 <label for="dataLimitInput">Data per period (GB)</label>
                 <input
@@ -402,7 +369,6 @@
                     <option value="true">Stop internet for devices</option>
                 </select>
             </div>
-
         </div>
 
         <p class="setting-hint">
@@ -416,7 +382,6 @@
         <div id="dataLimitStatus" class="setting-status"></div>
 
         <div class="settings-grid">
-
             <div class="setting-field">
                 <label>Used this period</label>
                 <div id="dataUsedNow" class="setting-input setting-readonly">--</div>
@@ -433,7 +398,6 @@
                     inputmode="decimal"
                     placeholder="What your carrier shows">
             </div>
-
         </div>
 
         <div class="setting-row">
@@ -442,14 +406,11 @@
         </div>
 
         <div id="dataUsedStatus" class="setting-status"></div>
-
     </div>
-
 
     <!-- The modem's satellite receiver (services/gnss.py) -->
 
     <div id="gnssCard" class="card">
-
         <span>GNSS (satellite position)</span>
 
         <p class="setting-hint">
@@ -467,7 +428,6 @@
         </div>
 
         <div class="info-grid gnss-figures">
-
             <div class="info-row">
                 <span>Position</span>
                 <strong id="gnssPosition">—</strong>
@@ -511,11 +471,9 @@
                 <span>Clock</span>
                 <strong id="gnssClock">—</strong>
             </div>
-
         </div>
 
         <div class="settings-grid">
-
             <div class="setting-field">
                 <label for="gnssEnabledInput">Receiver</label>
                 <select id="gnssEnabledInput" class="setting-input">
@@ -541,7 +499,6 @@
                     <option value="30">Keep 30 days</option>
                 </select>
             </div>
-
         </div>
 
         <p class="setting-hint">
@@ -562,13 +519,11 @@
         <!-- The detailed map on the router (services/maps.py) -->
 
         <div class="gnss-maps">
-
             <h3>Detailed map</h3>
 
             <p id="mapsInfo" class="setting-hint">--</p>
 
             <div class="settings-grid" id="mapsChoice">
-
                 <div class="setting-field">
                     <label for="mapsCountry">Country</label>
                     <select id="mapsCountry" class="setting-input"></select>
@@ -582,7 +537,6 @@
                         <option value="15">Everything: buildings, paths (largest)</option>
                     </select>
                 </div>
-
             </div>
 
             <p class="setting-hint">
@@ -598,9 +552,6 @@
             <div id="mapsStatus" class="setting-status" role="status"></div>
 
             <pre id="mapsLog" class="config-preview hidden"></pre>
-
         </div>
-
     </div>
-
 </section>

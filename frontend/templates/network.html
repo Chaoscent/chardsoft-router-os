@@ -1,18 +1,12 @@
 <section class="page">
-
     <div class="page-header">
-
         <h1>Network</h1>
-
     </div>
-
 
     <!-- Internet Status -->
 
     <div class="card-grid">
-
         <div class="card">
-
             <span>Internet</span>
 
             <h2
@@ -21,12 +15,9 @@
             >
                 --
             </h2>
-
         </div>
 
-
         <div class="card">
-
             <span>WAN interface</span>
 
             <h2
@@ -35,12 +26,9 @@
             >
                 --
             </h2>
-
         </div>
 
-
         <div class="card">
-
             <span>Connection</span>
 
             <h2
@@ -49,12 +37,9 @@
             >
                 --
             </h2>
-
         </div>
 
-
         <div class="card">
-
             <span>Default gateway</span>
 
             <h2
@@ -63,24 +48,17 @@
             >
                 --
             </h2>
-
         </div>
-
     </div>
-
-
 
     <!-- Interfaces -->
 
     <div id="interfaceContainer"></div>
 
-
     <!-- LAN bridge (br0): one network for Ethernet and Wi-Fi -->
 
     <div class="card interface-card lan-bridge-card">
-
         <div class="interface-header">
-
             <div>
                 <h2 class="interface-name">LAN</h2>
                 <p class="interface-type">One network for Ethernet and Wi-Fi (br0)</p>
@@ -93,11 +71,9 @@
                 </div>
                 <p id="lanBridgeInfo" class="role-info"></p>
             </div>
-
         </div>
 
         <div class="settings-grid lan-bridge-grid">
-
             <div class="setting-field">
                 <label for="lanIpInput">Router address</label>
                 <input id="lanIpInput" class="setting-input" type="text" autocomplete="off" spellcheck="false">
@@ -119,7 +95,6 @@
                 <input id="lanDns2Input" class="setting-input" type="text" placeholder="Optional"
                     autocomplete="off" spellcheck="false">
             </div>
-
         </div>
 
         <div class="setting-field lan-bridge-ports">
@@ -135,9 +110,7 @@
         <div class="interface-footer">
             <button id="lanBridgeApply" class="save-btn interface-save" type="button" disabled>Apply</button>
         </div>
-
     </div>
-
 
     <!-- Apply Confirmation -->
 
@@ -147,9 +120,7 @@
     >
 
         <div class="modal">
-
             <div class="modal-header">
-
                 <h2 id="networkModalTitle">
                     Apply network changes
                 </h2>
@@ -161,33 +132,24 @@
                 >
                     ×
                 </button>
-
             </div>
 
-
             <div class="modal-body">
-
                 <p id="networkModalIntro">
                     The following changes will be applied:
                 </p>
 
                 <div id="networkModalBody"></div>
 
-
                 <div class="modal-warning">
-
                     <strong>Warning</strong>
 
                     Applying incorrect network settings
                     may temporarily disconnect the router.
-
                 </div>
-
             </div>
 
-
             <div class="modal-actions">
-
                 <button
                     id="networkModalCancel"
                     class="secondary-btn"
@@ -196,7 +158,6 @@
                     Cancel
                 </button>
 
-
                 <button
                     id="networkModalConfirm"
                     class="save-btn"
@@ -204,56 +165,36 @@
                 >
                     Apply
                 </button>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
-
-
 
 <!-- ========================================================= -->
 <!-- Interface Card Template                                   -->
 <!-- ========================================================= -->
 
 <template id="interfaceTemplate">
-
     <div class="card interface-card">
-
-
         <div class="interface-header">
-
             <div>
-
                 <h2 class="interface-name"></h2>
 
                 <p class="interface-type"></p>
 
                 <p class="interface-mode"></p>
-
             </div>
-
         </div>
 
-
         <div class="settings-grid">
-
-
             <!-- Mode -->
 
             <div class="setting-field">
-
                 <label>
                     Mode
                 </label>
 
-
                 <div class="chardsoft-select">
-
-
                     <button
                         type="button"
                         class="chardsoft-select-trigger"
@@ -266,7 +207,6 @@
                         >
                             DHCP client
                         </span>
-
 
                         <span
                             class="chardsoft-select-chevron"
@@ -287,13 +227,9 @@
                                 <polyline
                                     points="6 9 12 15 18 9"
                                 ></polyline>
-
                             </svg>
-
                         </span>
-
                     </button>
-
 
                     <div
                         class="chardsoft-select-menu"
@@ -314,9 +250,7 @@
                             <span class="chardsoft-select-check">
                                 ✓
                             </span>
-
                         </button>
-
 
                         <button
                             type="button"
@@ -332,11 +266,8 @@
                             <span class="chardsoft-select-check">
                                 ✓
                             </span>
-
                         </button>
-
                     </div>
-
 
                     <!--
                         Hidden native select.
@@ -358,19 +289,13 @@
                         <option value="Static">
                             Static
                         </option>
-
                     </select>
-
                 </div>
-
             </div>
-
-
 
             <!-- IP -->
 
             <div class="setting-field">
-
                 <label>
                     IP address
                 </label>
@@ -380,15 +305,11 @@
                     type="text"
                     autocomplete="off"
                 >
-
             </div>
-
-
 
             <!-- Subnet -->
 
             <div class="setting-field">
-
                 <label>
                     Subnet mask
                 </label>
@@ -398,15 +319,11 @@
                     type="text"
                     autocomplete="off"
                 >
-
             </div>
-
-
 
             <!-- Gateway -->
 
             <div class="setting-field">
-
                 <label>
                     Gateway
                 </label>
@@ -416,15 +333,11 @@
                     type="text"
                     autocomplete="off"
                 >
-
             </div>
-
-
 
             <!-- DNS -->
 
             <div class="setting-field">
-
                 <label>
                     Primary DNS
                 </label>
@@ -434,15 +347,11 @@
                     type="text"
                     autocomplete="off"
                 >
-
             </div>
-
-
 
             <!-- Secondary DNS (optional): used when the primary does not answer -->
 
             <div class="setting-field">
-
                 <label>
                     Secondary DNS
                 </label>
@@ -453,17 +362,12 @@
                     placeholder="Optional"
                     autocomplete="off"
                 >
-
             </div>
-
         </div>
-
-
 
         <!-- Apply -->
 
         <div class="interface-footer">
-
             <button
                 class="save-btn interface-save"
                 type="button"
@@ -471,9 +375,6 @@
             >
                 Apply
             </button>
-
         </div>
-
     </div>
-
 </template>

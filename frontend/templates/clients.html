@@ -1,5 +1,4 @@
 <section class="page">
-
     <div class="page-header">
         <h1>Clients</h1>
 
@@ -11,11 +10,8 @@
     </div>
 
     <div class="clients-layout">
-
         <div class="card">
-
             <div class="settings-grid client-filters">
-
                 <div class="setting-field">
                     <label for="clientSearchInput">Search</label>
                     <input id="clientSearchInput" class="setting-input" type="search"
@@ -44,14 +40,11 @@
                         <option value="interface">Interface</option>
                     </select>
                 </div>
-
             </div>
 
             <!-- Scrolls sideways on narrow screens, not the whole page. -->
             <div class="table-scroll">
-
                 <table class="client-table">
-
                     <thead>
                         <tr>
                             <th>Device</th>
@@ -63,30 +56,23 @@
                     </thead>
 
                     <tbody id="clientTable"></tbody>
-
                 </table>
-
             </div>
 
             <p id="clientCount" class="setting-hint client-count"></p>
-
         </div>
 
         <aside id="clientInspector" class="client-inspector">
-
             <div class="inspector-header">
-
                 <div>
                     <h2 id="inspectorName">No client selected</h2>
                     <p id="inspectorIP">Select a device</p>
                 </div>
 
                 <button id="closeInspector" class="icon-btn">×</button>
-
             </div>
 
             <div class="inspector-body">
-
                 <div class="info-row">
                     <span>MAC</span>
                     <strong id="inspectorMAC">—</strong>
@@ -138,7 +124,6 @@
                     <span>Website log</span>
                     <strong id="inspectorWebLog">—</strong>
                 </div>
-
             </div>
 
             <div id="inspectorYou" class="inspector-warning hidden">
@@ -146,9 +131,7 @@
             </div>
 
             <div class="inspector-actions">
-
                 <div class="inspector-tools">
-
                     <button id="pingDevice" class="action-btn compact">
                         Ping
                     </button>
@@ -164,7 +147,6 @@
                     <button id="copyMac" class="action-btn compact">
                         Copy MAC
                     </button>
-
                 </div>
 
                 <div id="inspectorResult" class="inspector-result hidden"></div>
@@ -178,7 +160,6 @@
                 </button>
 
                 <div class="inspector-pair">
-
                     <button id="pauseDevice" class="action-btn">
                         Pause internet
                     </button>
@@ -186,11 +167,9 @@
                     <button id="scheduleDevice" class="action-btn">
                         Offline times
                     </button>
-
                 </div>
 
                 <div class="inspector-pair">
-
                     <button id="speedDevice" class="action-btn">
                         Speed limit
                     </button>
@@ -198,33 +177,24 @@
                     <button id="webLogButton" class="action-btn">
                         Website log
                     </button>
-
                 </div>
 
                 <button id="blockDevice" class="action-btn danger">
                     Block device
                 </button>
-
             </div>
-
         </aside>
-
     </div>
-
 </section>
 
 <!-- Offline times (services/internet_time.py) -->
 
 <div id="scheduleModal" class="modal-overlay hidden">
-
     <div class="modal schedule-modal">
-
         <div class="modal-header">
-
             <h2 id="scheduleTitle">Offline times</h2>
 
             <button id="closeScheduleModal" class="icon-btn" type="button">×</button>
-
         </div>
 
         <p class="modal-subtitle">
@@ -232,7 +202,6 @@
         </p>
 
         <div class="modal-body">
-
             <div id="scheduleList" class="schedule-list"></div>
 
             <div class="schedule-add">
@@ -241,11 +210,9 @@
             </div>
 
             <div id="scheduleStatus" class="setting-status" role="status"></div>
-
         </div>
 
         <div class="modal-actions">
-
             <button id="cancelScheduleBtn" class="secondary-btn" type="button">
                 Cancel
             </button>
@@ -253,25 +220,18 @@
             <button id="saveScheduleBtn" class="save-btn" type="button">
                 Save
             </button>
-
         </div>
-
     </div>
-
 </div>
 
 <!-- Speed limit of one device (services/rate_limit.py) -->
 
 <div id="speedModal" class="modal-overlay hidden">
-
     <div class="modal">
-
         <div class="modal-header">
-
             <h2 id="speedTitle">Speed limit</h2>
 
             <button id="closeSpeedModal" class="icon-btn" type="button">×</button>
-
         </div>
 
         <p class="modal-subtitle">
@@ -279,9 +239,7 @@
         </p>
 
         <div class="modal-body">
-
             <div class="pause-choices" role="radiogroup" aria-label="Speed limit">
-
                 <label class="pause-choice">
                     <input type="radio" name="speedMode" value="default">
                     <span id="speedDefaultChoice">Use the default</span>
@@ -301,20 +259,16 @@
                     <input type="radio" name="speedMode" value="none">
                     <span>No limit</span>
                 </label>
-
             </div>
 
             <div id="speedGroupField" class="speed-fields hidden">
-
                 <div class="setting-field">
                     <label for="speedGroupInput">Group</label>
                     <select id="speedGroupInput" class="setting-input"></select>
                 </div>
-
             </div>
 
             <div id="speedOwnFields" class="speed-fields hidden">
-
                 <div class="setting-field">
                     <label for="speedDown">Download</label>
                     <div class="speed-input">
@@ -332,15 +286,12 @@
                         <span>Mbit/s</span>
                     </div>
                 </div>
-
             </div>
 
             <div id="speedStatus" class="setting-status" role="status"></div>
-
         </div>
 
         <div class="modal-actions">
-
             <button id="cancelSpeedBtn" class="secondary-btn" type="button">
                 Cancel
             </button>
@@ -348,25 +299,18 @@
             <button id="saveSpeedBtn" class="save-btn" type="button">
                 Save
             </button>
-
         </div>
-
     </div>
-
 </div>
 
 <!-- Speed limit groups (services/rate_limit.py) -->
 
 <div id="speedDefaultsModal" class="modal-overlay hidden">
-
     <div class="modal speed-groups-modal">
-
         <div class="modal-header">
-
             <h2>Speed limit groups</h2>
 
             <button id="closeSpeedDefaultsModal" class="icon-btn" type="button">×</button>
-
         </div>
 
         <p class="modal-subtitle">
@@ -374,7 +318,6 @@
         </p>
 
         <div class="modal-body">
-
             <div class="speed-group-head" aria-hidden="true">
                 <span>Group</span>
                 <span>Download</span>
@@ -392,11 +335,9 @@
             </div>
 
             <div id="speedDefaultsStatus" class="setting-status" role="status"></div>
-
         </div>
 
         <div class="modal-actions">
-
             <button id="cancelSpeedDefaultsBtn" class="secondary-btn" type="button">
                 Cancel
             </button>
@@ -404,25 +345,18 @@
             <button id="saveSpeedDefaultsBtn" class="save-btn" type="button">
                 Save
             </button>
-
         </div>
-
     </div>
-
 </div>
 
 <!-- Rename Device Modal -->
 
 <div id="renameModal" class="modal-overlay hidden">
-
     <div class="modal">
-
         <div class="modal-header">
-
             <h2>Rename device</h2>
 
             <button id="closeRenameModal" class="icon-btn">×</button>
-
         </div>
 
         <p class="modal-subtitle">
@@ -430,7 +364,6 @@
         </p>
 
         <div class="modal-body">
-
             <input
                 id="renameInput"
                 class="setting-input"
@@ -438,11 +371,9 @@
                 placeholder="Office Gateway"
                 maxlength="32"
                 autocomplete="off">
-
         </div>
 
         <div class="modal-actions">
-
             <button id="cancelRenameBtn" class="secondary-btn">
                 Cancel
             </button>
@@ -450,25 +381,18 @@
             <button id="saveRenameBtn" class="save-btn">
                 Save
             </button>
-
         </div>
-
     </div>
-
 </div>
 
 <!-- Reserve DHCP IP Modal -->
 
 <div id="reserveModal" class="modal-overlay hidden">
-
     <div class="modal">
-
         <div class="modal-header">
-
             <h2 id="reserveTitle">Reserve DHCP IP</h2>
 
             <button id="closeReserveModal" class="icon-btn">×</button>
-
         </div>
 
         <p id="reserveSubtitle" class="modal-subtitle">
@@ -476,7 +400,6 @@
         </p>
 
         <div class="modal-body">
-
             <div class="setting-field">
                 <label for="reserveIpField">IP address</label>
                 <input
@@ -500,11 +423,9 @@
             </div>
 
             <p id="reserveStatus" class="setting-status"></p>
-
         </div>
 
         <div class="modal-actions">
-
             <button id="removeReserveBtn" class="secondary-btn danger-text hidden">
                 Remove
             </button>
@@ -516,9 +437,6 @@
             <button id="saveReserveBtn" class="save-btn">
                 Reserve
             </button>
-
         </div>
-
     </div>
-
 </div>

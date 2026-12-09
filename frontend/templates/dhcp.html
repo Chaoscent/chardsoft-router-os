@@ -1,16 +1,11 @@
 <section class="page">
-
     <div class="page-header">
-
         <h1>DHCP</h1>
-
     </div>
-
 
     <!-- Status -->
 
     <div class="card-grid status-cards">
-
         <div class="card">
             <span>DHCP serves</span>
             <h2 id="dhcpServerState">--</h2>
@@ -30,17 +25,12 @@
             <span>Router address</span>
             <h2 id="dhcpRouterIP">--</h2>
         </div>
-
     </div>
 
-
     <div class="settings-sections">
-
-
         <!-- Server Settings -->
 
         <div class="card">
-
             <span>Server settings</span>
 
             <p class="setting-hint">
@@ -48,7 +38,6 @@
             </p>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="dhcpInterfaceInput">Interface</label>
                     <select id="dhcpInterfaceInput" class="setting-input"></select>
@@ -71,11 +60,9 @@
                         <option value="7d">7 days</option>
                     </select>
                 </div>
-
             </div>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="dhcpRangeStartInput">Range start</label>
                     <input
@@ -108,11 +95,9 @@
                         autocomplete="off"
                         spellcheck="false">
                 </div>
-
             </div>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="dhcpDns1Input">Primary DNS</label>
                     <input
@@ -145,11 +130,9 @@
                         autocomplete="off"
                         spellcheck="false">
                 </div>
-
             </div>
 
             <div class="setting-row">
-
                 <button id="dhcpPreview" class="secondary-btn">
                     Preview config
                 </button>
@@ -157,26 +140,20 @@
                 <button id="dhcpSave" class="save-btn">
                     Save &amp; apply
                 </button>
-
             </div>
 
             <div id="dhcpStatus" class="setting-status"></div>
 
             <pre id="dhcpConfigPreview" class="config-preview hidden"></pre>
-
         </div>
-
 
         <!-- Static Leases -->
 
         <div class="card">
-
             <span>Static leases</span>
 
             <div class="table-scroll">
-
                 <table class="client-table data-table">
-
                     <thead>
                         <tr>
                             <th>MAC</th>
@@ -187,13 +164,10 @@
                     </thead>
 
                     <tbody id="dhcpReservationTable"></tbody>
-
                 </table>
-
             </div>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="reserveMacInput">MAC address</label>
                     <input
@@ -226,32 +200,24 @@
                         autocomplete="off"
                         spellcheck="false">
                 </div>
-
             </div>
 
             <div class="setting-row">
-
                 <button id="dhcpAddReservation" class="save-btn">
                     Add static lease
                 </button>
-
             </div>
 
             <div id="reservationStatus" class="setting-status"></div>
-
         </div>
-
 
         <!-- Active Leases -->
 
         <div class="card">
-
             <span>Active leases</span>
 
             <div class="table-scroll">
-
                 <table class="client-table data-table">
-
                     <thead>
                         <tr>
                             <th>Device</th>
@@ -263,14 +229,8 @@
                     </thead>
 
                     <tbody id="dhcpLeaseTable"></tbody>
-
                 </table>
-
             </div>
-
         </div>
-
-
     </div>
-
 </section>

@@ -1,11 +1,7 @@
 <section class="page shell-page">
-
     <div class="page-header">
-
         <h1>Shell</h1>
-
     </div>
-
 
     <!-- Why the shell cannot be opened (off, WAN side, phone). -->
 
@@ -15,11 +11,9 @@
         <a id="shellNoticeLink" href="#/system" class="secondary-btn hidden">Open the System page</a>
     </div>
 
-
     <!-- Password before every session. -->
 
     <div id="shellUnlock" class="card shell-unlock hidden">
-
         <span>Open a shell</span>
 
         <p class="setting-hint">
@@ -27,7 +21,6 @@
         </p>
 
         <div class="setting-row">
-
             <input
                 id="shellPasswordInput"
                 class="setting-input"
@@ -36,7 +29,6 @@
                 placeholder="Your password">
 
             <button id="shellOpen" class="save-btn">Open shell</button>
-
         </div>
 
         <p id="shellUnencrypted" class="modal-warning hidden">
@@ -44,21 +36,16 @@
         </p>
 
         <div id="shellUnlockStatus" class="setting-status"></div>
-
     </div>
-
 
     <!-- The terminal. -->
 
     <div id="shellTerminalCard" class="card shell-terminal-card hidden">
-
         <div class="shell-toolbar">
             <span id="shellState" class="shell-state">Connecting...</span>
             <button id="shellClose" class="secondary-btn">Disconnect</button>
         </div>
 
         <div id="shellTerminal" class="shell-terminal"></div>
-
     </div>
-
 </section>

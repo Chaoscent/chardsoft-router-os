@@ -1,16 +1,11 @@
 <section class="page">
-
     <div class="page-header">
-
         <h1>WiFi</h1>
-
     </div>
-
 
     <!-- Status -->
 
     <div class="card-grid status-cards">
-
         <div class="card">
             <span>Access point</span>
             <h2 id="wifiState">--</h2>
@@ -32,17 +27,12 @@
                 <h2 id="wifiClientCount">--</h2>
             </div>
         </a>
-
     </div>
 
-
     <div class="settings-sections">
-
-
         <!-- Network -->
 
         <div class="card">
-
             <span>Wireless network</span>
 
             <p class="setting-hint wifi-radio-hint">
@@ -50,7 +40,6 @@
             </p>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="wifiInterfaceInput">Radio</label>
                     <select id="wifiInterfaceInput" class="setting-input"></select>
@@ -71,11 +60,9 @@
                         <option value="true">Hidden</option>
                     </select>
                 </div>
-
             </div>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="wifiSsidInput">Network name (SSID)</label>
                     <input
@@ -117,13 +104,11 @@
                         </button>
                     </div>
                 </div>
-
             </div>
 
             <!-- The router's address on the access point interface. -->
 
             <div class="settings-grid wifi-address-grid">
-
                 <div class="setting-field">
                     <label for="wifiAddressInput">
                         Router address (<span id="wifiAddressInterface">wlan0</span>)
@@ -153,18 +138,14 @@
                     <label>Wi-Fi client network</label>
                     <div id="wifiNetworkInfo" class="setting-input setting-readonly">--</div>
                 </div>
-
             </div>
 
             <p id="wifiAddressHint" class="setting-hint wifi-address-hint"></p>
-
         </div>
-
 
         <!-- Guest network: a second network on the same radio -->
 
         <div class="card" id="wifiGuestCard">
-
             <span>Guest network</span>
 
             <p class="setting-hint">
@@ -174,7 +155,6 @@
             <p id="wifiGuestUnsupported" class="inspector-warning hidden"></p>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="wifiGuestEnabledInput">Guest network</label>
                     <select id="wifiGuestEnabledInput" class="setting-input">
@@ -204,11 +184,9 @@
                         <option value="open">Open (no password)</option>
                     </select>
                 </div>
-
             </div>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="wifiGuestPasswordInput">Password</label>
                     <div class="password-field">
@@ -248,7 +226,6 @@
                         step="1"
                         placeholder="24">
                 </div>
-
             </div>
 
             <div class="setting-row">
@@ -256,18 +233,14 @@
             </div>
 
             <p class="setting-hint">Saved with the main network (Save &amp; apply).</p>
-
         </div>
-
 
         <!-- Radio -->
 
         <div class="card">
-
             <span>Radio</span>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="wifiBandInput">Band</label>
                     <select id="wifiBandInput" class="setting-input">
@@ -307,11 +280,9 @@
                         <option value="true">On</option>
                     </select>
                 </div>
-
             </div>
 
             <div class="setting-row">
-
                 <button id="wifiQr" class="secondary-btn" type="button">
                     Show QR code
                 </button>
@@ -323,26 +294,20 @@
                 <button id="wifiSave" class="save-btn">
                     Save &amp; apply
                 </button>
-
             </div>
 
             <div id="wifiStatus" class="setting-status"></div>
 
             <pre id="wifiConfigPreview" class="config-preview hidden"></pre>
-
         </div>
-
 
         <!-- Clients -->
 
         <div class="card">
-
             <span>Connected clients</span>
 
             <div class="table-scroll">
-
                 <table class="client-table data-table">
-
                     <thead>
                         <tr>
                             <th>Device</th>
@@ -355,14 +320,8 @@
                     </thead>
 
                     <tbody id="wifiClientTable"></tbody>
-
                 </table>
-
             </div>
-
         </div>
-
-
     </div>
-
 </section>

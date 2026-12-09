@@ -19,9 +19,7 @@
 </head>
 
 <body class="setup-body">
-
 <main class="setup">
-
     <header class="setup-header">
         <h1>Chardsoft Router OS</h1>
         <p>Basic setup takes about a minute.</p>
@@ -35,11 +33,9 @@
     </ol>
 
     <section class="card setup-card">
-
         <!-- Step 1: admin account -->
 
         <div class="setup-step" data-step="1">
-
             <h2>Create your admin account</h2>
 
             <p class="setup-hint">
@@ -66,17 +62,14 @@
                 <input id="setupPasswordConfirm" class="setting-input" type="password"
                        autocomplete="new-password">
             </div>
-
         </div>
 
         <!-- Step 2: Wi-Fi -->
 
         <div class="setup-step hidden" data-step="2">
-
             <h2>Wi-Fi network</h2>
 
             <div id="setupWifiForm">
-
                 <p class="setup-hint">
                     The network your devices connect to. All settings can be changed later on the WiFi page.
                 </p>
@@ -87,7 +80,6 @@
                 </label>
 
                 <div id="setupWifiFields">
-
                     <div class="setup-field">
                         <label for="setupCountry">Country</label>
                         <select id="setupCountry" class="setting-input"></select>
@@ -108,21 +100,17 @@
                             <button type="button" class="secondary-btn setup-show" data-for="setupWifiPassword">Show</button>
                         </div>
                     </div>
-
                 </div>
-
             </div>
 
             <p id="setupNoWifi" class="setup-hint hidden">
                 No Wi-Fi radio found. Wi-Fi can be set up later on the WiFi page.
             </p>
-
         </div>
 
         <!-- Step 3: internet check (only reads, never blocks) -->
 
         <div class="setup-step hidden" data-step="3">
-
             <h2>Internet connection</h2>
 
             <p class="setup-hint">
@@ -134,31 +122,26 @@
             <p id="setupInternetMessage" class="setup-hint"></p>
 
             <button id="setupInternetRecheck" type="button" class="secondary-btn">Check again</button>
-
         </div>
 
         <!-- Step 4: review -->
 
         <div class="setup-step hidden" data-step="4">
-
             <h2>Ready to go</h2>
 
             <div id="setupSummary" class="setup-summary"></div>
 
             <p id="setupReconnect" class="setup-hint hidden"></p>
-
         </div>
 
         <!-- Done -->
 
         <div class="setup-step hidden" data-step="done">
-
             <h2>Your router is ready</h2>
 
             <p id="setupDoneText" class="setup-hint"></p>
 
             <a href="/" class="save-btn setup-open">Open the dashboard</a>
-
         </div>
 
         <div id="setupError" class="setup-error hidden" role="alert"></div>
@@ -167,14 +150,11 @@
             <button id="setupBack" type="button" class="secondary-btn">Back</button>
             <button id="setupNext" type="button" class="save-btn">Next</button>
         </div>
-
     </section>
-
 </main>
 
 <script src="{{ asset('js/csrf.js') }}"></script>
 <script src="{{ asset('js/select.js') }}"></script>
 <script src="{{ asset('js/setup.js') }}"></script>
-
 </body>
 </html>

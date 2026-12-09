@@ -1,5 +1,4 @@
 <section class="page">
-
     <div class="page-header">
         <h1>Tools</h1>
     </div>
@@ -7,7 +6,6 @@
     <!-- One test at a time, run by the router (services/net_tools.py) -->
 
     <div class="card">
-
         <span>Test from the router</span>
 
         <div class="tool-tabs" role="group" aria-label="Tool">
@@ -22,7 +20,6 @@
         <p id="toolHint" class="setting-hint"></p>
 
         <div class="settings-grid">
-
             <div class="setting-field">
                 <label for="toolTarget">Address or name</label>
                 <input
@@ -70,7 +67,6 @@
                     <option value="">Automatic (normal route)</option>
                 </select>
             </div>
-
         </div>
 
         <div class="tool-quick" id="toolQuick"></div>
@@ -78,14 +74,11 @@
         <div class="setting-row">
             <button id="toolRun" class="save-btn" type="button">Run</button>
         </div>
-
     </div>
-
 
     <!-- The router as the iperf3 server for one test from a device -->
 
     <div class="card" id="speedServerCard">
-
         <span>Speed test from a device</span>
 
         <p class="setting-hint">
@@ -104,14 +97,11 @@
         <div class="setting-row">
             <button id="speedServerButton" class="save-btn" type="button">Start server</button>
         </div>
-
     </div>
-
 
     <!-- Packet capture into a .pcap file for Wireshark (services/capture.py) -->
 
     <div class="card" id="captureCard">
-
         <span>Packet capture</span>
 
         <p class="setting-hint">
@@ -119,7 +109,6 @@
         </p>
 
         <div class="settings-grid">
-
             <div class="setting-field">
                 <label for="captureInterface">Interface</label>
                 <select id="captureInterface" class="setting-input"></select>
@@ -170,7 +159,6 @@
                     <option value="arp">ARP</option>
                 </select>
             </div>
-
         </div>
 
         <details class="tool-raw">
@@ -196,12 +184,9 @@
         </div>
 
         <div id="captureStatus" class="setting-status"></div>
-
     </div>
 
-
     <div class="card hidden" id="toolResultCard">
-
         <span id="toolResultTitle">Result</span>
 
         <div class="tool-verdict">
@@ -215,7 +200,5 @@
             <summary>Raw output</summary>
             <pre id="toolRaw"></pre>
         </details>
-
     </div>
-
 </section>

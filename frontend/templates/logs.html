@@ -1,21 +1,13 @@
 <section class="page">
-
     <div class="page-header">
-
         <h1>Logs</h1>
-
     </div>
 
-
     <div class="settings-sections">
-
-
         <!-- Filters -->
 
         <div class="card">
-
             <div class="settings-grid logs-filters">
-
                 <div class="setting-field">
                     <label for="logSourceInput">Source</label>
                     <select id="logSourceInput" class="setting-input">
@@ -52,11 +44,9 @@
                         autocomplete="off"
                         spellcheck="false">
                 </div>
-
             </div>
 
             <div class="setting-row">
-
                 <button id="logRefresh" class="secondary-btn">
                     Refresh
                 </button>
@@ -72,22 +62,16 @@
                 <button id="logClear" class="secondary-btn danger-text">
                     Clear router events
                 </button>
-
             </div>
 
             <div id="logStatus" class="setting-status"></div>
-
         </div>
-
 
         <!-- Entries -->
 
         <div class="card">
-
             <div class="table-scroll">
-
                 <table class="client-table data-table log-table">
-
                     <thead>
                         <tr>
                             <th>Time</th>
@@ -98,18 +82,13 @@
                     </thead>
 
                     <tbody id="logTable"></tbody>
-
                 </table>
-
             </div>
-
         </div>
-
 
         <!-- Website log (services/weblog.py) -->
 
         <div class="card" id="webLogCard">
-
             <span>Website log</span>
 
             <p class="setting-hint">
@@ -129,7 +108,6 @@
             <div id="webLogStatus" class="setting-status"></div>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="webLogRetention">Keep for</label>
                     <select id="webLogRetention" class="setting-input">
@@ -148,7 +126,6 @@
                         <option value="daily">Daily summary (domain and count per day)</option>
                     </select>
                 </div>
-
             </div>
 
             <div class="setting-field config-field">
@@ -169,9 +146,7 @@
             </div>
 
             <div id="webLogViewer" class="hidden">
-
                 <div class="settings-grid">
-
                     <div class="setting-field">
                         <label for="webLogDevice">Device</label>
                         <select id="webLogDevice" class="setting-input"></select>
@@ -182,7 +157,6 @@
                         <input id="webLogSearch" class="setting-input" type="search"
                             placeholder="Domain" autocomplete="off" spellcheck="false">
                     </div>
-
                 </div>
 
                 <div class="table-scroll">
@@ -206,12 +180,7 @@
                 </div>
 
                 <div id="webLogViewStatus" class="setting-status"></div>
-
             </div>
-
         </div>
-
-
     </div>
-
 </section>

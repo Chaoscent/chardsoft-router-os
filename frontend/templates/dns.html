@@ -1,16 +1,11 @@
 <section class="page">
-
     <div class="page-header">
-
         <h1>DNS</h1>
-
     </div>
-
 
     <!-- Status -->
 
     <div class="card-grid status-cards">
-
         <div class="card">
             <span>DNS server</span>
             <h2 id="dnsState">--</h2>
@@ -30,21 +25,15 @@
             <span>Local records</span>
             <h2 id="dnsRecordCount">--</h2>
         </div>
-
     </div>
 
-
     <div class="settings-sections">
-
-
         <!-- Server -->
 
         <div class="card">
-
             <span>DNS server</span>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="dnsEnabledInput">DNS server</label>
                     <select id="dnsEnabledInput" class="setting-input">
@@ -68,11 +57,9 @@
                         <option value="10000">Maximum (10000)</option>
                     </select>
                 </div>
-
             </div>
 
             <div id="dnsCustomServers" class="settings-grid hidden">
-
                 <div class="setting-field">
                     <label for="dnsServer1Input">Primary server</label>
                     <input id="dnsServer1Input" class="setting-input" type="text"
@@ -85,11 +72,9 @@
                     <input id="dnsServer2Input" class="setting-input" type="text"
                         placeholder="Optional" autocomplete="off" spellcheck="false">
                 </div>
-
             </div>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="dnsKeepLocalInput">Local names</label>
                     <select id="dnsKeepLocalInput" class="setting-input">
@@ -110,7 +95,6 @@
                     <label>Query logging</label>
                     <p class="setting-hint">Per device, with retention limits: Logs → Website log.</p>
                 </div>
-
             </div>
 
             <div class="setting-field config-field">
@@ -125,7 +109,6 @@
             </p>
 
             <div class="setting-row">
-
                 <button id="dnsPreview" class="secondary-btn">
                     Preview config
                 </button>
@@ -133,26 +116,20 @@
                 <button id="dnsSave" class="save-btn">
                     Save &amp; apply
                 </button>
-
             </div>
 
             <div id="dnsStatus" class="setting-status"></div>
 
             <pre id="dnsConfigPreview" class="config-preview hidden"></pre>
-
         </div>
-
 
         <!-- Local records -->
 
         <div class="card">
-
             <span>Local records</span>
 
             <div class="table-scroll">
-
                 <table class="client-table data-table">
-
                     <thead>
                         <tr>
                             <th>Name</th>
@@ -162,13 +139,10 @@
                     </thead>
 
                     <tbody id="dnsRecordTable"></tbody>
-
                 </table>
-
             </div>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="dnsRecordNameInput">Name</label>
                     <input id="dnsRecordNameInput" class="setting-input" type="text"
@@ -180,7 +154,6 @@
                     <input id="dnsRecordIpInput" class="setting-input" type="text"
                         placeholder="IPv4 or IPv6" autocomplete="off" spellcheck="false">
                 </div>
-
             </div>
 
             <div class="setting-row">
@@ -188,14 +161,11 @@
             </div>
 
             <div id="dnsRecordStatus" class="setting-status"></div>
-
         </div>
-
 
         <!-- Blocked domains -->
 
         <div class="card">
-
             <span>Blocked domains</span>
 
             <div class="setting-field config-field">
@@ -212,14 +182,11 @@
             </div>
 
             <div id="dnsBlockedStatus" class="setting-status"></div>
-
         </div>
-
 
         <!-- Lookup -->
 
         <div class="card">
-
             <span>DNS lookup</span>
 
             <p class="setting-hint">
@@ -227,7 +194,6 @@
             </p>
 
             <div class="settings-grid">
-
                 <div class="setting-field">
                     <label for="dnsLookupNameInput">Domain</label>
                     <input id="dnsLookupNameInput" class="setting-input" type="text"
@@ -245,7 +211,6 @@
                         <option value="NS">NS</option>
                     </select>
                 </div>
-
             </div>
 
             <div class="setting-row">
@@ -253,10 +218,6 @@
             </div>
 
             <pre id="dnsLookupResult" class="config-preview hidden"></pre>
-
         </div>
-
-
     </div>
-
 </section>

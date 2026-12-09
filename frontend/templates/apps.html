@@ -1,16 +1,11 @@
 <section class="page">
-
     <div class="page-header">
-
         <h1>Apps</h1>
-
     </div>
-
 
     <!-- Status -->
 
     <div class="card-grid status-cards">
-
         <div class="card">
             <span>Apps Addon</span>
             <h2 id="appsAddonState">--</h2>
@@ -30,16 +25,12 @@
             <span>Running</span>
             <h2 id="appsRunningCount">--</h2>
         </div>
-
     </div>
 
-
     <div class="settings-sections">
-
         <!-- No addon yet -->
 
         <div id="appsAddon" class="card hidden">
-
             <span>Apps Addon</span>
 
             <p class="setting-hint">
@@ -51,28 +42,22 @@
             </div>
 
             <div id="appsAddonStatus" class="setting-status"></div>
-
         </div>
-
 
         <!-- Docker stopped, App Manager errors -->
 
         <div id="appsNotice" class="modem-notice hidden" role="status"></div>
 
-
         <!-- Catalog -->
 
         <div id="appsCatalog" class="hidden">
-
             <div id="appsGrid" class="apps-grid"></div>
 
             <p id="appsNamesHint" class="setting-hint apps-names-hint"></p>
 
-
             <!-- The admin's own app: an image, or a compose file -->
 
             <div id="appsCustom" class="card apps-custom">
-
                 <span>Add your own app</span>
 
                 <p class="setting-hint">
@@ -85,7 +70,6 @@
                 </div>
 
                 <div class="settings-grid">
-
                     <div class="setting-field">
                         <label for="customName">Name</label>
                         <input id="customName" class="setting-input" maxlength="60" autocomplete="off" placeholder="e.g. Home Assistant">
@@ -95,11 +79,9 @@
                         <label>Address</label>
                         <div id="customAddress" class="setting-input setting-readonly">--</div>
                     </div>
-
                 </div>
 
                 <div id="customForm" class="settings-grid">
-
                     <div class="setting-field">
                         <label for="customImage">Image</label>
                         <input id="customImage" class="setting-input" autocomplete="off" spellcheck="false"
@@ -123,11 +105,9 @@
                         <textarea id="customEnv" class="setting-textarea" rows="3" spellcheck="false"
                                   placeholder="PUID=1000"></textarea>
                     </div>
-
                 </div>
 
                 <div id="customCompose" class="hidden">
-
                     <div class="setting-field">
                         <label for="customComposeText">Compose file</label>
                         <textarea id="customComposeText" class="setting-textarea apps-compose" rows="12" spellcheck="false"
@@ -135,7 +115,6 @@
                     </div>
 
                     <div class="settings-grid">
-
                         <div class="setting-field">
                             <label for="customService">Service with the web page</label>
                             <input id="customService" class="setting-input" list="customServices" autocomplete="off"
@@ -148,13 +127,11 @@
                             <input id="customComposePort" class="setting-input" inputmode="numeric" maxlength="5"
                                    placeholder="e.g. 8080 (empty: no web interface)">
                         </div>
-
                     </div>
 
                     <p class="setting-hint">
                         Relative paths (./data) are stored in the app's folder on the router. Available variables: CHARDSOFT_HOST (the app's hostname), CHARDSOFT_DATA, TZ. The web port is served through the app's hostname and does not need to be published.
                     </p>
-
                 </div>
 
                 <div id="customResult" class="apps-custom-result hidden"></div>
@@ -165,16 +142,12 @@
                 </div>
 
                 <div id="customStatus" class="setting-status"></div>
-
             </div>
-
         </div>
-
 
         <!-- Update or remove the addon (only while it is installed) -->
 
         <div id="appsAddonRemove" class="card hidden">
-
             <span>Apps Addon</span>
 
             <p id="appsAddonVersion" class="setting-hint"></p>
@@ -191,14 +164,11 @@
             </div>
 
             <div id="appsAddonRemoveStatus" class="setting-status"></div>
-
         </div>
-
 
         <!-- Install, remove, ... in progress (or just finished), below the apps -->
 
         <div id="appsJob" class="card hidden">
-
             <span id="appsJobTitle">--</span>
 
             <pre id="appsJobLog" class="config-preview apps-log"></pre>
@@ -207,10 +177,6 @@
                 <div id="appsJobStatus" class="setting-status"></div>
                 <button id="appsJobClose" class="secondary-btn hidden">Close</button>
             </div>
-
         </div>
-
-
     </div>
-
 </section>

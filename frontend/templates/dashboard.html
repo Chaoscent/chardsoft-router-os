@@ -1,5 +1,4 @@
 <section class="page dashboard">
-
     <div class="page-header">
         <h1>Dashboard</h1>
 
@@ -39,9 +38,7 @@
 
     <!-- Moves and widths for screen readers. -->
     <div id="dashboardAnnounce" class="sr-only" aria-live="polite"></div>
-
 </section>
-
 
 <template id="widgetSummary">
     <div class="card-grid dashboard-metrics">
@@ -73,12 +70,10 @@
     </div>
 </template>
 
-
 <!-- "Why no internet?": each step of the uplink, the first problem
      on top with the button that fixes it (/api/internet/check). -->
 <template id="widgetStatus">
     <div class="card dashboard-status">
-
         <span>
             Internet
             <button class="secondary-btn widget-title-btn status-recheck" type="button">
@@ -103,15 +98,12 @@
                 data-icon-ok="{{ asset('chardsoft/icons/circle-check.svg') }}"
                 data-icon-bad="{{ asset('chardsoft/icons/triangle-alert.svg') }}"></ol>
         </details>
-
     </div>
 </template>
-
 
 <!-- Mobile data used this billing period (/api/data-usage). -->
 <template id="widgetUsage">
     <div class="card dashboard-usage">
-
         <span>
             Mobile data
             <a class="widget-title-link" href="#/modem?show=data-limit">Data limit</a>
@@ -135,14 +127,11 @@
         </div>
 
         <p class="usage-result setting-status" role="status"></p>
-
     </div>
 </template>
 
-
 <template id="widgetGnss">
     <div class="card dashboard-gnss">
-
         <span>
             Location
             <a class="widget-title-link" href="#/modem?show=gnss">GNSS</a>
@@ -156,16 +145,12 @@
         <div class="card-value gnss-position hidden"></div>
 
         <p class="gnss-detail setting-hint"></p>
-
     </div>
 </template>
 
-
 <template id="widgetTraffic">
     <div class="card dashboard-graph">
-
         <div class="graph-header">
-
             <span>Traffic (last 60 seconds)</span>
 
             <div class="graph-select">
@@ -180,7 +165,6 @@
             <button class="icon-btn widget-remove" type="button" title="Remove this graph" aria-label="Remove this graph">
                 <span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/x.svg') }})" aria-hidden="true"></span>
             </button>
-
         </div>
 
         <!-- dashboard.js draws axes, lines and the hover cursor at the
@@ -189,15 +173,12 @@
             <svg role="img"></svg>
             <div class="graph-tooltip hidden"></div>
         </div>
-
     </div>
 </template>
-
 
 <!-- Every interface at once; a row opens its graph. -->
 <template id="widgetInterfaces">
     <div class="card dashboard-interfaces">
-
         <span>Interfaces</span>
 
         <div class="table-scroll">
@@ -212,10 +193,8 @@
                 <tbody data-field="interfaces"></tbody>
             </table>
         </div>
-
     </div>
 </template>
-
 
 <template id="widgetSystem">
     <div class="card-grid dashboard-system">
@@ -251,7 +230,6 @@
     </div>
 </template>
 
-
 <!-- Edit mode: the handle, name and hide button on each widget, and its
      right edge for the width. -->
 <template id="widgetEditChrome">
@@ -276,18 +254,15 @@
     </div>
 </template>
 
-
 <!-- One row per widget in the list view. -->
 <template id="layoutRowTemplate">
     <li class="layout-row">
-
         <label class="check-item layout-show">
             <input type="checkbox">
             <span class="layout-name"></span>
         </label>
 
         <div class="layout-controls">
-
             <div class="layout-interface">
                 <select class="setting-input" aria-label="Interface"></select>
             </div>
@@ -311,17 +286,12 @@
             <button class="icon-btn layout-remove" type="button" title="Remove" aria-label="Remove">
                 <span class="cs-icon" style="--icon:url({{ asset('chardsoft/icons/trash-2.svg') }})" aria-hidden="true"></span>
             </button>
-
         </div>
-
     </li>
 </template>
 
-
 <div id="layoutModal" class="modal-overlay hidden">
-
     <div class="modal layout-modal" role="dialog" aria-modal="true" aria-labelledby="layoutModalTitle">
-
         <div class="modal-header">
             <h2 id="layoutModalTitle">Dashboard as a list</h2>
             <button id="closeLayoutModal" class="icon-btn" type="button" aria-label="Close">×</button>
@@ -332,7 +302,6 @@
         </p>
 
         <div class="modal-body">
-
             <ol id="layoutList" class="layout-list"></ol>
 
             <div>
@@ -343,14 +312,11 @@
             </div>
 
             <p id="layoutError" class="modal-warning hidden"></p>
-
         </div>
 
         <div class="modal-actions">
             <button id="cancelLayoutBtn" class="secondary-btn" type="button">Cancel</button>
             <button id="saveLayoutBtn" class="save-btn" type="button">Apply</button>
         </div>
-
     </div>
-
 </div>
