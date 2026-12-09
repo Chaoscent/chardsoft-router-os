@@ -100,7 +100,6 @@ def log_event(category, message, level="info", notify=False, **details):
     try:
 
         with _lock:
-
             events = load_system(EVENTS, [])
 
             if not isinstance(events, list):

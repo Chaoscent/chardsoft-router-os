@@ -19,7 +19,6 @@ import json
 import os
 import re
 import time
-
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -31,9 +30,7 @@ from services.config import (
 )
 
 from services import schema, transaction
-
 from services.dashboard_layout import validate_layout
-
 from services.logs import log_event
 
 # -------------------------------------------------------------------
@@ -175,7 +172,6 @@ def _validate_network(data):
     cleaned = {}
 
     for name, config in interfaces.items():
-
         _require(isinstance(config, dict), f"Invalid settings for {name}.")
 
         ok, message = validate_lan_config(config)
@@ -191,7 +187,6 @@ def _validate_network(data):
     result = {"interfaces": cleaned, "eth0_role": role}
 
     if "lan" in data:
-
         from services.network import validate_lan_bridge
 
         _require(isinstance(data["lan"], dict), "Invalid LAN bridge settings.")
@@ -205,7 +200,6 @@ def _validate_network(data):
     lan = data.get("lan_config")
 
     if lan:
-
         _require(isinstance(lan, dict), "Invalid eth0 LAN settings.")
 
         ok, message = validate_lan_config(lan)
@@ -237,7 +231,6 @@ def _validate_firewall(data):
     rules = []
 
     for rule in data.get("rules") or []:
-
         args = rule.get("args") if isinstance(rule, dict) else None
 
         _require(
@@ -268,7 +261,6 @@ def _validate_blocked(data):
     devices = []
 
     for device in data.get("devices") or []:
-
         mac = normalize_mac(device.get("mac") if isinstance(device, dict) else None)
 
         _require(mac, "Invalid MAC address in the block list.")
@@ -312,7 +304,6 @@ def _validate_wireguard(data):
     peers = []
 
     for peer in data.get("peers") or []:
-
         _require(isinstance(peer, dict), "Invalid peer.")
 
         # Names end up in wg0.conf comments: no line breaks allowed.
@@ -355,7 +346,6 @@ def _validate_openvpn(data):
     clients = []
 
     for client in data.get("clients") or []:
-
         name = client.get("name") if isinstance(client, dict) else None
 
         _require(valid_name(name) and name != "server", "Invalid client name.")
@@ -373,7 +363,6 @@ def _validate_profiles(data):
     profiles = []
 
     for profile in data.get("profiles") or []:
-
         _require(isinstance(profile, dict), "Invalid VPN profile.")
         _require(valid_name(profile.get("name")), "Invalid VPN profile name.")
         _require(profile.get("type") in vp.TYPES, "Invalid VPN profile type.")
@@ -403,14 +392,12 @@ def _validate_profiles(data):
         # Sanitised again: an edited backup must not smuggle in
         # commands (PostUp, up, plugin, ...).
         if cleaned["type"] == "wireguard":
-
             ok, sections, _ = vp.sanitize_wireguard(text)
             _require(ok, f"{profile['name']}: {sections}")
 
             cleaned["config"] = vp.render_wireguard(sections)
 
         else:
-
             ok, config, _ = vp.sanitize_openvpn(
                 text,
                 vp.interface_name(cleaned),
@@ -436,7 +423,6 @@ def _validate_aliases(data):
     aliases = {}
 
     for mac, name in data.items():
-
         mac = normalize_mac(mac)
 
         _require(mac and _single_line(name, 64), "Invalid device name.")
@@ -473,7 +459,6 @@ def _validate_security(data):
     for key in ("idle_timeout", "absolute_timeout"):
 
         if key in data:
-
             _require(isinstance(data[key], int) and data[key] > 0, "Invalid timeout.")
 
             cleaned[key] = data[key]
@@ -495,7 +480,6 @@ def _validate_users(data):
     users = {}
 
     for username, entry in data.items():
-
         _require(USERNAME.fullmatch(username or ""), "Invalid username.")
 
         password = entry.get("password") if isinstance(entry, dict) else None
@@ -635,7 +619,6 @@ def decrypt_backup(raw, password):
         return False, "This backup is encrypted. Enter its password."
 
     try:
-
         header = {k: raw[k] for k in ("format", "version", "created", "hostname", "encryption")}
         encryption = header["encryption"]
         kdf = encryption["kdf"]
@@ -697,7 +680,6 @@ def parse_backup(raw, password=None):
         return False, "This is not a Chardsoft Router OS backup."
 
     if is_encrypted(raw):
-
         ok, raw = decrypt_backup(raw, password)
 
         if not ok:
@@ -767,7 +749,6 @@ def inspect_backup(backup):
             )
 
         except (ValueError, TypeError, KeyError, AttributeError) as e:
-
             entry["status"] = "invalid"
             entry["message"] = str(e) or "Invalid settings."
 
@@ -853,7 +834,6 @@ def restore_backup(raw, selected=None, password=None):
     for name in chosen:
 
         if name == "openvpn" and "_pki" in cleaned:
-
             done, message = restore_pki(cleaned["_pki"])
 
             if not done:
@@ -862,7 +842,6 @@ def restore_backup(raw, selected=None, password=None):
                 continue
 
         if cleaned[name] == load_persistent(name, None):
-
             results.append({"name": name, "label": area_label(name),
                             "success": True, "message": "Unchanged."})
             continue

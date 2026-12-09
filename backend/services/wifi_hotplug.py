@@ -218,7 +218,6 @@ def removed(interface):
     if running:
 
         with transaction._lock:
-
             wifi.stop_access_point(interface)
 
             from services import dhcp, guest

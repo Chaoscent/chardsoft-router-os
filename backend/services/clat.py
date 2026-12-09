@@ -37,7 +37,6 @@ import threading
 import time
 
 from services.config import load_settings, load_running, save_running
-
 from services.network import (
     run,
     run_command,
@@ -97,7 +96,6 @@ def wan_addresses(wan):
     native4 = False
 
     for line in lines:
-
         parts = line.split()
 
         if "inet" not in parts:
@@ -157,7 +155,6 @@ def _dns_query(name, qtype=28):
 def _skip_name(data, i):
 
     while True:
-
         length = data[i]
 
         if length == 0:
@@ -188,7 +185,6 @@ def parse_aaaa(data, tid):
     found = []
 
     for _ in range(an):
-
         i = _skip_name(data, i)
         rtype, _, _, length = struct.unpack("!HHIH", data[i:i + 10])
         i += 10
@@ -377,7 +373,6 @@ def start(wan, wan_v6):
     active = (run(["systemctl", "is-active", UNIT]) or "").strip() == "active"
 
     if changed or not active or tun_index() is None:
-
         ok, out = run_command(privileged(["systemctl", "restart", UNIT]))
 
         if not ok:
@@ -455,7 +450,6 @@ def sync():
     """
 
     with _lock:
-
         wan = get_wan_interface()
         addresses = wan_addresses(wan) if wan else (None, False)
         wanted = is_wanted(wan, addresses)

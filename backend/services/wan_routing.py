@@ -34,7 +34,6 @@ import threading
 import time
 
 from services.config import load_settings
-
 from services.network import (
     run,
     run_command,
@@ -88,7 +87,6 @@ def wan_route(family, wan):
     output = run(["ip", family, "route", "show", "default", "dev", wan]) or ""
 
     for line in output.splitlines():
-
         parts = line.split()
 
         if not parts or parts[0] != "default":
@@ -123,7 +121,6 @@ def current_rules(family):
     found = []
 
     for line in (run(["ip", family, "rule", "show"]) or "").splitlines():
-
         text = " ".join(line.replace("[detached]", "").split())
 
         if text.startswith((f"{SUPPRESS_PREF}:", f"{LAN_PREF}:")):
@@ -139,7 +136,6 @@ def current_routes(family):
     routes = []
 
     for line in output.splitlines():
-
         routes.append(normalize_route(line))
 
     return routes
@@ -187,7 +183,6 @@ def sync():
     """
 
     with _lock:
-
         wanted = is_wanted()
         wan = get_wan_interface() if wanted else None
         lans = [n for n in get_lan_interface_names() if n != wan] if wanted else []
@@ -195,7 +190,6 @@ def sync():
         errors = []
 
         for family in FAMILIES:
-
             rules, routes = wanted_state(family, wan, lans) if wanted else ([], [])
 
             have = current_rules(family)
@@ -244,7 +238,6 @@ def verify():
     lans = [n for n in get_lan_interface_names() if n != wan] if wanted else []
 
     for family in FAMILIES:
-
         rules, routes = wanted_state(family, wan, lans) if wanted else ([], [])
 
         if sorted(current_rules(family)) != sorted(rules):

@@ -80,11 +80,9 @@ def _apply(area):
         return True, "Saved."
 
     try:
-
         ok, message = area.apply()
 
         if ok and area.verify:
-
             verified, problem = area.verify()
 
             if not verified:
@@ -116,7 +114,6 @@ def _apply_with_dependents(area):
         return ok, message
 
     for name in area.dependents:
-
         dependent = get_area(name)
 
         if not dependent.apply or not _is_configured(dependent):
@@ -175,7 +172,6 @@ def change(name, data, confirm=None, hint=None, apply=True):
     """
 
     with _lock:
-
         area = get_area(name)
 
         needs_confirm = area.confirm if confirm is None else confirm
@@ -196,7 +192,6 @@ def change(name, data, confirm=None, hint=None, apply=True):
         ok, message = _apply_with_dependents(area) if apply else (True, "Saved.")
 
         if not ok:
-
             _restore(area)
 
             log(f"{area.label}: change failed and was rolled back. {message}", "error")
@@ -204,7 +199,6 @@ def change(name, data, confirm=None, hint=None, apply=True):
             return result(False, f"{message} Previous settings restored.")
 
         if needs_confirm:
-
             _add_pending(area, hint)
 
             log(f"{area.label}: new settings applied, waiting for confirmation.")
@@ -267,7 +261,6 @@ def get_pending():
     """
 
     with _lock:
-
         pending = load_pending()
 
         if not pending:
@@ -290,7 +283,6 @@ def get_pending():
 def confirm_pending():
 
     with _lock:
-
         pending = load_pending()
 
         if not pending:
@@ -311,7 +303,6 @@ def confirm_pending():
 def revert_pending(reason="Reverted."):
 
     with _lock:
-
         pending = load_pending()
 
         if not pending:
@@ -362,7 +353,6 @@ def _start_timer(seconds):
 def _expire():
 
     with _lock:
-
         pending = load_pending()
 
         if pending and time.time() >= pending["deadline"] - 0.5:

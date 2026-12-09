@@ -380,13 +380,11 @@ def record(entries, mode, now=None):
         return
 
     with _db_lock:
-
         db = _connect()
 
         try:
 
             if mode == "daily":
-
                 day = datetime.date.fromtimestamp(now).isoformat()
 
                 for mac, domain in entries:
@@ -396,7 +394,6 @@ def record(entries, mode, now=None):
             else:
 
                 for mac, domain in entries:
-
                     recent = _recent.get((mac, domain))
 
                     if recent and now - recent[1] < MERGE_SECONDS:
@@ -428,7 +425,6 @@ def prune(now=None):
         return
 
     with _db_lock:
-
         db = _connect()
 
         try:
@@ -447,7 +443,6 @@ def delete(mac=None, user=""):
     if DB_PATH.exists():
 
         with _db_lock:
-
             db = _connect()
 
             try:
@@ -484,11 +479,9 @@ def entries(mac=None, search="", limit=500):
     limit = max(1, min(int(limit), 5000))
 
     with _db_lock:
-
         db = _connect()
 
         try:
-
             where, args = "domain LIKE ?", [like]
 
             if mac:
@@ -523,11 +516,9 @@ def summary():
         return {}
 
     with _db_lock:
-
         db = _connect()
 
         try:
-
             found = {}
 
             for mac, count, last in db.execute("SELECT mac, COUNT(*), MAX(ts) FROM lookups GROUP BY mac"):
@@ -557,7 +548,6 @@ def address_map():
         return found
 
     for line in output.splitlines():
-
         parts = line.split()
 
         if "lladdr" not in parts or "dev" not in parts:

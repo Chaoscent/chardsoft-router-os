@@ -22,7 +22,6 @@ import threading
 
 from services.config import load_settings
 from services.logs import log_event
-
 from services.network import run, run_command, privileged
 
 SETTINGS = "static_routes"
@@ -174,7 +173,6 @@ def validate_settings(data):
     try:
 
         for index, route in enumerate(data["routes"]):
-
             route = _clean_route(route, index)
 
             key = key_of(route)
@@ -287,7 +285,6 @@ def installed(family):
     found = {}
 
     for line in (run(["ip", family, "route", "show", "proto", PROTO]) or "").splitlines():
-
         route = parse_route(line)
 
         if route:
@@ -309,13 +306,11 @@ def sync():
     """
 
     with _lock:
-
         wanted = [r for r in get_settings()["routes"] if r.get("enabled", True)]
 
         waiting = {}
 
         for family in FAMILIES:
-
             mine = [r for r in wanted if family_of(r["destination"]) == family]
             keys = {key_of(r) for r in mine}
 
@@ -326,7 +321,6 @@ def sync():
                     run_command(privileged(["ip", family, "route", "del", key[0], "metric", str(key[1]), "proto", PROTO]))
 
             for route in mine:
-
                 key = key_of(route)
 
                 if key in have and _matches(have[key], route):
@@ -435,7 +429,6 @@ def get_rules(family):
     rules = []
 
     for line in (run(["ip", family, "rule", "show"]) or "").splitlines():
-
         pref, _, text = line.partition(":")
         text = " ".join(text.replace("[detached]", "").split())
 
@@ -459,11 +452,9 @@ def get_status():
     tables = {}
 
     for family in FAMILIES:
-
         rows = []
 
         for line in (run(["ip", family, "route", "show", "table", "all"]) or "").splitlines():
-
             route = parse_route(line)
 
             if route and _shown(route, family):
@@ -483,7 +474,6 @@ def get_status():
     routes = []
 
     for route in get_settings()["routes"]:
-
         key = key_of(route)
 
         if not route.get("enabled", True):

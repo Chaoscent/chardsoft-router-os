@@ -15,9 +15,7 @@ import struct
 import time
 
 from services.config import load_settings, load_running
-
 from services import transaction
-
 from services.network import (
     unit_stays_active,
     get_lan_interface_names,
@@ -34,7 +32,6 @@ from services.dhcp import (
 )
 
 from services.firewall import get_interfaces
-
 from services.vpn_common import get_wan_interface, DEFAULT_WAN_INTERFACE
 
 # -------------------------------------------------------------------
@@ -241,7 +238,6 @@ def validate_dns_settings(data):
     seen = set()
 
     for record in settings.get("records") or []:
-
         name = str(record.get("name", "")).strip().lower().rstrip(".")
         ip = str(record.get("ip", "")).strip()
 
@@ -340,7 +336,6 @@ def render_dns_config(settings):
     lines.append(f"cache-size={settings['cache_size']}")
 
     if settings["keep_local"]:
-
         lines += ["domain-needed", "bogus-priv"]
 
         domain = get_dhcp_settings()["domain"]
@@ -368,7 +363,6 @@ def render_dns_config(settings):
         lines += ["log-queries", f"log-facility={weblog.QUERY_LOG}"]
 
     if settings["records"]:
-
         lines += ["", "# Local records"]
 
         lines += [
@@ -377,7 +371,6 @@ def render_dns_config(settings):
         ]
 
     if settings["blocked_domains"]:
-
         lines += ["", "# Blocked domains (answered with 0.0.0.0 / ::)"]
 
         lines += [
@@ -526,7 +519,6 @@ def _encode_name(name):
     out = b""
 
     for label in name.rstrip(".").split("."):
-
         raw = label.encode("idna") if label else b""
 
         if not raw or len(raw) > 63:
@@ -553,7 +545,6 @@ def _read_name(buf, offset, depth=0):
         length = buf[offset]
 
         if length & 0xC0 == 0xC0:
-
             pointer = struct.unpack("!H", buf[offset:offset + 2])[0] & 0x3FFF
 
             if jumped_end is None:
@@ -590,7 +581,6 @@ def _parse_rdata(buf, offset, rtype, length):
         return _read_name(buf, offset + 2)[0]
 
     if rtype == 16:
-
         strings, i = [], 0
 
         while i < len(data):
@@ -613,7 +603,6 @@ def dns_query(name, qtype="A", server="127.0.0.1", port=53,
     result = {"rcode": None, "answers": [], "time_ms": None, "error": None}
 
     try:
-
         tid = random.randint(0, 0xFFFF)
 
         packet = struct.pack("!HHHHHH", tid, 0x0100, 1, 0, 0, 0)
@@ -624,12 +613,10 @@ def dns_query(name, qtype="A", server="127.0.0.1", port=53,
         started = time.monotonic()
 
         with socket.socket(family, socket.SOCK_DGRAM) as sock:
-
             sock.settimeout(timeout)
             sock.sendto(packet, (server, port))
 
             while True:
-
                 buf, _ = sock.recvfrom(4096)
 
                 if len(buf) >= 12 and struct.unpack("!H", buf[:2])[0] == tid:
@@ -647,7 +634,6 @@ def dns_query(name, qtype="A", server="127.0.0.1", port=53,
             offset = _read_name(buf, offset)[1] + 4
 
         for _ in range(ancount):
-
             _, offset = _read_name(buf, offset)
 
             rtype, _, ttl, length = struct.unpack("!HHIH", buf[offset:offset + 10])
@@ -715,7 +701,6 @@ def get_cache_stats():
     stats = {}
 
     for key in ("cachesize", "hits", "misses"):
-
         answer = dns_query(f"{key}.bind", "TXT", qclass=CLASS_CHAOS, timeout=1)
 
         try:

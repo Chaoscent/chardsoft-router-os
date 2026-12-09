@@ -28,7 +28,6 @@ from services.config import (
 )
 
 from services.network import run_command, privileged
-
 from services import (
     wifi,
     dhcp,
@@ -41,7 +40,6 @@ from services import (
 )
 
 from services.vpn_common import stop_unit, sync_firewall, remove_root_file
-
 from services.system import can_reboot
 
 # Time for the browser to get the answer before services go down.
@@ -59,6 +57,7 @@ def log(message):
 # Services back to defaults
 # -------------------------------------------------------------------
 
+
 def remove_vpn_profiles():
     """
     Stops and deletes every VPN client profile, including its unit
@@ -66,7 +65,6 @@ def remove_vpn_profiles():
     """
 
     for profile in vpn_profiles.load_profiles():
-
         stop_unit(vpn_profiles.unit_name(profile))
         sync_firewall(vpn_profiles.firewall_owner(profile), [])
         remove_root_file(vpn_profiles.config_path(profile))
@@ -111,7 +109,6 @@ def reset_services():
         log(f"VPN profiles: {e}")
 
     for name, data in factory_settings():
-
         area = AREAS[name]
 
         try:
@@ -168,6 +165,7 @@ def empty_directory(directory):
 # -------------------------------------------------------------------
 # Run
 # -------------------------------------------------------------------
+
 
 def run_reset():
 

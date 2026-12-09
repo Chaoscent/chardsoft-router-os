@@ -44,7 +44,6 @@ def _read_counters():
     with open("/proc/net/dev") as f:
 
         for line in f.readlines()[2:]:
-
             name, _, data = line.partition(":")
             parts = data.split()
 
@@ -70,11 +69,9 @@ def _sample_forever():
     previous = {}
 
     while True:
-
         started = time.time()
 
         try:
-
             counters = {
                 name: value for name, value in _read_counters().items()
                 if not name.startswith(HIDDEN_PREFIXES)
@@ -85,12 +82,10 @@ def _sample_forever():
             with _lock:
 
                 for name, (rx, tx) in counters.items():
-
                     before = previous.get(name)
 
                     # The first sample or a counter reset only sets the baseline.
                     if before and rx >= before[0] and tx >= before[1]:
-
                         dt = max(started - before[2], 0.001)
 
                         down = round((rx - before[0]) * 8 / dt / 1_000_000, 4)
@@ -166,7 +161,6 @@ def get_interfaces():
     _ensure_sampler()
 
     with _lock:
-
         wan = _latest["interface"]
 
         rows = [

@@ -7,9 +7,7 @@ import tempfile
 import time
 
 from services.config import load_defaults, load_running, save_running, load_persistent, save_persistent
-
 from services import transaction
-
 from services.network import (
     run,
     run_command,
@@ -462,7 +460,6 @@ def suggest_address(interface, settings):
     used = set()
 
     for name, net in settings["networks"].items():
-
         subnets = []
 
         if name != interface:
@@ -485,7 +482,6 @@ def suggest_address(interface, settings):
         used.add(other)
 
     for second in range(42, 255):
-
         network = ipaddress.IPv4Network(f"10.{second}.0.0/24")
 
         if not any(network.overlaps(u) for u in used):
@@ -630,7 +626,6 @@ def validate_network(data, settings=None):
         return False, f"Channel {channel} has no room for {width} MHz; choose another channel or a smaller width."
 
     if enabled:
-
         support = get_band_support(interface)
 
         if support is not None:
@@ -837,7 +832,6 @@ def get_other_networks(interface, settings=None):
     applied = applied_addresses()
 
     for line in (run(["ip", "-4", "-o", "addr", "show"]) or "").splitlines():
-
         parts = line.split()
 
         if len(parts) < 4 or parts[2] != "inet":
@@ -1038,14 +1032,12 @@ def render_hostapd_config(settings):
             ]
 
     else:
-
         lines.append("ieee80211n=1")
 
         if width >= 40:
             lines.append(f"ht_capab=[HT40{wide['ht40']}]")
 
         if settings["band"] == "5":
-
             lines.append("ieee80211ac=1")
 
             if width >= 40:
@@ -1060,7 +1052,6 @@ def render_hostapd_config(settings):
     security = settings["security"]
 
     if security != "open":
-
         key_mgmt = {
             "wpa2": "WPA-PSK",
             "wpa2-wpa3": "WPA-PSK SAE",
@@ -1175,7 +1166,6 @@ def install_hostapd_config(content, path):
         ]))
 
     finally:
-
         os.unlink(tmp)
 
 
@@ -1251,7 +1241,6 @@ def save_wifi_settings(data):
             outcome["pending"] = follow.get("pending") or outcome.get("pending")
 
     if outcome["success"] and guest_enabled(result):
-
         from services import dhcp
 
         name = guest_interface(result["interface"])
@@ -1283,7 +1272,6 @@ def running_instances():
     names = []
 
     for line in output.splitlines():
-
         unit = line.split()[0] if line.split() else ""
 
         if unit.startswith("chardsoft-hostapd@") and unit.endswith(".service"):
@@ -1476,7 +1464,6 @@ def start_access_point(settings):
     ]
 
     for cmd in commands:
-
         ok, result = run_command(privileged(cmd))
 
         if not ok:
@@ -1501,7 +1488,6 @@ def start_access_point(settings):
 
     # Bridged: the access point is a port of br0 and has no address.
     if bridges_interface(interface):
-
         clear_address(interface)
 
         return True, f"Access point on {interface} applied (LAN bridge).{extra}"
@@ -1554,7 +1540,6 @@ def verify_wifi_settings():
     time.sleep(SETTLE_SECONDS)
 
     for net in wanted:
-
         interface = net["interface"]
 
         if not is_hostapd_running(interface):
@@ -1564,7 +1549,6 @@ def verify_wifi_settings():
             return False, f"{net['address']}/{net['prefix']} is not set on {interface}."
 
         if guest_enabled(net):
-
             guest, name = net["guest"], guest_interface(interface)
 
             if not has_address(name, guest["address"], guest["prefix"]):
@@ -1688,7 +1672,6 @@ def get_station_clients(interface):
     for line in output.splitlines():
 
         if line.startswith("Station "):
-
             mac = line.split()[1].upper()
             lease = leases.get(mac, {})
 

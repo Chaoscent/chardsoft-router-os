@@ -21,11 +21,8 @@ import threading
 import time
 
 from services.config import load_running, load_system, save_system, get_boot_id
-
 from services.network import get_wan_interface, privileged, run_command
-
 from services import transaction
-
 from services.vpn_common import (
     which,
     valid_name,
@@ -170,7 +167,6 @@ def sanitize_wireguard(text):
     dropped = []
 
     for raw in text.splitlines():
-
         line = raw.strip()
 
         if not line or line.startswith(("#", ";")):
@@ -179,7 +175,6 @@ def sanitize_wireguard(text):
         match = re.fullmatch(r"\[(\w+)\]", line)
 
         if match:
-
             kind = match.group(1).lower()
 
             if kind not in WIREGUARD_KEYS:
@@ -224,7 +219,6 @@ def sanitize_wireguard(text):
         return False, "Config needs at least one [Peer] section.", None
 
     for peer in peers:
-
         keys = dict(peer["items"])
 
         if "PublicKey" not in keys or "AllowedIPs" not in keys:
@@ -247,7 +241,6 @@ def render_wireguard(sections):
     has_resolvconf = which("resolvconf") is not None
 
     for section in sections:
-
         lines.append(f"[{section['type'].capitalize()}]")
 
         for key, value in section["items"]:
@@ -289,12 +282,10 @@ def sanitize_openvpn(text, interface, has_credentials, auth_file):
     is_client = False
 
     for raw in text.splitlines():
-
         line = raw.strip()
 
         # Inline blocks (<ca> ... </ca>) are copied verbatim.
         if block:
-
             output.append(line)
 
             if line.lower() == f"</{block}>":
@@ -461,7 +452,6 @@ def build_config(profile, text):
     notes = []
 
     if profile["type"] == "wireguard":
-
         ok, result, dropped = sanitize_wireguard(text)
 
         if not ok:
@@ -476,7 +466,6 @@ def build_config(profile, text):
             )
 
     else:
-
         ok, config, dropped = sanitize_openvpn(
             text,
             interface_name(profile),
@@ -515,12 +504,10 @@ def editable_config(profile):
     ours = {"# Imported by Chardsoft Router OS. Do not edit by hand."}
 
     if profile["type"] == "wireguard":
-
         nat = "iptables -t nat %s POSTROUTING -o %%i -j MASQUERADE"
         ours |= {f"PostUp = {nat % '-A'}", f"PostDown = {nat % '-D'}"}
 
     else:
-
         ours |= {
             f"dev {interface_name(profile)}",
             "dev-type tun",
@@ -631,7 +618,6 @@ def update_profile(profile_id, data):
     message = f"{name} saved."
 
     if connected:
-
         ok, result = start_unit(unit_name(changed), enable=changed["autostart"])
 
         if not ok:
@@ -692,7 +678,6 @@ def wireguard_full_tunnel(config):
     everything = "0.0.0.0/0, ::/0" if ipv6 else "0.0.0.0/0"
 
     for kind, indexes in sections:
-
         keys = [_key_value(lines[i])[0] for i in indexes]
 
         if kind != "peer" or "Endpoint" not in keys:
@@ -743,14 +728,12 @@ def write_profile_files(profile):
         return False, result
 
     if profile["type"] == "openvpn":
-
         ok, result = ensure_nat_script()
 
         if not ok:
             return False, result
 
         if profile.get("username"):
-
             ok, result = write_root_file(
                 auth_path(profile),
                 f"{profile['username']}\n{profile['password']}\n"
@@ -815,7 +798,6 @@ def apply_profiles():
     warnings = []
 
     for profile in load_profiles():
-
         ok, result = write_profile_files(profile)
 
         if not ok:
@@ -891,7 +873,6 @@ def clear_stale_dns():
     removed = []
 
     for entry in stale_tunnel_dns(listing):
-
         ok, _ = run_command(privileged(["resolvconf", "-d", entry, "-f"]))
 
         if ok:
@@ -1022,7 +1003,6 @@ def _apply_kill_switch(profiles=None):
         exists, _ = ipt("-C", "FORWARD", "-j", KILL_CHAIN)
 
         if not exists:
-
             ok, result = ipt("-I", "FORWARD", "1", "-j", KILL_CHAIN)
 
             if not ok:
@@ -1163,7 +1143,6 @@ def set_full_tunnel(profile_id, enabled):
     )
 
     if unit_active(unit_name(profile)):
-
         ok, result = start_unit(unit_name(profile), enable=profile["autostart"])
 
         if not ok:
@@ -1228,7 +1207,6 @@ def get_profiles_status():
     blocking = kill_switch_profile(profiles)
 
     for profile in profiles:
-
         view = profile_view(profile)
         view["connected"] = unit_active(unit_name(profile))
 

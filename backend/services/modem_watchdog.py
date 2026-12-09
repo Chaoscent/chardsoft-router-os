@@ -116,7 +116,6 @@ def check():
     """One sample. Returns "reset", "stuck", "ok" or "idle"."""
 
     with _lock:
-
         interface, _ = modem.wwan_interface()
 
         # Only while mobile data is supposed to be up.
@@ -174,7 +173,6 @@ def watch():
     def loop():
 
         while True:
-
             time.sleep(SAMPLE_SECONDS)
 
             try:

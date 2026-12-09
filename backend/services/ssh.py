@@ -119,7 +119,6 @@ def list_keys():
     keys = []
 
     for line in _read_lines():
-
         key = parse_key(line)
 
         if key:

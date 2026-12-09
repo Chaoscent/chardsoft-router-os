@@ -90,7 +90,6 @@ def validate_layout(layout):
         entry = {"id": widget_id, "type": kind, "width": width, "hidden": hidden}
 
         if kind == "traffic":
-
             interface = widget.get("interface", "")
 
             if not isinstance(interface, str) or not INTERFACE_RE.fullmatch(interface):
@@ -99,7 +98,6 @@ def validate_layout(layout):
             entry["interface"] = interface
 
         if kind == "system":
-
             ram = widget.get("ram", "percent")
 
             if ram not in RAM_MODES:

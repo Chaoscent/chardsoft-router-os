@@ -30,7 +30,6 @@ import time
 import zlib
 
 from services.config import load_settings, load_running, save_running
-
 from services.network import (
     run,
     run_command,
@@ -120,7 +119,6 @@ def lan_networks(interfaces, prefix):
     used = set()
 
     for name in sorted(set(interfaces)):
-
         subnet = zlib.crc32(name.encode()) & 0xFFFF
 
         # Two names with the same checksum: the next free ID.
@@ -175,7 +173,6 @@ def global_addresses(interface):
     addresses = []
 
     for line in (output or "").splitlines():
-
         parts = line.split()
 
         if "inet6" in parts:
@@ -260,7 +257,6 @@ def set_forwarding(enabled, wan):
     # Keep the WAN's own IPv6 when the kernel handles its router
     # advertisements (1 would stop doing so with forwarding on).
     if enabled and wan and _read_proc(f"{PROC_CONF}/{wan}/accept_ra") == "1":
-
         ok, result = run_command(privileged([
             tool, "-w", f"net.ipv6.conf.{wan}.accept_ra=2"
         ]))
@@ -319,7 +315,6 @@ def apply_nat(enabled, wan, prefix):
         return False, f"Could not reset NAT66: {result}"
 
     if enabled:
-
         ok, result = ip6tables("-A", NAT_CHAIN, *nat_rule(wan, prefix))
 
         if not ok:
@@ -328,7 +323,6 @@ def apply_nat(enabled, wan, prefix):
     hooked, _ = ip6tables("-C", "POSTROUTING", "-j", NAT_CHAIN)
 
     if not hooked:
-
         ok, result = ip6tables("-A", "POSTROUTING", "-j", NAT_CHAIN)
 
         if not ok:
@@ -449,7 +443,6 @@ def watch_lan_addresses():
     def loop():
 
         while True:
-
             time.sleep(WATCH_SECONDS)
 
             try:

@@ -151,7 +151,6 @@ def remove_ufw_rules():
     ledger = load_system(firewall.RULE_LEDGER, {})
 
     for owner in list(ledger):
-
         ok, result = firewall.sync_rules(owner, [])
 
         if not ok:

@@ -186,7 +186,6 @@ def validate_settings(data):
         return False, "Invalid settings."
 
     try:
-
         groups = data.get("groups")
 
         if not isinstance(groups, list) or not groups:
@@ -377,7 +376,6 @@ def device_state(settings, mac, guest=False):
     entry = next((d for d in settings["devices"] if d["mac"] == mac), None)
 
     if entry and "group" in entry:
-
         group = find_group(settings, entry["group"])
         pair = {"down": group["down"], "up": group["up"]}
 
@@ -385,7 +383,6 @@ def device_state(settings, mac, guest=False):
                 "label": f"{describe(pair)} ({group['name']})"}
 
     if entry:
-
         pair = {"down": entry["down"], "up": entry["up"]}
         mode = "own" if pair["down"] or pair["up"] else "none"
         label = describe(pair) if mode == "own" else "No limit (exempt)"
@@ -537,7 +534,6 @@ def set_device(mac, mode, down=None, up=None, name="", group=None):
     entry = None
 
     if mode == "group":
-
         found = find_group(settings, group)
 
         if not found or found["id"] == DEFAULT_GROUP:
@@ -546,7 +542,6 @@ def set_device(mac, mode, down=None, up=None, name="", group=None):
         entry = {"mac": mac, "name": name, "group": found["id"]}
 
     elif mode in ("own", "none"):
-
         pair = {"down": 0, "up": 0}
 
         if mode == "own":
@@ -605,7 +600,6 @@ def local_networks(interfaces):
     v4, v6 = set(ALWAYS_LOCAL_V4), set(ALWAYS_LOCAL_V6)
 
     for name in interfaces:
-
         ok, output = run_command(["ip", "-j", "addr", "show", "dev", name])
 
         if not ok:
@@ -641,7 +635,6 @@ def see_devices(interfaces, now=None):
     lan = set(interfaces)
 
     for client in get_clients():
-
         mac = normalize_mac(client.get("mac"))
         iface = client.get("interface")
 
@@ -656,7 +649,6 @@ def forget_old(now=None):
     dropped = False
 
     for mac in list(_seen):
-
         _seen[mac] = {i: t for i, t in _seen[mac].items() if now - t < FORGET_SECONDS}
 
         if not _seen[mac]:
@@ -676,7 +668,6 @@ def build_plan(settings, interfaces, seen):
     chosen = {d["mac"]: rates_for(settings, d["mac"]) for d in settings["devices"]}
 
     for iface in interfaces:
-
         entries = {}
         guest = is_guest_interface(iface)
 
@@ -805,7 +796,6 @@ def build_lines(plan, local, ids):
         lines += root_lines(IFB)
 
     for iface in sorted(plan):
-
         lines += interface_lines(iface, local)
 
         for mac in sorted(plan[iface]):
@@ -863,7 +853,6 @@ def ifb_exists():
 def ensure_ifb():
 
     if not ifb_exists():
-
         ok, out = run_command(privileged(["ip", "link", "add", IFB, "type", "ifb"]))
 
         if not ok:
@@ -957,7 +946,6 @@ def additions(before, plan):
     added = []
 
     for iface, entries in before.items():
-
         now = plan.get(iface)
 
         if now is None:
@@ -1026,7 +1014,6 @@ def sync(force=False):
     """Brings tc in line with the settings and the devices seen."""
 
     with _lock:
-
         settings = get_settings()
 
         # Nothing set and nothing installed: no need to look at devices.
@@ -1053,7 +1040,6 @@ def sync(force=False):
             added = additions(_applied["plan"], plan)
 
             if added and intact(_applied["plan"]):
-
                 ok, message = add_devices(added)
 
                 if ok:
@@ -1084,7 +1070,6 @@ def remove():
     global _applied
 
     with _lock:
-
         clear(lan_interfaces())
         remove_ifb()
         _applied = None

@@ -116,7 +116,6 @@ def validate_settings(data):
     clean = {}
 
     for key, default in DEFAULT_SETTINGS.items():
-
         value = data.get(key, default)
 
         if key == "track_days":
@@ -216,7 +215,6 @@ def parse_nmea(sentences):
     heard = {}
 
     for raw in sentences:
-
         sentence = raw.strip()
 
         if not checksum_ok(sentence):
@@ -226,7 +224,6 @@ def parse_nmea(sentences):
         talker, kind = fields[0][:2], fields[0][2:]
 
         if kind == "GGA" and len(fields) >= 10:
-
             quality = _int(fields[6]) or 0
 
             state["quality"] = max(state["quality"], quality)
@@ -240,7 +237,6 @@ def parse_nmea(sentences):
                 state["altitude"] = _float(fields[9])
 
         elif kind == "RMC" and len(fields) >= 10:
-
             state["time"] = fields[1] or state["time"]
             state["date"] = fields[9] or state["date"]
 
@@ -253,7 +249,6 @@ def parse_nmea(sentences):
                 state["course"] = _float(fields[8])
 
         elif kind == "GSA" and len(fields) >= 18:
-
             fix_type = _int(fields[2])
 
             if fix_type and fix_type > 1:
@@ -266,7 +261,6 @@ def parse_nmea(sentences):
             state["vdop"] = _float(fields[17].split("*")[0]) if state["vdop"] is None else state["vdop"]
 
         elif kind == "GSV" and len(fields) >= 4:
-
             name = CONSTELLATIONS.get(talker)
 
             if not name:
@@ -358,7 +352,6 @@ def read_location(index):
     cell, gps = {}, {}
 
     if enabled:
-
         ok, output = modem.run_command(modem.privileged(["mmcli", "-m", index, "--location-get", "-J"]))
 
         if ok:
@@ -737,7 +730,6 @@ def describe(state, settings, location, has_modem, now):
     age = now - _last["fix_seen"] if _last["fix_seen"] else None
 
     if state["fix"] and age is not None and age <= STALE_SECONDS:
-
         accuracy = round(state["hdop"] * 5) if state["hdop"] else None
 
         view["position"] = {
@@ -808,7 +800,6 @@ def sample():
         stop_port()
 
     if location is not None and settings["enabled"]:
-
         nmea = port_sentences() if unmanaged else (location["gps"].get("nmea") or [])
 
         if isinstance(nmea, str):
@@ -822,7 +813,6 @@ def sample():
     with _lock:
 
         if state and state["fix"]:
-
             key = (state["date"], state["time"])
 
             if key != _last["fix_key"]:

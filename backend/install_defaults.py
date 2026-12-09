@@ -65,7 +65,6 @@ def main():
     DEFAULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     for name, data in get_defaults().items():
-
         path = defaults_path(name)
 
         if os.path.exists(path) and not force:

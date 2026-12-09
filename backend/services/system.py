@@ -35,7 +35,6 @@ def set_hostname(hostname):
 
     # --- Preferred: systemd hostnamectl ---
     try:
-
         subprocess.run(privileged(["hostnamectl", "set-hostname", hostname]), check=True, capture_output=True)
 
         sync_hosts_file(hostname)
@@ -47,7 +46,6 @@ def set_hostname(hostname):
 
     # --- Development fallback (WSL/Linux) ---
     try:
-
         subprocess.run(privileged(["hostname", hostname]), check=True, capture_output=True)
 
         return True, hostname
@@ -149,7 +147,6 @@ def get_time():
 def get_ping(destination="1.1.1.1"):
 
     try:
-
         destination = str(destination).strip()
 
         if not destination:
@@ -222,7 +219,6 @@ def reboot_system():
         ok, result = run_command(privileged(["systemctl", "reboot"]))
 
         if not ok:
-
             from services.logs import log_event
 
             log_event("system", f"Reboot failed: {result}", "error")
@@ -252,7 +248,6 @@ def shutdown_system():
         ok, result = run_command(privileged(["systemctl", "poweroff"]))
 
         if not ok:
-
             from services.logs import log_event
 
             log_event("system", f"Shutdown failed: {result}", "error")

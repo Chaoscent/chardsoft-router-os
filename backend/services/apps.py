@@ -36,7 +36,6 @@ import subprocess
 import tempfile
 import threading
 import time
-
 import psutil
 
 from services.config import load_system, save_system, system_path, RUNTIME_DIR
@@ -223,7 +222,6 @@ def get_apps():
     board_mb = board_ram_mb()
 
     for entry in catalog:
-
         app_id = entry.get("id", "")
         installed = status.get(app_id)
         host = (installed or {}).get("host") or app_host(app_id)
@@ -325,7 +323,6 @@ def _run_job(job, cmd, after, cleanup=None):
     success = False
 
     try:
-
         process = subprocess.Popen(
             privileged(cmd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             text=True, bufsize=1
@@ -501,7 +498,6 @@ def custom_definition(data):
     definition = {"id": app_id, "name": name or app_id, "mode": data.get("mode")}
 
     if data.get("mode") == "form":
-
         env = {}
 
         for item in data.get("env") or []:
@@ -516,7 +512,6 @@ def custom_definition(data):
         )
 
     else:
-
         definition.update(
             compose=str(data.get("compose") or ""),
             service=str(data.get("service") or "").strip(),
@@ -653,7 +648,6 @@ def sync_caddy(apps):
     changed = False
 
     for name, content in wanted.items():
-
         path = os.path.join(CADDY_APPS_DIR, name)
 
         if _read(path) != content:
@@ -821,7 +815,6 @@ def installed_apps():
     apps = {}
 
     for entry in status:
-
         app_id = entry.get("id", "")
         port = entry.get("port")
 
@@ -847,7 +840,6 @@ def sync_integration():
     """
 
     with _sync_lock:
-
         apps = installed_apps()
 
         save_system(APPS_RECORD, {"apps": apps})
@@ -856,7 +848,6 @@ def sync_integration():
         syncs = [("DNS names", sync_dns), ("mDNS names", sync_mdns), ("Caddy routes", sync_caddy)]
 
         for what, sync in syncs:
-
             ok, result = sync(apps)
 
             if not ok:
@@ -908,7 +899,6 @@ def watch_interfaces():
         last = names()
 
         while True:
-
             time.sleep(WATCH_SECONDS)
 
             current = names()

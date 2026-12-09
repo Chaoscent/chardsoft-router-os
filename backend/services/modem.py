@@ -140,7 +140,6 @@ def list_modems(max_age=MODEM_LIST_SECONDS):
         modems = []
 
         for index in re.findall(r"/Modem/(\d+)", run(["mmcli", "-L"]) or ""):
-
             info = run(["mmcli", "-m", index])
 
             if info:
@@ -328,7 +327,6 @@ def signal_values(text):
     current = None
 
     for line in (text or "").splitlines():
-
         head, sep, rest = line.partition("|")
 
         if not sep:
@@ -345,7 +343,6 @@ def signal_values(text):
     values = {}
 
     for tech in ("lte", "5g"):
-
         found = sections.get(tech, {})
 
         for key, names in (("rsrp", ("rsrp",)), ("rsrq", ("rsrq",)), ("sinr", ("s/n", "snr", "sinr"))):
@@ -416,7 +413,6 @@ def format_bands(output):
     bands = []
 
     for name in re.findall(r"Active Band Class:\s*'([^']+)'", output or ""):
-
         lte = re.fullmatch(r"eutran-(\d+)", name)
         nr = re.fullmatch(r"(?:nr5g-band-|nr5g-|n)(\d+)", name)
 
@@ -557,7 +553,6 @@ def get_modem_data(max_age=MODEM_CACHE_SECONDS):
     """
 
     with _modem_lock:
-
         cached = _modem_cache["data"]
 
         if cached is not None and time.monotonic() - _modem_cache["time"] < max_age:
@@ -826,7 +821,6 @@ def get_connection_state():
     output = run(["nmcli", "-t", "-f", "NAME,STATE", "connection", "show", "--active"]) or ""
 
     for line in output.splitlines():
-
         name, _, state = line.rpartition(":")
 
         if name == CONNECTION:
@@ -997,7 +991,6 @@ def apply_modem_settings():
     if not settings["enabled"]:
 
         if connection_exists():
-
             ok, result = run_command(privileged(["nmcli", "connection", "delete", CONNECTION]))
 
             if not ok:
@@ -1038,7 +1031,6 @@ def apply_modem_settings():
     message = ""
 
     for apn_mode, apn in attempts:
-
         ok, result = write(apn_mode, apn)
 
         # Older NetworkManager without gsm.auto-config.
@@ -1212,7 +1204,6 @@ def unlock_sim(pin, remember=True, confirm=False):
         return {"success": False, "message": "The PIN has 4 to 8 digits."}
 
     with _sim_lock:
-
         data = get_modem_data(max_age=0)
 
         if data.get("lock") == "sim-puk":
@@ -1243,7 +1234,6 @@ def unlock_sim(pin, remember=True, confirm=False):
         auto_unlock_state.update(rejected=None, held=False)
 
         if remember:
-
             remember_pin(pin)
 
             if get_modem_settings()["enabled"]:
@@ -1278,7 +1268,6 @@ def auto_unlock():
         return "failed"
 
     try:
-
         data = get_modem_data(max_age=0)
 
         if data.get("lock") != "sim-pin":
@@ -1397,7 +1386,6 @@ def set_pin_lock(enabled, pin, remember=True, confirm=False):
         return {"success": False, "message": "The PIN has 4 to 8 digits."}
 
     with _sim_lock:
-
         data, error = unlocked_sim_data()
 
         if error:
@@ -1444,7 +1432,6 @@ def change_pin(pin, new_pin, remember=True, confirm=False):
         return {"success": False, "message": "The PIN has 4 to 8 digits."}
 
     with _sim_lock:
-
         data, error = unlocked_sim_data()
 
         if error:
@@ -1495,7 +1482,6 @@ def unblock_sim(puk, new_pin, remember=True, confirm=False):
         return {"success": False, "message": "The new PIN has 4 to 8 digits."}
 
     with _sim_lock:
-
         data = get_modem_data(max_age=0)
 
         if data.get("lock") != "sim-puk":
@@ -1554,7 +1540,6 @@ def wwan_interface():
     current = selected_modem()
 
     if current and current.get("data_port"):
-
         name = current["data_port"]
 
         try:
@@ -1603,7 +1588,6 @@ def interface_addresses(interface):
     lines = (run(["ip", "-o", "addr", "show", "dev", interface, "scope", "global"]) or "").splitlines()
 
     for line in lines:
-
         parts = line.split()
 
         if "inet" in parts:

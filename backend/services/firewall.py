@@ -21,7 +21,6 @@ from services.config import (
 )
 
 from services import transaction
-
 from services.caddy import APP_PORT, BEHIND_CADDY
 
 # -------------------------------------------------------------------
@@ -145,7 +144,6 @@ def read_key_values(path):
         with open(path, "r") as f:
 
             for line in f:
-
                 line = line.strip()
 
                 if not line or line.startswith("#") or "=" not in line:
@@ -171,7 +169,6 @@ def get_interfaces():
         return interfaces
 
     for line in output.splitlines():
-
         parts = line.split(":", 2)
 
         if len(parts) < 2:
@@ -207,7 +204,6 @@ def get_policies():
     policies = {}
 
     for direction, key in POLICY_KEYS.items():
-
         policies[direction] = POLICY_FROM_TARGET.get(
             defaults.get(key, "").upper(),
             "unknown"
@@ -364,7 +360,6 @@ def parse_rule(spec):
     target = None
 
     while i < len(tokens):
-
         token = tokens[i]
         value = tokens[i + 1] if i + 1 < len(tokens) else ""
 
@@ -449,7 +444,6 @@ def read_ufw_rules():
     rules = []
 
     for line in output.splitlines():
-
         line = line.strip()
 
         if not line.startswith("ufw "):
@@ -678,11 +672,9 @@ def apply_firewall():
     current = get_policies()
 
     for direction in POLICY_DIRECTIONS:
-
         policy = settings["policies"][direction]
 
         if current.get(direction) != policy:
-
             ok, result = ufw(["default", policy, direction])
 
             if not ok:
@@ -691,7 +683,6 @@ def apply_firewall():
     conf = read_key_values(UFW_CONF_FILE)
 
     if (conf.get("LOGLEVEL") or "off") != settings["logging"]:
-
         ok, result = ufw(["logging", settings["logging"]])
 
         if not ok:
@@ -775,7 +766,6 @@ def get_essential_rules():
     wan = get_wan_interface()
 
     for lan in get_lan_interfaces():
-
         rules.append({
             "description": f"SSH on {lan}",
             "args": ["allow", "in", "on", lan, "from", "any", "to", "any",
@@ -783,7 +773,6 @@ def get_essential_rules():
         })
 
         for port in WEB_PORTS:
-
             rules.append({
                 "description": f"Web interface {port} on {lan}",
                 "args": ["allow", "in", "on", lan, "from", "any", "to", "any",

@@ -74,7 +74,6 @@ def write_root_file(path, content, mode="600"):
         ]))
 
     finally:
-
         os.unlink(tmp)
 
 
@@ -85,7 +84,6 @@ def read_root_file(path):
     """
 
     try:
-
         result = subprocess.run(
             privileged(["cat", path]),
             text=True,
@@ -148,7 +146,6 @@ def start_unit(unit, enable=True):
     """
 
     if enable:
-
         ok, result = systemctl("enable", unit)
 
         if not ok:
@@ -186,7 +183,6 @@ def get_lan_networks():
     networks = []
 
     for interface in get_lan_interfaces():
-
         output = run(["ip", "-4", "-o", "addr", "show", interface])
 
         for line in (output or "").splitlines():

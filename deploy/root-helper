@@ -158,7 +158,6 @@ def clean_path(path):
     current = "/"
 
     for part in path.strip("/").split("/")[:-1]:
-
         current = os.path.join(current, part)
 
         if os.path.islink(current):
@@ -191,7 +190,6 @@ def check_readable(path):
 def find_tool(name):
 
     for folder in TOOL_DIRS:
-
         path = os.path.join(folder, name)
 
         if os.path.isfile(path) and os.access(path, os.X_OK):
@@ -207,7 +205,6 @@ def find_tool(name):
 def check_hostapd(text):
 
     for line in text.splitlines():
-
         line = line.strip()
 
         if not line or line.startswith("#"):
@@ -233,7 +230,6 @@ DNSMASQ_TRUST_ANCHORS = (
 def check_dnsmasq(text):
 
     for line in text.splitlines():
-
         line = line.strip()
 
         if not line or line.startswith("#"):
@@ -264,7 +260,6 @@ WIREGUARD_NAT = re.compile(
 def check_wireguard(text):
 
     for line in text.splitlines():
-
         line = line.strip()
 
         if not line or line.startswith(("#", "[")):
@@ -298,7 +293,6 @@ def check_openvpn(text):
     inline = None
 
     for line in text.splitlines():
-
         line = line.strip()
 
         # Inline blocks (<ca>...</ca>) hold certificates, not options.
@@ -357,7 +351,6 @@ CADDY_LINE = re.compile(
 def check_caddy(text):
 
     for line in text.splitlines():
-
         line = line.strip()
 
         if line and not CADDY_LINE.fullmatch(line):
@@ -415,7 +408,6 @@ TAYGA_KEYS = {"tun-device", "ipv4-addr", "ipv6-addr", "prefix", "map"}
 def check_tayga(text):
 
     for line in text.splitlines():
-
         line = line.strip()
 
         if not line or line.startswith("#"):
@@ -442,7 +434,6 @@ SSHD_KEYS = {"PasswordAuthentication", "KbdInteractiveAuthentication"}
 def check_sshd(text):
 
     for line in text.splitlines():
-
         line = line.strip()
 
         if not line or line.startswith("#"):
@@ -500,7 +491,6 @@ def read_source(path):
         refuse(f"Cannot open {path}: {error.strerror}")
 
     with os.fdopen(fd, "rb") as f:
-
         info = os.fstat(f.fileno())
 
         if not stat.S_ISREG(info.st_mode):
@@ -616,7 +606,6 @@ def cmd_install(args):
     i = 0
 
     while i < len(args):
-
         arg = args[i]
 
         if arg == "-m":
@@ -766,7 +755,6 @@ def cmd_journalctl(args):
     i = 0
 
     while i < len(args):
-
         arg = args[i]
         name = arg.split("=", 1)[0]
 
@@ -999,7 +987,6 @@ def cmd_tc(args):
     """
 
     if args in (["-batch", "-"], ["-force", "-batch", "-"]):
-
         text = sys.stdin.read(MAX_FILE + 1)
 
         if len(text) > MAX_FILE:

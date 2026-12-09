@@ -138,7 +138,6 @@ def countries():
     found = {}
 
     for feature in data.get("features", []):
-
         code = feature["properties"].get("code")
         name = feature["properties"].get("name")
 
@@ -172,7 +171,6 @@ def country_at(latitude, longitude):
         return hit
 
     for code, info in countries().items():
-
         west, south, east, north = info["bbox"]
 
         if not (south <= latitude <= north and west <= longitude <= east):
@@ -388,7 +386,6 @@ def _fail(message):
 def _run(code, info, maxzoom):
 
     try:
-
         ok, message = ensure_tool()
 
         if not ok:

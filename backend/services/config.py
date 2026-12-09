@@ -279,14 +279,12 @@ def migrate_legacy_files():
     """
 
     for old, name, secret in LEGACY_FILES:
-
         new = Path(state_path(name))
 
         if new.exists() or not old.is_file():
             continue
 
         try:
-
             shutil.copyfile(old, new)
             os.chmod(new, SECRET_MODE if secret else 0o644)
 
@@ -357,7 +355,6 @@ def init_dirs():
         pass
 
     if not os.access(STATE_DIR, os.W_OK):
-
         print(
             f"[config] {STATE_DIR} is not writable; settings cannot be saved. "
             f"Run: sudo mkdir -p {STATE_DIR} && "

@@ -13,9 +13,7 @@ import socket
 import time
 
 from services.config import load_running
-
 from services import transaction
-
 from services.network import (
     run,
     run_command,
@@ -24,7 +22,6 @@ from services.network import (
 )
 
 from services.vpn_common import which
-
 from services.dhcp import (
     get_dhcp_settings,
     is_enabled as is_dhcp_enabled,
@@ -131,7 +128,6 @@ def apply_blocked():
             return False, f"Could not reset the block list: {result}"
 
         for device in devices:
-
             ok, result = ipt(
                 "-A", CHAIN,
                 "-m", "mac", "--mac-source", device["mac"],
@@ -143,11 +139,9 @@ def apply_blocked():
 
         # First in line, before ufw lets established traffic through.
         for parent in ("INPUT", "FORWARD"):
-
             exists, _ = ipt("-C", parent, "-j", CHAIN)
 
             if not exists:
-
                 ok, result = ipt("-I", parent, "1", "-j", CHAIN)
 
                 if not ok:
@@ -217,7 +211,6 @@ def get_client_list(viewer_ip=None):
     seen = set()
 
     for client in get_clients():
-
         mac = normalize_mac(client["mac"])
 
         if not mac or mac in seen:
@@ -275,7 +268,6 @@ def get_client_list(viewer_ip=None):
         })
 
     for client in clients:
-
         mac = normalize_mac(client["mac"])
         lease = leases.get(mac)
         reservation = reservations.get(mac)

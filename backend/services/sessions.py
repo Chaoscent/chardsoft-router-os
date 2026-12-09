@@ -82,7 +82,6 @@ def add(user, address, agent, idle, lifetime):
     now = time.time()
 
     with _lock:
-
         data = _pruned(_load(), idle, lifetime)
 
         data[sid] = {
@@ -115,7 +114,6 @@ def touch(sid, address=None):
     now = time.time()
 
     with _lock:
-
         data = _load()
         entry = data.get(sid)
 
@@ -133,7 +131,6 @@ def touch(sid, address=None):
 def remove(sid):
 
     with _lock:
-
         data = _load()
 
         if data.pop(sid, None) is not None:
@@ -144,7 +141,6 @@ def remove_user(user, keep=None):
     """Signs out every device of the user but `keep`; returns how many."""
 
     with _lock:
-
         data = _load()
 
         gone = [sid for sid, entry in data.items()
@@ -163,7 +159,6 @@ def list_for(user, current, idle, lifetime):
     """The user's signed-in devices, newest activity first."""
 
     with _lock:
-
         data = _load()
         alive = _pruned(data, idle, lifetime)
 

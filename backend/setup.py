@@ -19,17 +19,12 @@ that subnet: 10.42.0.1 on the radio, DHCP 10.42.0.100-200.
 import re
 import threading
 import time
-
 from werkzeug.security import generate_password_hash
 
 from services.config import load_persistent
-
 from services import transaction, wifi, dhcp, setup_network, modem, network
-
 from services.system import get_ping
-
 from services.caddy import dashboard_url
-
 from services.logs import log_event
 
 USERS = "users"
@@ -134,7 +129,6 @@ def get_internet_check():
     }
 
     if network.is_modem_interface(wan):
-
         data = modem.get_modem_data()
 
         # Not the IMEI: anyone on the setup Wi-Fi can open this page.
@@ -146,7 +140,6 @@ def get_internet_check():
         problem = None if online else _modem_problem(data)
 
     else:
-
         problem = None if online or address else (
             "no_cable", f"{wan} has no address. Check the cable to your other router or modem."
         )

@@ -16,9 +16,7 @@ from services.config import (
 )
 
 from services import transaction
-
 from services.network import run_command, privileged
-
 from services.vpn_common import (
     which,
     valid_name,
@@ -215,7 +213,6 @@ def snapshot_pki():
     }
 
     for line in output.splitlines():
-
         kind, _, relative = line.partition(" ")
 
         if kind == "d":
@@ -271,7 +268,6 @@ def restore_pki():
         return False
 
     for directory in [""] + snapshot.get("dirs", []):
-
         run_command(privileged([
             "install",
             "-d",
@@ -323,7 +319,6 @@ def init_pki():
     ]
 
     for step in steps:
-
         ok, result = easyrsa(*step)
 
         if not ok:
@@ -596,13 +591,11 @@ def apply_server():
         return False, "OpenVPN is not available."
 
     if not server["enabled"]:
-
         stop_unit(SERVER_UNIT)
 
         return True, sync_firewall("openvpn", []) or "OpenVPN server stopped."
 
     for step in (init_pki, refresh_crl, ensure_nat_script):
-
         ok, result = step()
 
         if not ok:
@@ -786,7 +779,6 @@ def get_connected_clients():
         entry = dict(zip(header, row[1:]))
 
         try:
-
             clients[entry.get("Common Name", "")] = {
                 "real_address": entry.get("Real Address", ""),
                 "virtual_address": entry.get("Virtual Address", ""),
@@ -813,7 +805,6 @@ def get_openvpn_status():
     clients = []
 
     for client in data["clients"]:
-
         info = live.get(client["name"])
 
         clients.append({

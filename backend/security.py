@@ -19,7 +19,6 @@ import os
 import secrets
 import threading
 import time
-
 from flask import request, session, jsonify
 from flask.sessions import SecureCookieSessionInterface
 
@@ -61,6 +60,7 @@ def load_secret_key():
 # HTTPS (through Caddy)
 # -------------------------------------------------------------------
 
+
 LOCALHOST = ("127.0.0.1", "::1")
 
 
@@ -91,6 +91,7 @@ class SessionInterface(SecureCookieSessionInterface):
 # -------------------------------------------------------------------
 # CSRF
 # -------------------------------------------------------------------
+
 
 CSRF_HEADER = "X-CSRF-Token"
 
@@ -152,6 +153,7 @@ def check_csrf():
 # Login rate limiting
 # -------------------------------------------------------------------
 
+
 # Failures allowed within FAILURE_WINDOW before a lockout.
 MAX_FAILURES = 5
 
@@ -205,7 +207,6 @@ def record_login_failure(address):
     now = time.time()
 
     with _lock:
-
         entry = _entry(address, now)
         entry["failures"].append(now)
 

@@ -160,7 +160,6 @@ def add_counters(state, counters):
     """Adds what each device's counter moved since the last reading."""
 
     for mac, value in counters.items():
-
         device = state["devices"].get(mac)
 
         if not device:
@@ -207,7 +206,6 @@ def read_counters():
     total = {}
 
     for tool in _tools():
-
         ok, output = run_command(privileged([tool, "-t", "filter", "-L", COUNT_CHAIN, "-v", "-x", "-n"]))
 
         if not ok:
@@ -261,7 +259,6 @@ def build(slots):
                 "-m", "comment", "--comment", mac, "-j", "RETURN")
 
         for table, parent, chain in (("mangle", "PREROUTING", MARK_CHAIN), ("filter", "FORWARD", COUNT_CHAIN)):
-
             hooked, _ = ipt("-t", table, "-C", parent, "-j", chain)
 
             if not hooked:
@@ -311,7 +308,6 @@ def known_devices():
     macs, names = set(), {}
 
     for client in get_clients():
-
         mac = normalize_mac(client.get("mac"))
 
         if mac:
@@ -329,7 +325,6 @@ def sample():
         return
 
     with _lock:
-
         state = _load()
         rolled = roll_period(state, current_period())
 
@@ -367,7 +362,6 @@ def flush():
 def usage_by_mac():
 
     with _lock:
-
         state = _load()
 
         if state["period"] != current_period().isoformat():
@@ -390,7 +384,6 @@ def get_status(total=None, limit=8):
         names = {}
 
     with _lock:
-
         state = _load()
         fresh = state["period"] == current_period().isoformat()
         devices = state["devices"] if fresh else {}

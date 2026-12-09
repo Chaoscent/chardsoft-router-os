@@ -5,9 +5,7 @@ import tempfile
 import time
 
 from services.config import load_defaults, load_running
-
 from services import transaction
-
 from services.network import (
     run,
     run_command,
@@ -128,7 +126,6 @@ def get_interface_network(interface):
             continue
 
         try:
-
             return ipaddress.IPv4Interface(
                 line
                 .split("inet ", 1)[1]
@@ -148,7 +145,6 @@ def get_lan_interfaces():
     # Every LAN-capable interface that exists, including extra Wi-Fi
     # adapters (wlan1) and USB Ethernet. Never the WAN.
     for name in get_lan_interface_names():
-
         network = get_interface_network(name)
 
         interfaces.append({
@@ -275,7 +271,6 @@ def get_scope(interface, settings=None):
     scope = settings["interfaces"].get(interface)
 
     if scope is None:
-
         scope = dict(DEFAULT_SCOPE)
 
         network = get_interface_network(effective_interface(interface))
@@ -472,7 +467,6 @@ def validate_dhcp_settings(data):
     scopes = {}
 
     for name, scope in sorted(data["interfaces"].items()):
-
         ok, result = validate_scope({**scope, "interface": name}, data, strict=False)
 
         if not ok:
@@ -497,7 +491,6 @@ def validate_dhcp_settings(data):
     seen_ips = set()
 
     for reservation in data.get("reservations") or []:
-
         ok, result = validate_reservation(reservation)
 
         if not ok:
@@ -506,7 +499,6 @@ def validate_dhcp_settings(data):
         address = ipaddress.IPv4Address(result["ip"])
 
         if networks:
-
             inside = [n for n in networks if address in n.network]
 
             if not inside:
@@ -615,7 +607,6 @@ def render_dnsmasq_config(settings):
         lines.append("# Static leases")
 
     for reservation in settings["reservations"]:
-
         parts = [reservation["mac"]]
 
         if reservation["hostname"]:
@@ -662,7 +653,6 @@ def install_dnsmasq_config(content, path=DNSMASQ_CONF_FILE):
         ]))
 
     finally:
-
         os.unlink(tmp)
 
 
@@ -725,7 +715,6 @@ def prepare_change(data):
     settings = get_dhcp_settings()
 
     if "interface" in data:
-
         ok, scope = validate_scope(data, settings)
 
         if not ok:
@@ -787,7 +776,6 @@ def follow_wifi(interface, address, prefix, confirm=None):
     scope = settings["interfaces"].get(interface)
 
     if scope and scope["enabled"]:
-
         start, end = _ipv4(scope["range_start"]), _ipv4(scope["range_end"])
 
         if start and end and start in network.network and end in network.network \
@@ -974,7 +962,6 @@ def get_dhcp_leases():
             lease_times.append((network.network, LEASE_SECONDS.get(scope["lease_time"])))
 
     for line in lines:
-
         parts = line.split()
 
         if len(parts) < 4:

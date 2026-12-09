@@ -347,7 +347,6 @@ def blocked_by(name):
     name = name.lower().rstrip(".")
 
     for domain in blocked:
-
         domain = str(domain).lower().strip(".")
 
         if domain and (name == domain or name.endswith("." + domain)):
@@ -364,7 +363,6 @@ def run_lookup(target, family):
         ip = None
 
     if ip:
-
         started = time.monotonic()
         code, output = execute(["getent", "hosts", str(ip)], timeout=6)
         took = (time.monotonic() - started) * 1000
@@ -431,7 +429,6 @@ def run_port(target, family, port):
     last = ""
 
     for family_id, kind, proto, _, address in options[:4]:
-
         started = time.monotonic()
 
         try:
@@ -500,7 +497,6 @@ def run_route(target, family):
     try:
         address = str(ipaddress.ip_address(target.partition("%")[0]))
     except ValueError:
-
         code, output = execute(["getent", {"auto": "ahosts", "4": "ahostsv4", "6": "ahostsv6"}[family], target], timeout=8)
         found = output.split()[0] if code == 0 and output else None
 
@@ -712,7 +708,6 @@ def lan_addresses():
     found = []
 
     for lan in firewall.get_lan_interfaces():
-
         code, output = execute(["ip", "-4", "-o", "addr", "show", "dev", lan], timeout=5)
 
         for match in re.finditer(r"\binet (\d+\.\d+\.\d+\.\d+)/", output if code == 0 else ""):
@@ -764,7 +759,6 @@ def _wait_server(process):
         timed_out = True
 
     with _server_lock:
-
         close_server_port()
 
         stopped = _server["stopped"]
@@ -814,7 +808,6 @@ def start_server():
 def stop_server():
 
     with _server_lock:
-
         process = _server["process"]
 
         if process and process.poll() is None:
@@ -870,7 +863,6 @@ def run_tool(data):
         return {"ok": False, "error": "Unknown tool."}
 
     try:
-
         target = clean_target(data.get("target"))
         family = clean_family(data.get("family"))
         interface = clean_interface(data.get("interface")) if tool in ("ping", "traceroute") else ""

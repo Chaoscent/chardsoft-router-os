@@ -147,7 +147,6 @@ def read_counters():
         with open("/proc/net/dev") as f:
 
             for line in f.readlines()[2:]:
-
                 name, _, data = line.partition(":")
                 name = name.strip()
                 parts = data.split()
@@ -237,7 +236,6 @@ def add_sample(state, counters, today):
     added = 0
 
     for name, (rx, tx) in counters.items():
-
         before = state["last"].get(name)
 
         if before is None:
@@ -286,7 +284,6 @@ def _check_limit(state, settings):
         state["warned"] = False
 
     if used >= limit and not state["limit_logged"]:
-
         state["limit_logged"] = True
         state["warned"] = True
 
@@ -299,7 +296,6 @@ def _check_limit(state, settings):
         _save(force=True)
 
     elif used >= limit * settings["warn_percent"] / 100 and not state["warned"]:
-
         state["warned"] = True
 
         log_event("data", f"{settings['warn_percent']}% of the {settings['limit_gb']} GB data limit used.",
@@ -338,7 +334,6 @@ def apply_block(block):
             return run_command(privileged([tool, *args]))
 
         if block:
-
             filt("-N", CHAIN)
 
             has_rule, _ = filt("-C", CHAIN, "-o", "wwan+", "-j", "REJECT")
@@ -383,7 +378,6 @@ def sample():
     """One reading: counts, rolls the period, warns, blocks."""
 
     with _lock:
-
         state = _load()
         settings = get_settings()
         today = datetime.date.today()
@@ -406,7 +400,6 @@ def sample():
 def get_status():
 
     with _lock:
-
         state = _load()
         settings = get_settings()
 
@@ -454,7 +447,6 @@ def reset():
     """Starts the count of this period again at zero."""
 
     with _lock:
-
         state = _load()
 
         state.update(rx=0, tx=0, offset=0, warned=False, limit_logged=False, resumed=False)
@@ -478,7 +470,6 @@ def set_used(gigabytes):
         return False, f"Enter a value between 0 and {MAX_LIMIT_GB} GB."
 
     with _lock:
-
         state = _load()
 
         state["offset"] = round(value * GB) - (state["rx"] + state["tx"])
@@ -499,7 +490,6 @@ def resume():
     """Lifts the block until the next period."""
 
     with _lock:
-
         state = _load()
         state["resumed"] = True
 

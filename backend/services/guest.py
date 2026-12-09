@@ -71,7 +71,6 @@ def write(interfaces):
             return run_command(privileged([tool, *args]))
 
         for chain, parent in ((IN_CHAIN, "INPUT"), (FWD_CHAIN, "FORWARD")):
-
             ipt("-N", chain)
 
             ok, out = ipt("-F", chain)
@@ -82,14 +81,12 @@ def write(interfaces):
             hooked, _ = ipt("-C", parent, "-j", chain)
 
             if not hooked:
-
                 ok, out = ipt("-I", parent, "1", "-j", chain)
 
                 if not ok:
                     return False, f"The guest network's firewall could not be activated: {out}"
 
         for chain, args in rules(tool, interfaces):
-
             ok, out = ipt("-A", chain, *args)
 
             if not ok:

@@ -23,13 +23,9 @@ import secrets
 import time
 
 from services.config import load_system, save_system, system_path
-
 from services.network import run_command, privileged
-
 from services import wifi, dhcp
-
 from services.caddy import APP_PORT, BEHIND_CADDY
-
 from services.logs import log_event
 
 SETUP_WIFI = "setup_wifi"
@@ -126,7 +122,6 @@ def pick_interface():
     candidates = [n for n in configured if n in interfaces] + sorted(interfaces)
 
     for name in candidates:
-
         support = wifi.get_band_support(name)
 
         if support is None or support.get("2.4"):
@@ -281,7 +276,6 @@ def stop(keep_access_point=False):
     dhcp.restart_dnsmasq()
 
     if not keep_access_point:
-
         interface = pick_interface()
 
         if interface and wifi.has_hostapd():

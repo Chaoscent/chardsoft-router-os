@@ -19,9 +19,7 @@ stored here, so forwarding and NAT stay one setting for both.
 """
 
 from services.config import load_settings
-
 from services import transaction
-
 from services.network import (
     run_command,
     privileged,
@@ -35,11 +33,8 @@ from services.vpn_common import (
 )
 
 from services.firewall import is_forwarding_enabled
-
 from services import ipv6
-
 from services import wan_routing
-
 from services import clat
 
 # -------------------------------------------------------------------
@@ -109,7 +104,6 @@ def validate_routing_settings(data):
         return False, "Invalid IPv6 prefix."
 
     if prefix:
-
         network = ipv6.parse_ula_prefix(prefix)
 
         if not network:
@@ -231,7 +225,6 @@ def apply_nat(enabled, wan):
         return False, f"Could not reset NAT: {result}"
 
     if enabled:
-
         ok, result = iptables("-A", CHAIN, *nat_rule(wan))
 
         if not ok:
@@ -241,7 +234,6 @@ def apply_nat(enabled, wan):
     hooked, _ = iptables("-C", "POSTROUTING", "-j", CHAIN)
 
     if not hooked:
-
         ok, result = iptables("-A", "POSTROUTING", "-j", CHAIN)
 
         if not ok:
@@ -281,7 +273,6 @@ def apply_mss_clamping():
         hooked, _ = mangle("-C", "FORWARD", "-j", MSS_CHAIN)
 
         if not hooked:
-
             ok, result = mangle("-A", "FORWARD", "-j", MSS_CHAIN)
 
             if not ok:
@@ -323,7 +314,6 @@ def apply_loop_guard(wan):
         hooked, _ = filt("-C", "FORWARD", "-j", LOOP_CHAIN)
 
         if not hooked:
-
             ok, result = filt("-I", "FORWARD", "1", "-j", LOOP_CHAIN)
 
             if not ok:

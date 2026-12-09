@@ -115,7 +115,6 @@ def migrate_files(files, version):
     steps = []
 
     while version < VERSION:
-
         step = MIGRATIONS.get(version)
 
         if step is None:
@@ -134,7 +133,6 @@ def _load_layer(directory):
     files = {}
 
     for path in sorted(Path(directory).glob("*.json")):
-
         name = path.stem
 
         if name == NAME or ".tmp" in name:
@@ -195,7 +193,6 @@ def migrate():
         return []
 
     try:
-
         _migrate_layer(config.STATE_DIR, version)
         _migrate_layer(config.RUNTIME_DIR, version)
         steps = migrate_files({}, version)

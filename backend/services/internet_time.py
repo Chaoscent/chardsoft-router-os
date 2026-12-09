@@ -170,7 +170,6 @@ def validate_settings(data):
 
     try:
         for device in data["devices"]:
-
             device = _clean_device(device)
 
             if device["mac"] in seen:
@@ -230,7 +229,6 @@ def next_start(rules, now):
     found = None
 
     for offset in range(8):
-
         day = now.date() + datetime.timedelta(days=offset)
 
         for rule in rules:
@@ -348,7 +346,6 @@ def _write_chain(macs):
             return False, f"Could not reset the pause list: {out}"
 
         for mac in macs:
-
             ok, out = filt("-A", CHAIN, "-m", "mac", "--mac-source", mac, "-j", "REJECT")
 
             if not ok:
@@ -357,7 +354,6 @@ def _write_chain(macs):
         hooked, _ = filt("-C", "FORWARD", "-j", CHAIN)
 
         if not hooked:
-
             ok, out = filt("-I", "FORWARD", "1", "-j", CHAIN)
 
             if not ok:
@@ -384,7 +380,6 @@ def apply():
     global _applied
 
     with _lock:
-
         macs = paused_macs()
 
         if not _tools():
@@ -484,7 +479,6 @@ def pause_end(choice, now_ts=None):
         return -1
 
     if choice == "morning":
-
         now = datetime.datetime.fromtimestamp(now_ts)
         morning = _at(now.date(), 7 * 60)
 

@@ -16,7 +16,6 @@ create certificates for anything else.
 import ipaddress
 import os
 import socket
-
 import psutil
 
 APP_PORT = os.getenv("CHARDSOFT_PORT", "5000")
@@ -116,7 +115,6 @@ def router_names():
     names = {"localhost"}
 
     if hostname:
-
         names |= {hostname, f"{hostname}.local"}
 
         domain = str(get_dhcp_settings().get("domain") or "").strip().lower().strip(".")

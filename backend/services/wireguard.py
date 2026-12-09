@@ -13,9 +13,7 @@ from services.config import (
 )
 
 from services import transaction
-
 from services.network import run_command, privileged
-
 from services.vpn_common import (
     which,
     valid_name,
@@ -72,7 +70,6 @@ def has_wireguard():
 def _wg(args, stdin=None):
 
     try:
-
         result = subprocess.run(
             [which("wg") or "wg"] + args,
             input=stdin,
@@ -244,7 +241,6 @@ def render_server_config(data):
     ]
 
     for peer in data["peers"]:
-
         lines += [
             "",
             f"# {peer['name']}",
@@ -332,7 +328,6 @@ def apply_server():
         return False, "WireGuard is not available."
 
     if not server["enabled"]:
-
         stop_unit(SERVER_UNIT)
 
         return True, sync_firewall("wireguard", []) or "WireGuard server stopped."
@@ -381,7 +376,6 @@ def save_server(settings):
     data["server"].update(result)
 
     if not data["server"]["private_key"]:
-
         private, public = generate_keypair()
 
         if not private:
@@ -463,7 +457,6 @@ def add_peer(name, public_key=""):
             return transaction.result(False, "That public key is already in use.")
 
     else:
-
         private_key, public_key = generate_keypair()
 
         if not private_key:
@@ -558,14 +551,12 @@ def get_live_peers():
 
     # First line describes the interface itself.
     for line in output.splitlines()[1:]:
-
         parts = line.split("\t")
 
         if len(parts) < 8:
             continue
 
         try:
-
             handshake = int(parts[4])
 
             live[parts[0]] = {
@@ -592,7 +583,6 @@ def get_wireguard_status():
     now = int(time.time())
 
     for peer in view["peers"]:
-
         info = live.get(peer["public_key"], {})
 
         handshake = info.get("handshake")

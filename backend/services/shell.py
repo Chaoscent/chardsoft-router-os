@@ -35,7 +35,6 @@ from services.config import load_running
 from simple_websocket import ConnectionClosed
 
 from services.network import run, get_wan_interface
-
 from services.logs import log_event
 
 SHELL = "shell"
@@ -181,7 +180,6 @@ def _spawn():
     pid, fd = pty.fork()
 
     if pid == 0:
-
         env = {
             "TERM": "xterm-256color",
             "LANG": os.environ.get("LANG", "C.UTF-8"),
@@ -252,11 +250,9 @@ def run_session(ws, user, address, lifetime):
     reason = "closed"
 
     try:
-
         decoder = codecs.getincrementaldecoder("utf-8")("replace")
 
         while True:
-
             now = time.time()
 
             if now - last_input > IDLE_TIMEOUT:
@@ -303,7 +299,6 @@ def run_session(ws, user, address, lifetime):
                 continue
 
             if data.get("type") == "input" and isinstance(data.get("data"), str):
-
                 os.write(fd, data["data"].encode("utf-8"))
                 last_input = time.time()
 
@@ -318,7 +313,6 @@ def run_session(ws, user, address, lifetime):
         reason = f"error: {e}"
 
     finally:
-
         _stop(pid, fd)
 
         with _lock:

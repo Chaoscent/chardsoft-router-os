@@ -91,7 +91,6 @@ READ_TIMEOUT = 30
 def run(cmd):
 
     try:
-
         result = subprocess.run(
             cmd,
             text=True,
@@ -132,7 +131,6 @@ def run_command(cmd, timeout=None, input=None):
     """
 
     try:
-
         result = subprocess.run(
             cmd,
             text=True,
@@ -146,7 +144,6 @@ def run_command(cmd, timeout=None, input=None):
         stderr = result.stderr.strip()
 
         if result.returncode != 0:
-
             return False, (
                 stderr
                 or stdout
@@ -156,15 +153,12 @@ def run_command(cmd, timeout=None, input=None):
         return True, stdout
 
     except FileNotFoundError:
-
         return False, f"Command not found: {cmd[0]}"
 
     except subprocess.TimeoutExpired:
-
         return False, f"{cmd[0]} did not answer within {timeout} seconds."
 
     except Exception as e:
-
         return False, str(e)
 
 
@@ -198,7 +192,6 @@ def has_networkmanager():
 def require_networkmanager():
 
     if not has_networkmanager():
-
         return False, "NetworkManager is not available."
 
     return True, "OK"
@@ -288,7 +281,6 @@ def get_ip(interface):
     for line in output.splitlines():
 
         if "inet " in line:
-
             return (
                 line
                 .split("inet ", 1)[1]
@@ -318,7 +310,6 @@ def get_subnet_mask(interface):
             continue
 
         try:
-
             cidr = int(
                 line
                 .split("inet ", 1)[1]
@@ -357,7 +348,6 @@ def get_gateway(interface):
     for line in output.splitlines():
 
         if line.startswith("default via"):
-
             parts = line.split()
 
             if len(parts) >= 3:
@@ -416,13 +406,11 @@ def get_default_interface():
         return "Unknown"
 
     for line in output.splitlines():
-
         parts = line.split()
 
         if "dev" in parts:
 
             try:
-
                 return parts[
                     parts.index("dev") + 1
                 ]
@@ -471,11 +459,9 @@ def get_interfaces():
 
         # The modem's interface is controlled by the modem.
         if is_modem_interface(interface):
-
             mode = "Modem managed"
 
         else:
-
             mode = get_connection_mode(connection)
 
             if mode == "Unknown":
@@ -518,7 +504,6 @@ def get_lan_config():
     for interface in get_interfaces():
 
         if interface["name"] == "eth0":
-
             return interface
 
     return {
@@ -550,13 +535,11 @@ def _valid_ipv4(value):
     """Four dotted numbers only: inet_aton also took "8.8.8" (8.8.0.8)."""
 
     try:
-
         ipaddress.IPv4Address(str(value))
 
         return True
 
     except ValueError:
-
         return False
 
 
@@ -574,14 +557,12 @@ def validate_lan_config(config):
 
     # The modem's interface is modem controlled.
     if is_modem_interface(interface):
-
         return (
             False,
             f"{interface} is modem-managed and cannot be configured here."
         )
 
     if interface != "eth0":
-
         return (
             False,
             "Unsupported network interface."
@@ -599,7 +580,6 @@ def validate_lan_config(config):
 
     # DHCP gets everything automatically.
     if mode == "DHCP Client":
-
         return True, "OK"
 
     # Static requires all values.
@@ -621,7 +601,6 @@ def validate_lan_config(config):
 
     # Validate contiguous subnet mask.
     try:
-
         bits = "".join(
             bin(int(o))[2:].zfill(8)
             for o in config["subnet"].split(".")
@@ -638,7 +617,6 @@ def validate_lan_config(config):
             )
 
     except Exception:
-
         return (
             False,
             "Invalid subnet mask."
@@ -703,7 +681,6 @@ def apply_interface_config(
     )
 
     if not connection:
-
         return False, (
             f"No active NetworkManager connection "
             f"for {interface}."
@@ -719,7 +696,6 @@ def apply_interface_config(
     # ---------------------------------------------------------------
 
     if mode == "DHCP Client":
-
         commands = [
 
             [
@@ -751,7 +727,6 @@ def apply_interface_config(
     # ---------------------------------------------------------------
 
     else:
-
         cidr = mask_to_cidr(
             config["subnet"]
         )
@@ -808,7 +783,6 @@ def apply_interface_config(
     ])
 
     if dry_run:
-
         return True, {
 
             "mode": "dry-run",
@@ -832,7 +806,6 @@ def apply_interface_config(
         ok, result = run_command(privileged(cmd))
 
         if not ok:
-
             command_text = " ".join(
                 f'"{x}"' if " " in x else x
                 for x in cmd
@@ -1103,7 +1076,6 @@ def apply_network_settings():
     bridged = settings["lan"]["bridge"]
 
     if bridged:
-
         ok, result = apply_lan_bridge(settings["lan"])
 
         if not ok:
@@ -1117,7 +1089,6 @@ def apply_network_settings():
     for name in get_wired_interfaces():
 
         if bridges_interface(name, settings):
-
             in_bridge.add(name)
 
             ok, result = add_bridge_port(name)
@@ -1131,7 +1102,6 @@ def apply_network_settings():
             return False, f"{name}: {result}"
 
     if not bridged:
-
         ok, result = remove_lan_bridge()
 
         if not ok:
@@ -1239,7 +1209,6 @@ def add_bridge_port(interface):
     name = PORT_CONNECTION_PREFIX + interface
 
     if name not in _connection_names():
-
         ok, result = _nmcli(
             "connection", "add", "type", "ethernet",
             "ifname", interface, "con-name", name,
@@ -1320,7 +1289,6 @@ def validate_lan_bridge(data):
         return False, "Invalid subnet mask."
 
     try:
-
         bits = "".join(bin(int(o))[2:].zfill(8) for o in lan["subnet"].split("."))
 
         if not re.match(r"^1*0*$", bits):
@@ -1524,7 +1492,6 @@ def set_eth0_role(role):
         )
 
     else:
-
         lan = settings["lan_config"] or DEFAULT_LAN_CONFIG
 
         settings["interfaces"][ETH0] = dict(lan)
@@ -1615,7 +1582,6 @@ def lookup_hostname(ip, names=None, mac=""):
     name = "Unknown"
 
     try:
-
         from services.dns import dns_query
 
         reverse = ipaddress.ip_address(ip).reverse_pointer
@@ -1662,7 +1628,6 @@ def get_clients():
     names = local_names()
 
     for line in output.splitlines():
-
         parts = line.split()
 
         if len(parts) < 5:
@@ -1671,11 +1636,9 @@ def get_clients():
         ip = parts[0]
 
         try:
-
             socket.inet_aton(ip)
 
         except Exception:
-
             continue
 
         interface = parts[2]
@@ -1683,15 +1646,12 @@ def get_clients():
         state = parts[-1]
 
         if state == "REACHABLE":
-
             status = "Online"
 
         elif state == "STALE":
-
             status = "Idle"
 
         else:
-
             status = state.title()
 
         alias = lookup_alias(mac)
@@ -1774,7 +1734,6 @@ def pick_ipv6(lines):
     stable = fallback = None
 
     for line in lines:
-
         parts = line.split()
 
         if "inet6" not in parts:

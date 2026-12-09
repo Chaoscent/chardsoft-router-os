@@ -22,7 +22,6 @@ import urllib.error
 import urllib.request
 
 from services.config import DEFAULTS_DIR
-
 from services.network import privileged, run_command
 
 

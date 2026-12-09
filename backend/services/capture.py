@@ -113,7 +113,6 @@ def _expire():
 def status():
 
     with _lock:
-
         _expire()
 
         running = bool(_state.get("process") and _state["process"].poll() is None)
@@ -257,7 +256,6 @@ def start(options, viewer=None):
 def stop():
 
     with _lock:
-
         process = _state.get("process")
         running = bool(process and process.poll() is None)
 
