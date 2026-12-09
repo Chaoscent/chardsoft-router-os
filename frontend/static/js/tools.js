@@ -45,11 +45,6 @@ window.Page.tools = {
         bad: ["offline", "Problem"]
     },
 
-    escape(value) {
-
-        return ChardsoftSelect.escape(value ?? "");
-    },
-
     async load() {
 
         const res = await fetch("/api/tools");
@@ -209,7 +204,7 @@ window.Page.tools = {
             const ms = value => value == null ? "—" : `${value.toFixed(1)} ms`;
 
             return `<div class="info-grid tool-figures">
-                <div class="info-row"><span>Address</span><strong class="mono">${this.escape(data.address)}</strong></div>
+                <div class="info-row"><span>Address</span><strong class="mono">${ChardsoftSelect.escape(data.address)}</strong></div>
                 <div class="info-row"><span>Answered</span><strong>${data.received} of ${data.sent}</strong></div>
                 <div class="info-row"><span>Fastest / average / slowest</span><strong>${ms(data.min)} / ${ms(data.avg)} / ${ms(data.max)}</strong></div>
             </div>`;
@@ -220,16 +215,16 @@ window.Page.tools = {
                 [{ label: "Hop", num: true }, "Router", { label: "Time", num: true }, "Note"],
                 data.hops.map(hop => `<tr>
                     <td class="num">${hop.hop}</td>
-                    <td class="mono">${this.escape(hop.address) || "*"}</td>
+                    <td class="mono">${ChardsoftSelect.escape(hop.address) || "*"}</td>
                     <td class="num">${hop.ms == null ? "—" : `${hop.ms.toFixed(1)} ms`}</td>
-                    <td><small>${this.escape([hop.note, hop.flag].filter(Boolean).join(" "))}</small></td>
+                    <td><small>${ChardsoftSelect.escape([hop.note, hop.flag].filter(Boolean).join(" "))}</small></td>
                 </tr>`)
             );
         }
 
         if (data.tool === "lookup") {
             return table(["Address", "Version"], (data.addresses || []).map(address => `<tr>
-                <td class="mono">${this.escape(address)}</td>
+                <td class="mono">${ChardsoftSelect.escape(address)}</td>
                 <td>${address.includes(":") ? "IPv6" : "IPv4"}</td>
             </tr>`));
         }
@@ -238,11 +233,11 @@ window.Page.tools = {
 
         if (data.tool === "route" && data.interface) {
             return `<div class="info-grid tool-figures">
-                <div class="info-row"><span>Address</span><strong class="mono">${this.escape(data.address)}</strong></div>
-                <div class="info-row"><span>Interface</span><strong class="mono">${this.escape(data.interface)}</strong></div>
-                <div class="info-row"><span>Gateway</span><strong class="mono">${this.escape(data.gateway) || "None (directly)"}</strong></div>
-                <div class="info-row"><span>Sent from</span><strong class="mono">${this.escape(data.source) || "—"}</strong></div>
-                ${data.route ? `<div class="info-row"><span>Your route</span><strong><a href="#/routes">${this.escape(data.route)}</a></strong></div>` : ""}
+                <div class="info-row"><span>Address</span><strong class="mono">${ChardsoftSelect.escape(data.address)}</strong></div>
+                <div class="info-row"><span>Interface</span><strong class="mono">${ChardsoftSelect.escape(data.interface)}</strong></div>
+                <div class="info-row"><span>Gateway</span><strong class="mono">${ChardsoftSelect.escape(data.gateway) || "None (directly)"}</strong></div>
+                <div class="info-row"><span>Sent from</span><strong class="mono">${ChardsoftSelect.escape(data.source) || "—"}</strong></div>
+                ${data.route ? `<div class="info-row"><span>Your route</span><strong><a href="#/routes">${ChardsoftSelect.escape(data.route)}</a></strong></div>` : ""}
             </div>`;
         }
 
@@ -261,7 +256,7 @@ window.Page.tools = {
             ${seconds.length ? `<div class="info-row"><span>Slowest / fastest second</span><strong>${mbit(Math.min(...seconds))} / ${mbit(Math.max(...seconds))}</strong></div>` : ""}
             ${data.retransmits != null ? `<div class="info-row"><span>Resent packets</span><strong>${data.retransmits}</strong></div>` : ""}
             <div class="info-row"><span>Data moved</span><strong>${mb} MB${data.mobile ? " (mobile data)" : ""}</strong></div>
-            ${data.local ? `<div class="info-row"><span>Between</span><strong class="mono">${this.escape(data.local)} ↔ ${this.escape(data.remote)}</strong></div>` : ""}
+            ${data.local ? `<div class="info-row"><span>Between</span><strong class="mono">${ChardsoftSelect.escape(data.local)} ↔ ${ChardsoftSelect.escape(data.remote)}</strong></div>` : ""}
         </div>`;
     },
 
@@ -353,9 +348,9 @@ window.Page.tools = {
                 <table class="client-table data-table">
                     <thead><tr><th>Device on</th><th>Upload test</th><th>Download test</th></tr></thead>
                     <tbody>${status.addresses.map(a => `<tr>
-                        <td class="mono">${this.escape(a.interface)}</td>
-                        <td class="mono">iperf3 -c ${this.escape(a.address)}</td>
-                        <td class="mono">iperf3 -c ${this.escape(a.address)} -R</td>
+                        <td class="mono">${ChardsoftSelect.escape(a.interface)}</td>
+                        <td class="mono">iperf3 -c ${ChardsoftSelect.escape(a.address)}</td>
+                        <td class="mono">iperf3 -c ${ChardsoftSelect.escape(a.address)} -R</td>
                     </tr>`).join("")}</tbody>
                 </table>
             </div>` : "";

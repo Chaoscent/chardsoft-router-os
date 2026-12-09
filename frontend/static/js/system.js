@@ -352,11 +352,6 @@ window.Page.system = {
     backupPassword: null,
     backupSummary: null,
 
-    escape(value) {
-
-        return ChardsoftSelect.escape(value);
-    },
-
     /** Asks for an optional backup password; null when cancelled. */
     async askBackupPassword() {
 
@@ -560,11 +555,11 @@ window.Page.system = {
             }[area.status];
 
             label.innerHTML = `
-                <input type="checkbox" value="${this.escape(area.name)}"
+                <input type="checkbox" value="${ChardsoftSelect.escape(area.name)}"
                     ${area.status === "ok" ? "checked" : ""}
                     ${area.status === "invalid" ? "disabled" : ""}>
-                <span>${this.escape(area.label)}</span>
-                ${note ? `<small>${this.escape(note)}</small>` : ""}
+                <span>${ChardsoftSelect.escape(area.label)}</span>
+                ${note ? `<small>${ChardsoftSelect.escape(note)}</small>` : ""}
             `;
 
             backupAreas.appendChild(label);
@@ -610,9 +605,9 @@ window.Page.system = {
         warnings.push("Network, firewall, Wi-Fi and similar settings must be confirmed, otherwise they revert automatically.");
 
         body.innerHTML = `
-            <p class="modal-note">${labels.map(l => this.escape(l)).join(", ")}</p>
+            <p class="modal-note">${labels.map(l => ChardsoftSelect.escape(l)).join(", ")}</p>
             <ul class="modal-list">
-                ${warnings.map(w => `<li>${this.escape(w)}</li>`).join("")}
+                ${warnings.map(w => `<li>${ChardsoftSelect.escape(w)}</li>`).join("")}
             </ul>
         `;
 

@@ -18,13 +18,6 @@ window.Page.routes = {
         off: ["muted", "Off"]
     },
 
-    escape(value) {
-
-        const div = document.createElement("div");
-        div.textContent = value ?? "";
-        return div.innerHTML;
-    },
-
     async load() {
 
         const res = await fetch("/api/routes");
@@ -62,14 +55,14 @@ window.Page.routes = {
             const row = document.createElement("tr");
 
             row.innerHTML = `
-                <td class="mono">${this.escape(route.destination)}</td>
-                <td class="mono">${this.escape(route.gateway) || "—"}</td>
-                <td class="mono">${this.escape(route.interface) || "Automatic"}</td>
+                <td class="mono">${ChardsoftSelect.escape(route.destination)}</td>
+                <td class="mono">${ChardsoftSelect.escape(route.gateway) || "—"}</td>
+                <td class="mono">${ChardsoftSelect.escape(route.interface) || "Automatic"}</td>
                 <td class="num">${route.metric}</td>
-                <td><small>${this.escape(route.comment) || "—"}</small></td>
+                <td><small>${ChardsoftSelect.escape(route.comment) || "—"}</small></td>
                 <td>
                     <span class="status ${badge}">${label}</span>
-                    ${route.detail ? `<br><small>${this.escape(route.detail)}</small>` : ""}
+                    ${route.detail ? `<br><small>${ChardsoftSelect.escape(route.detail)}</small>` : ""}
                 </td>
                 <td class="table-action">
                     <a class="table-btn" href="#/tools?tool=route&target=${encodeURIComponent(route.destination.split("/")[0])}"
@@ -263,16 +256,16 @@ window.Page.routes = {
 
                 row.classList.toggle("route-mine", route.mine);
 
-                const kind = route.type !== "unicast" ? ` <small>(${this.escape(route.type)})</small>` : "";
+                const kind = route.type !== "unicast" ? ` <small>(${ChardsoftSelect.escape(route.type)})</small>` : "";
                 const down = route.down ? ` <small>(down)</small>` : "";
 
                 row.innerHTML = `
-                    <td class="mono">${this.escape(route.target)}${kind}</td>
-                    <td class="mono">${this.escape(route.gateway) || "—"}</td>
-                    <td class="mono">${this.escape(route.interface) || "—"}${down}</td>
+                    <td class="mono">${ChardsoftSelect.escape(route.target)}${kind}</td>
+                    <td class="mono">${ChardsoftSelect.escape(route.gateway) || "—"}</td>
+                    <td class="mono">${ChardsoftSelect.escape(route.interface) || "—"}${down}</td>
                     <td class="num">${route.metric}</td>
-                    <td>${this.escape(route.origin_label)}</td>
-                    <td>${this.escape(route.table_label)}</td>
+                    <td>${ChardsoftSelect.escape(route.origin_label)}</td>
+                    <td>${ChardsoftSelect.escape(route.table_label)}</td>
                 `;
 
                 return row;
@@ -287,8 +280,8 @@ window.Page.routes = {
 
             row.innerHTML = `
                 <td class="num">${rule.pref}</td>
-                <td class="mono"><small>${this.escape(rule.rule)}</small></td>
-                <td>${this.escape(rule.note) || "—"}</td>
+                <td class="mono"><small>${ChardsoftSelect.escape(rule.rule)}</small></td>
+                <td>${ChardsoftSelect.escape(rule.note) || "—"}</td>
             `;
 
             return row;

@@ -22,45 +22,13 @@ window.Page.wifi = {
         "wifiGuestSecurityInput"
     ],
 
-    escape(value) {
-
-        return ChardsoftSelect.escape(value);
-    },
-
-    async request(url, options = {}) {
-
-        const res = await fetch(url, options);
-
-        if (res.status === 401) {
-            location.href = "/login";
-            return null;
-        }
-
-        try {
-            return { ok: res.ok, data: await res.json() };
-        } catch {
-            return { ok: false, data: { message: "Unexpected server response." } };
-        }
-    },
-
-    post(url, body) {
-
-        return this.request(url, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(body ?? {})
-        });
-    },
-
     // ------------------------------------------------------------
     // Load / render
     // ------------------------------------------------------------
 
     async load() {
 
-        const res = await this.request("/api/wifi");
+        const res = await Chardsoft.request("/api/wifi");
 
         if (!res) return;
 
@@ -435,7 +403,7 @@ window.Page.wifi = {
 
     async loadClients() {
 
-        const res = await this.request("/api/wifi/clients");
+        const res = await Chardsoft.request("/api/wifi/clients");
 
         if (!res || !res.ok) return;
 
@@ -464,16 +432,16 @@ window.Page.wifi = {
 
             row.innerHTML = `
                 <td>
-                    <strong>${this.escape(client.hostname) || "Unknown"}</strong><br>
-                    <small>${this.escape(client.mac)}</small>
+                    <strong>${ChardsoftSelect.escape(client.hostname) || "Unknown"}</strong><br>
+                    <small>${ChardsoftSelect.escape(client.mac)}</small>
                 </td>
-                <td>${this.escape(client.interface || "")}</td>
-                <td>${this.escape(client.ip) || "—"}</td>
+                <td>${ChardsoftSelect.escape(client.interface || "")}</td>
+                <td>${ChardsoftSelect.escape(client.ip) || "—"}</td>
                 <td>${client.signal === null ? "—" : `${client.signal} dBm`}</td>
                 <td>${this.formatDuration(client.connected)}</td>
                 <td>
-                    <small>↓ ${this.formatBytes(client.tx_bytes)}
-                    · ↑ ${this.formatBytes(client.rx_bytes)}</small>
+                    <small>↓ ${Chardsoft.formatBinaryBytes(client.tx_bytes)}
+                    · ↑ ${Chardsoft.formatBinaryBytes(client.rx_bytes)}</small>
                 </td>
             `;
 
@@ -492,21 +460,6 @@ window.Page.wifi = {
         if (d) return `${d}d ${h}h`;
         if (h) return `${h}h ${m}m`;
         return `${m}m`;
-    },
-
-    formatBytes(bytes) {
-
-        const units = ["B", "KB", "MB", "GB", "TB"];
-
-        let value = bytes || 0;
-        let i = 0;
-
-        while (value >= 1024 && i < units.length - 1) {
-            value /= 1024;
-            i++;
-        }
-
-        return `${value.toFixed(i ? 1 : 0)} ${units[i]}`;
     },
 
     // ------------------------------------------------------------
@@ -637,7 +590,7 @@ window.Page.wifi = {
         wifiSave.disabled = true;
         wifiStatus.textContent = "Applying...";
 
-        const res = await this.post("/api/wifi/settings", settings);
+        const res = await Chardsoft.send("/api/wifi/settings", settings);
 
         wifiSave.disabled = false;
 
@@ -662,7 +615,7 @@ window.Page.wifi = {
 
     async preview() {
 
-        const res = await this.post(
+        const res = await Chardsoft.send(
             "/api/wifi/preview",
             this.collectSettings()
         );

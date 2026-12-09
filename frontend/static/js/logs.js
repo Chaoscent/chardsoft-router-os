@@ -23,11 +23,6 @@ window.Page.logs = {
         debug: "muted"
     },
 
-    escape(value) {
-
-        return ChardsoftSelect.escape(value);
-    },
-
     // Remember filters per viewer (convenience only).
     loadPrefs() {
 
@@ -144,14 +139,14 @@ window.Page.logs = {
             row.className = `log-${entry.level}`;
 
             row.innerHTML = `
-                <td class="log-time">${this.escape(this.formatTime(entry.time))}</td>
+                <td class="log-time">${ChardsoftSelect.escape(this.formatTime(entry.time))}</td>
                 <td>
                     <span class="status ${this.LEVEL_BADGES[entry.level] || ""}">
-                        ${this.escape(entry.level)}
+                        ${ChardsoftSelect.escape(entry.level)}
                     </span>
                 </td>
-                <td class="log-source">${this.escape(entry.source)}</td>
-                <td class="log-message">${this.escape(entry.message)}</td>
+                <td class="log-source">${ChardsoftSelect.escape(entry.source)}</td>
+                <td class="log-message">${ChardsoftSelect.escape(entry.message)}</td>
             `;
 
             fragment.appendChild(row);
@@ -307,7 +302,7 @@ window.Page.logs = {
         body.innerHTML = Object.entries(bases).map(([key, label], i) => `
             <label class="pause-choice">
                 <input type="radio" name="webLogBasis" value="${key}" ${i === 0 ? "checked" : ""}>
-                <span>${this.escape(label)}</span>
+                <span>${ChardsoftSelect.escape(label)}</span>
             </label>`).join("") + `
             <label class="check-item">
                 <input type="checkbox" class="weblog-confirm">
@@ -458,9 +453,9 @@ window.Page.logs = {
             const when = row.ts ? new Date(row.ts * 1000).toLocaleString() : row.day;
 
             tr.innerHTML = `
-                <td>${this.escape(when)}</td>
-                <td>${this.escape(row.name)}</td>
-                <td>${this.escape(row.domain)}</td>
+                <td>${ChardsoftSelect.escape(when)}</td>
+                <td>${ChardsoftSelect.escape(row.name)}</td>
+                <td>${ChardsoftSelect.escape(row.domain)}</td>
                 <td class="num">${row.count}</td>`;
 
             return tr;

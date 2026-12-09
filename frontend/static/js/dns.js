@@ -14,11 +14,6 @@ window.Page.dns = {
         "dnsLookupTypeInput"
     ],
 
-    escape(value) {
-
-        return ChardsoftSelect.escape(value);
-    },
-
     async request(url, body, method = "POST") {
 
         const res = await fetch(url, {
@@ -174,9 +169,9 @@ window.Page.dns = {
             const checked = choice.forced || settings.interfaces.includes(choice.name);
 
             label.innerHTML = `
-                <input type="checkbox" value="${this.escape(choice.name)}"
+                <input type="checkbox" value="${ChardsoftSelect.escape(choice.name)}"
                     ${checked ? "checked" : ""} ${choice.forced ? "disabled" : ""}>
-                <span>${this.escape(choice.label)}</span>
+                <span>${ChardsoftSelect.escape(choice.label)}</span>
                 ${choice.forced ? '<small>also serves DHCP</small>' : ""}
             `;
 
@@ -213,8 +208,8 @@ window.Page.dns = {
             const row = document.createElement("tr");
 
             row.innerHTML = `
-                <td><strong>${this.escape(record.name)}</strong></td>
-                <td>${this.escape(record.ip)}</td>
+                <td><strong>${ChardsoftSelect.escape(record.name)}</strong></td>
+                <td>${ChardsoftSelect.escape(record.ip)}</td>
                 <td class="table-action">
                     <button class="table-btn danger">Remove</button>
                 </td>

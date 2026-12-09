@@ -19,38 +19,6 @@ window.Page.vpn = {
 
     TAB_KEY: "chardsoft-vpn-tab",
 
-    escape(value) {
-
-        return ChardsoftSelect.escape(value);
-    },
-
-    async request(url, options = {}) {
-
-        const res = await fetch(url, options);
-
-        if (res.status === 401) {
-            location.href = "/login";
-            return null;
-        }
-
-        try {
-            return { ok: res.ok, data: await res.json() };
-        } catch {
-            return { ok: false, data: { message: "Unexpected server response." } };
-        }
-    },
-
-    send(url, body, method = "POST") {
-
-        return this.request(url, {
-            method: method,
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(body ?? {})
-        });
-    },
-
     // Runs an action and shows its message in a status line.
     async run(statusEl, busyText, request) {
 
@@ -108,7 +76,7 @@ window.Page.vpn = {
     // Status and tables only; leaves forms alone while editing.
     async refresh() {
 
-        const res = await this.request("/api/vpn");
+        const res = await Chardsoft.request("/api/vpn");
 
         if (!res || !res.ok) return;
 
@@ -180,7 +148,7 @@ window.Page.vpn = {
 
     badge(online, text) {
 
-        return `<span class="status ${online ? "online" : ""}">${this.escape(text)}</span>`;
+        return `<span class="status ${online ? "online" : ""}">${ChardsoftSelect.escape(text)}</span>`;
     },
 
     renderPeers() {
@@ -204,12 +172,12 @@ window.Page.vpn = {
 
             row.innerHTML = `
                 <td>
-                    <strong>${this.escape(peer.name)}</strong><br>
-                    <small>${this.escape(peer.address)}</small>
+                    <strong>${ChardsoftSelect.escape(peer.name)}</strong><br>
+                    <small>${ChardsoftSelect.escape(peer.address)}</small>
                 </td>
                 <td>
                     ${this.badge(peer.connected, peer.connected ? "Online" : "Offline")}<br>
-                    <small>${this.escape(seen)}</small>
+                    <small>${ChardsoftSelect.escape(seen)}</small>
                 </td>
                 <td><small>${this.formatTraffic(peer.rx_bytes, peer.tx_bytes)}</small></td>
                 <td class="table-action">
@@ -255,10 +223,10 @@ window.Page.vpn = {
                 : "";
 
             row.innerHTML = `
-                <td><strong>${this.escape(client.name)}</strong></td>
+                <td><strong>${ChardsoftSelect.escape(client.name)}</strong></td>
                 <td>
                     ${this.badge(client.connected, client.connected ? "Online" : "Offline")}<br>
-                    <small>${this.escape(detail)}</small>
+                    <small>${ChardsoftSelect.escape(detail)}</small>
                 </td>
                 <td><small>${client.connected
                     ? this.formatTraffic(client.rx_bytes, client.tx_bytes)
@@ -301,8 +269,8 @@ window.Page.vpn = {
 
             row.innerHTML = `
                 <td>
-                    <strong>${this.escape(profile.name)}</strong><br>
-                    <small>${type} · ${this.escape(profile.interface)}</small>
+                    <strong>${ChardsoftSelect.escape(profile.name)}</strong><br>
+                    <small>${type} · ${ChardsoftSelect.escape(profile.interface)}</small>
                 </td>
                 <td>
                     ${this.badge(profile.connected, profile.connected ? "Connected" : "Disconnected")}
@@ -371,25 +339,10 @@ window.Page.vpn = {
         return `${seconds}s`;
     },
 
-    formatBytes(bytes) {
-
-        const units = ["B", "KB", "MB", "GB", "TB"];
-
-        let value = bytes || 0;
-        let i = 0;
-
-        while (value >= 1024 && i < units.length - 1) {
-            value /= 1024;
-            i++;
-        }
-
-        return `${value.toFixed(i ? 1 : 0)} ${units[i]}`;
-    },
-
     // rx/tx are from the router's side: rx is the device's upload.
     formatTraffic(rx, tx) {
 
-        return `↓ ${this.formatBytes(tx)} · ↑ ${this.formatBytes(rx)}`;
+        return `↓ ${Chardsoft.formatBinaryBytes(tx)} · ↑ ${Chardsoft.formatBinaryBytes(rx)}`;
     },
 
     // Fetch first so errors show in the page instead of a broken file.
@@ -434,7 +387,7 @@ window.Page.vpn = {
         wgSave.disabled = true;
 
         const saved = await this.run(wgStatus, "Applying...", () =>
-            this.send("/api/vpn/wireguard/server", {
+            Chardsoft.send("/api/vpn/wireguard/server", {
                 enabled: wgEnabledInput.value === "true",
                 listen_port: Number(wgPortInput.value),
                 address: wgAddressInput.value.trim(),
@@ -453,7 +406,7 @@ window.Page.vpn = {
     async addPeer() {
 
         const added = await this.run(wgPeerStatus, "Adding...", () =>
-            this.send("/api/vpn/wireguard/peers", {
+            Chardsoft.send("/api/vpn/wireguard/peers", {
                 name: wgPeerNameInput.value.trim(),
                 public_key: wgPeerKeyInput.value.trim()
             })
@@ -476,7 +429,7 @@ window.Page.vpn = {
         if (!confirmed) return;
 
         await this.run(wgPeerStatus, "Removing...", () =>
-            this.send(`/api/vpn/wireguard/peers/${peer.id}`, null, "DELETE")
+            Chardsoft.send(`/api/vpn/wireguard/peers/${peer.id}`, null, "DELETE")
         );
     },
 
@@ -489,7 +442,7 @@ window.Page.vpn = {
         ovpnSave.disabled = true;
 
         const saved = await this.run(ovpnStatus, "Applying...", () =>
-            this.send("/api/vpn/openvpn/server", {
+            Chardsoft.send("/api/vpn/openvpn/server", {
                 enabled: ovpnEnabledInput.value === "true",
                 port: Number(ovpnPortInput.value),
                 proto: ovpnProtoInput.value,
@@ -511,7 +464,7 @@ window.Page.vpn = {
         ovpnAddClient.disabled = true;
 
         const added = await this.run(ovpnClientStatus, "Creating certificate...", () =>
-            this.send("/api/vpn/openvpn/clients", {
+            Chardsoft.send("/api/vpn/openvpn/clients", {
                 name: ovpnClientNameInput.value.trim()
             })
         );
@@ -533,7 +486,7 @@ window.Page.vpn = {
         if (!confirmed) return;
 
         await this.run(ovpnClientStatus, "Revoking...", () =>
-            this.send(
+            Chardsoft.send(
                 `/api/vpn/openvpn/clients/${encodeURIComponent(client.name)}`,
                 null,
                 "DELETE"
@@ -594,7 +547,7 @@ window.Page.vpn = {
         const openvpn = vpnImportTypeInput.value === "openvpn";
 
         const imported = await this.run(vpnImportStatus, "Importing...", () =>
-            this.send("/api/vpn/profiles", {
+            Chardsoft.send("/api/vpn/profiles", {
                 name: vpnImportNameInput.value.trim(),
                 type: vpnImportTypeInput.value,
                 config: vpnImportConfigInput.value,
@@ -637,7 +590,7 @@ window.Page.vpn = {
 
         if (!confirmed) return;
 
-        const res = await this.send(`/api/vpn/profiles/${profile.id}/config`, {
+        const res = await Chardsoft.send(`/api/vpn/profiles/${profile.id}/config`, {
             password: body.querySelector('input[type="password"]').value
         });
 
@@ -710,7 +663,7 @@ window.Page.vpn = {
         vpnImport.disabled = true;
 
         const saved = await this.run(vpnImportStatus, "Saving...", () =>
-            this.send(`/api/vpn/profiles/${this.editing.id}`, {
+            Chardsoft.send(`/api/vpn/profiles/${this.editing.id}`, {
                 name: vpnImportNameInput.value.trim(),
                 config: vpnImportConfigInput.value,
                 username: openvpn ? vpnImportUserInput.value : "",
@@ -750,7 +703,7 @@ window.Page.vpn = {
         await this.run(
             vpnProfileStatus,
             profile.connected ? "Disconnecting..." : "Connecting...",
-            () => this.send(`/api/vpn/profiles/${profile.id}/${action}`)
+            () => Chardsoft.send(`/api/vpn/profiles/${profile.id}/${action}`)
         );
     },
 
@@ -759,7 +712,7 @@ window.Page.vpn = {
         await this.run(
             vpnProfileStatus,
             profile.connected ? "Saving and reconnecting..." : "Saving...",
-            () => this.send(`/api/vpn/profiles/${profile.id}/full-tunnel`, {
+            () => Chardsoft.send(`/api/vpn/profiles/${profile.id}/full-tunnel`, {
                 enabled: !profile.full_tunnel
             })
         );
@@ -768,7 +721,7 @@ window.Page.vpn = {
     async toggleKillSwitch(profile) {
 
         await this.run(vpnProfileStatus, "Saving...", () =>
-            this.send(`/api/vpn/profiles/${profile.id}/kill-switch`, {
+            Chardsoft.send(`/api/vpn/profiles/${profile.id}/kill-switch`, {
                 enabled: !profile.kill_switch
             })
         );
@@ -777,7 +730,7 @@ window.Page.vpn = {
     async toggleAutostart(profile) {
 
         await this.run(vpnProfileStatus, "Saving...", () =>
-            this.send(`/api/vpn/profiles/${profile.id}/autostart`, {
+            Chardsoft.send(`/api/vpn/profiles/${profile.id}/autostart`, {
                 enabled: !profile.autostart
             })
         );
@@ -796,7 +749,7 @@ window.Page.vpn = {
         if (this.editing?.id === profile.id) this.stopEdit();
 
         await this.run(vpnProfileStatus, "Deleting...", () =>
-            this.send(`/api/vpn/profiles/${profile.id}`, null, "DELETE")
+            Chardsoft.send(`/api/vpn/profiles/${profile.id}`, null, "DELETE")
         );
     },
 

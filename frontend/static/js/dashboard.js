@@ -667,15 +667,6 @@ window.Page.dashboard = {
     // ------------------------------------------------------------
 
     /** Bytes as the carriers count them: 1 GB = 1000 MB. */
-    formatBytes(bytes) {
-
-        if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(bytes >= 1e11 ? 0 : 2)} GB`;
-        if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`;
-        if (bytes >= 1e3) return `${Math.round(bytes / 1e3)} kB`;
-
-        return `${bytes} B`;
-    },
-
     formatDate(iso) {
 
         return new Date(`${iso}T00:00:00`).toLocaleDateString([], { day: "numeric", month: "short" });
@@ -707,10 +698,10 @@ window.Page.dashboard = {
         const bar = widget.querySelector(".usage-bar");
         const fill = widget.querySelector(".usage-bar-fill");
 
-        widget.querySelector(".usage-used").textContent = this.formatBytes(data.used);
+        widget.querySelector(".usage-used").textContent = Chardsoft.formatBytes(data.used);
 
         widget.querySelector(".usage-limit").textContent = data.limit
-            ? `of ${this.formatBytes(data.limit)} · ${Math.round(data.percent)}%`
+            ? `of ${Chardsoft.formatBytes(data.limit)} · ${Math.round(data.percent)}%`
             : "this period";
 
         bar.classList.toggle("hidden", !data.limit);
@@ -727,7 +718,7 @@ window.Page.dashboard = {
         if (!data.counting && !data.used) {
             parts.push("Counts mobile data while a modem is connected.");
         } else {
-            parts.push(`Today ${this.formatBytes(data.today)}.`);
+            parts.push(`Today ${Chardsoft.formatBytes(data.today)}.`);
         }
 
         parts.push(`Resets on ${this.formatDate(data.period_end)} (${data.days_left} day${data.days_left === 1 ? "" : "s"}).`);
@@ -737,7 +728,7 @@ window.Page.dashboard = {
         } else if (data.level === "limit") {
             parts.unshift(data.resumed ? "Over the limit (resumed by hand)." : "Limit reached.");
         } else if (data.limit && data.projected > data.limit) {
-            parts.push(`Projected: about ${this.formatBytes(data.projected)} by then.`);
+            parts.push(`Projected: about ${Chardsoft.formatBytes(data.projected)} by then.`);
         }
 
         widget.querySelector(".usage-detail").textContent = parts.join(" ");
@@ -770,7 +761,7 @@ window.Page.dashboard = {
 
             item.innerHTML = `
                 <span class="usage-device-name"></span>
-                <span class="usage-device-bytes">${this.formatBytes(bytes)}</span>
+                <span class="usage-device-bytes">${Chardsoft.formatBytes(bytes)}</span>
                 <span class="usage-device-bar"><span style="width:${Math.max(2, bytes / top * 100)}%"></span></span>
             `;
 

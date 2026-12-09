@@ -8,14 +8,6 @@ window.Page.dhcp = {
     // The interface whose DHCP the form shows, e.g. "eth0".
     selected: null,
 
-    // Lease hostnames come from client devices; never trust them as HTML.
-    escape(value) {
-
-        const div = document.createElement("div");
-        div.textContent = value ?? "";
-        return div.innerHTML;
-    },
-
     // ------------------------------------------------------------
     // Custom Dropdowns (see select.js)
     // ------------------------------------------------------------
@@ -29,36 +21,9 @@ window.Page.dhcp = {
         });
     },
 
-    async request(url, options = {}) {
-
-        const res = await fetch(url, options);
-
-        if (res.status === 401) {
-            location.href = "/login";
-            return null;
-        }
-
-        try {
-            return { ok: res.ok, data: await res.json() };
-        } catch {
-            return { ok: false, data: { message: "Unexpected server response." } };
-        }
-    },
-
-    post(url, body, method = "POST") {
-
-        return this.request(url, {
-            method: method,
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: body ? JSON.stringify(body) : undefined
-        });
-    },
-
     async load() {
 
-        const res = await this.request("/api/dhcp");
+        const res = await Chardsoft.request("/api/dhcp");
 
         if (!res) return;
 
@@ -175,9 +140,9 @@ window.Page.dhcp = {
             const row = document.createElement("tr");
 
             row.innerHTML = `
-                <td>${this.escape(r.mac)}</td>
-                <td>${this.escape(r.ip)}</td>
-                <td>${this.escape(r.hostname) || "<small>—</small>"}</td>
+                <td>${ChardsoftSelect.escape(r.mac)}</td>
+                <td>${ChardsoftSelect.escape(r.ip)}</td>
+                <td>${ChardsoftSelect.escape(r.hostname) || "<small>—</small>"}</td>
                 <td class="table-action">
                     <button class="table-btn danger">Remove</button>
                 </td>
@@ -192,7 +157,7 @@ window.Page.dhcp = {
 
     async loadLeases() {
 
-        const res = await this.request("/api/dhcp/leases");
+        const res = await Chardsoft.request("/api/dhcp/leases");
 
         if (!res || !res.ok) return;
 
@@ -218,10 +183,10 @@ window.Page.dhcp = {
 
             row.innerHTML = `
                 <td>
-                    <strong>${this.escape(lease.hostname) || "Unknown"}</strong><br>
-                    <small>${this.escape(lease.mac)}</small>
+                    <strong>${ChardsoftSelect.escape(lease.hostname) || "Unknown"}</strong><br>
+                    <small>${ChardsoftSelect.escape(lease.mac)}</small>
                 </td>
-                <td>${this.escape(lease.ip)}</td>
+                <td>${ChardsoftSelect.escape(lease.ip)}</td>
                 <td>${this.formatTimestamp(lease.renewed_at)}</td>
                 <td>
                     ${this.formatTimestamp(lease.expires_at, "Never")}
@@ -323,7 +288,7 @@ window.Page.dhcp = {
         dhcpSave.disabled = true;
         dhcpStatus.textContent = "Applying...";
 
-        const res = await this.post(
+        const res = await Chardsoft.send(
             "/api/dhcp/settings",
             this.collectSettings()
         );
@@ -339,7 +304,7 @@ window.Page.dhcp = {
 
     async preview() {
 
-        const res = await this.post(
+        const res = await Chardsoft.send(
             "/api/dhcp/preview",
             { ...this.collectSettings(), enabled: true }
         );
@@ -360,7 +325,7 @@ window.Page.dhcp = {
 
         reservationStatus.textContent = "Saving...";
 
-        const res = await this.post(
+        const res = await Chardsoft.send(
             "/api/dhcp/reservations",
             reservation
         );
@@ -391,7 +356,7 @@ window.Page.dhcp = {
 
         reservationStatus.textContent = "Removing...";
 
-        const res = await this.post(
+        const res = await Chardsoft.send(
             `/api/dhcp/reservations/${encodeURIComponent(mac)}`,
             null,
             "DELETE"

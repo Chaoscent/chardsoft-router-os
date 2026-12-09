@@ -27,43 +27,13 @@ window.Page.apps = {
         unknown: { text: "Unknown", css: "" }
     },
 
-    escape(value) {
-
-        return ChardsoftSelect.escape(value);
-    },
-
-    async request(url, options = {}) {
-
-        const res = await fetch(url, options);
-
-        if (res.status === 401) {
-            location.href = "/login";
-            return null;
-        }
-
-        try {
-            return { ok: res.ok, data: await res.json() };
-        } catch {
-            return { ok: false, data: { message: "Unexpected server response." } };
-        }
-    },
-
-    post(url, body) {
-
-        return this.request(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body ?? {})
-        });
-    },
-
     // ------------------------------------------------------------
     // Load / render
     // ------------------------------------------------------------
 
     async refresh() {
 
-        const res = await this.request("/api/apps");
+        const res = await Chardsoft.request("/api/apps");
 
         // Left the page while loading.
         if (!res || !this.active) return;
@@ -259,7 +229,7 @@ window.Page.apps = {
             const running = app.state === "running";
 
             actions = [
-                running && web ? `<a class="save-btn app-open" href="${this.escape(url)}" target="_blank" rel="noopener">Open</a>` : "",
+                running && web ? `<a class="save-btn app-open" href="${ChardsoftSelect.escape(url)}" target="_blank" rel="noopener">Open</a>` : "",
                 running || app.state === "partial"
                     ? `<button class="table-btn" data-action="stop" ${disabled}>Stop</button>`
                     : `<button class="table-btn" data-action="start" ${disabled}>Start</button>`,
@@ -275,35 +245,35 @@ window.Page.apps = {
             : "";
 
         const ram = app.low_ram && !app.installed
-            ? `This router has ${this.gigabytes(this.data.board_ram_mb)} of memory; ${this.escape(app.name)} needs ${this.gigabytes(app.min_ram_mb)} for good performance. It may run slowly or exhaust the router's memory.`
+            ? `This router has ${this.gigabytes(this.data.board_ram_mb)} of memory; ${ChardsoftSelect.escape(app.name)} needs ${this.gigabytes(app.min_ram_mb)} for good performance. It may run slowly or exhaust the router's memory.`
             : "";
 
         card.innerHTML = `
             <div class="app-card-head">
-                <div class="app-icon" aria-hidden="true">${this.escape(app.name.charAt(0))}</div>
+                <div class="app-icon" aria-hidden="true">${ChardsoftSelect.escape(app.name.charAt(0))}</div>
                 <div class="app-title">
-                    <strong>${this.escape(app.name)}</strong>
-                    <small>${this.escape(app.category)}</small>
+                    <strong>${ChardsoftSelect.escape(app.name)}</strong>
+                    <small>${ChardsoftSelect.escape(app.category)}</small>
                 </div>
                 ${state ? `<span class="status ${state.css}">${state.text}</span>` : ""}
             </div>
 
-            <p class="app-description">${this.escape(app.description)}</p>
+            <p class="app-description">${ChardsoftSelect.escape(app.description)}</p>
 
             ${app.installed && !working ? `
                 <p class="app-address">
                     ${web
-                        ? `<a href="${this.escape(url)}" target="_blank" rel="noopener">${this.escape(url)}</a>`
+                        ? `<a href="${ChardsoftSelect.escape(url)}" target="_blank" rel="noopener">${ChardsoftSelect.escape(url)}</a>`
                         : "No web page."}
                 </p>
-                ${app.first_steps ? `<p class="setting-hint">${this.escape(app.first_steps)}</p>` : ""}
+                ${app.first_steps ? `<p class="setting-hint">${ChardsoftSelect.escape(app.first_steps)}</p>` : ""}
                 ${app.risks?.length ? `
                     <details class="app-risks">
                         <summary>Risky settings you accepted (${app.risks.length})</summary>
-                        <ul class="app-risks-list">${app.risks.map(r => `<li>${this.escape(r)}</li>`).join("")}</ul>
+                        <ul class="app-risks-list">${app.risks.map(r => `<li>${ChardsoftSelect.escape(r)}</li>`).join("")}</ul>
                     </details>` : ""}
             ` : `
-                <p class="setting-hint">${this.escape(size)}</p>
+                <p class="setting-hint">${ChardsoftSelect.escape(size)}</p>
                 ${ram ? `<p class="app-ram-warning">${ram}</p>` : ""}
             `}
 
@@ -376,7 +346,7 @@ window.Page.apps = {
             if (!confirmed) return;
         }
 
-        const res = await this.post(`/api/apps/${encodeURIComponent(app.id)}/${action}`, body);
+        const res = await Chardsoft.send(`/api/apps/${encodeURIComponent(app.id)}/${action}`, body);
 
         if (!res) return;
 
@@ -403,7 +373,7 @@ window.Page.apps = {
 
         appsAddonStatus.textContent = "Starting...";
 
-        const res = await this.post("/api/apps/addon/install");
+        const res = await Chardsoft.send("/api/apps/addon/install");
 
         if (!res) return;
 
@@ -426,7 +396,7 @@ window.Page.apps = {
 
         appsAddonRemoveStatus.textContent = "Starting...";
 
-        const res = await this.post("/api/apps/addon/update");
+        const res = await Chardsoft.send("/api/apps/addon/update");
 
         if (!res) return;
 
@@ -471,7 +441,7 @@ window.Page.apps = {
 
         appsAddonRemoveStatus.textContent = "Starting...";
 
-        const res = await this.post("/api/apps/addon/remove", {
+        const res = await Chardsoft.send("/api/apps/addon/remove", {
             delete_data: deleteBox.checked,
             purge: purgeBox.checked
         });
@@ -487,7 +457,7 @@ window.Page.apps = {
 
     async showLogs(app) {
 
-        const res = await this.request(`/api/apps/${encodeURIComponent(app.id)}/logs`);
+        const res = await Chardsoft.request(`/api/apps/${encodeURIComponent(app.id)}/logs`);
 
         if (!res) return;
 
@@ -593,7 +563,7 @@ window.Page.apps = {
 
     list(items) {
 
-        return `<ul>${items.map(item => `<li>${this.escape(item)}</li>`).join("")}</ul>`;
+        return `<ul>${items.map(item => `<li>${ChardsoftSelect.escape(item)}</li>`).join("")}</ul>`;
     },
 
     renderCheck(check) {
@@ -613,7 +583,7 @@ window.Page.apps = {
                 ? `Reached at https://${check.host}/ (service "${check.route.service}", port ${check.route.port}).`
                 : "No web page.";
 
-            parts.push(`<p class="setting-hint">Images: ${this.escape(check.images.join(", ") || "--")}. ${this.escape(where)}</p>`);
+            parts.push(`<p class="setting-hint">Images: ${ChardsoftSelect.escape(check.images.join(", ") || "--")}. ${ChardsoftSelect.escape(where)}</p>`);
         }
 
         customResult.innerHTML = parts.join("");
@@ -621,7 +591,7 @@ window.Page.apps = {
 
         // Several services: offer them for the web page.
         customServices.innerHTML = check.services
-            .map(name => `<option value="${this.escape(name)}"></option>`).join("");
+            .map(name => `<option value="${ChardsoftSelect.escape(name)}"></option>`).join("");
     },
 
     async checkCustom() {
@@ -634,7 +604,7 @@ window.Page.apps = {
         customCheck.disabled = customAdd.disabled = true;
         customStatus.textContent = "Checking (Docker reads the file)...";
 
-        const res = await this.post("/api/apps/custom/check", this.customPayload());
+        const res = await Chardsoft.send("/api/apps/custom/check", this.customPayload());
 
         customCheck.disabled = false;
         customAdd.disabled = this.jobRunning();
@@ -706,7 +676,7 @@ window.Page.apps = {
             if (!confirmed) return;
         }
 
-        const res = await this.post("/api/apps/custom/add", { app: this.customPayload(), accept_risks: accept });
+        const res = await Chardsoft.send("/api/apps/custom/add", { app: this.customPayload(), accept_risks: accept });
 
         if (!res) return;
 

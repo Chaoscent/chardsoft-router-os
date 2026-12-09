@@ -16,20 +16,6 @@ window.Page.clients = {
     // Online first, then idle, ..., blocked last.
     STATE_ORDER: { Online: 0, Idle: 1, Delay: 2, Probe: 2, Paused: 3, Offline: 5, Failed: 5, Incomplete: 5, Blocked: 6 },
 
-    escape(value) {
-
-        return ChardsoftSelect.escape(value);
-    },
-
-    formatBytes(bytes) {
-
-        if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(bytes >= 1e11 ? 0 : 2)} GB`;
-        if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`;
-        if (bytes >= 1e3) return `${Math.round(bytes / 1e3)} kB`;
-
-        return `${bytes} B`;
-    },
-
     async request(url, body) {
 
         const res = await fetch(url, {
@@ -182,16 +168,16 @@ window.Page.clients = {
 
             row.innerHTML = `
                 <td>
-                    <strong>${this.escape(client.hostname)}</strong><br>
-                    <small>${this.escape(client.mac)}${tags ? ` · ${tags}` : ""}</small>
+                    <strong>${ChardsoftSelect.escape(client.hostname)}</strong><br>
+                    <small>${ChardsoftSelect.escape(client.mac)}${tags ? ` · ${tags}` : ""}</small>
                 </td>
 
-                <td>${this.escape(client.ip) || "—"}</td>
-                <td>${this.escape(client.interface) || "—"}</td>
-                <td class="num">${client.usage ? this.formatBytes(client.usage) : "—"}</td>
+                <td>${ChardsoftSelect.escape(client.ip) || "—"}</td>
+                <td>${ChardsoftSelect.escape(client.interface) || "—"}</td>
+                <td class="num">${client.usage ? Chardsoft.formatBytes(client.usage) : "—"}</td>
 
                 <td>
-                    <span class="status ${badge}">${this.escape(client.state)}</span>
+                    <span class="status ${badge}">${ChardsoftSelect.escape(client.state)}</span>
                 </td>
             `;
 
@@ -332,7 +318,7 @@ window.Page.clients = {
 
         inspectorYou.classList.toggle("hidden", !client.is_you);
 
-        inspectorUsage.textContent = client.usage ? this.formatBytes(client.usage) : "Nothing yet";
+        inspectorUsage.textContent = client.usage ? Chardsoft.formatBytes(client.usage) : "Nothing yet";
 
         const time = client.internet_time || {};
 
@@ -985,7 +971,7 @@ window.Page.clients = {
             </p>` + Object.entries(this.webLogBases).map(([key, label], i) => `
             <label class="pause-choice">
                 <input type="radio" name="webLogBasis" value="${key}" ${i === 0 ? "checked" : ""}>
-                <span>${this.escape(label)}</span>
+                <span>${ChardsoftSelect.escape(label)}</span>
             </label>`).join("") + `
             <label class="check-item">
                 <input type="checkbox" class="weblog-confirm">
@@ -1040,7 +1026,7 @@ window.Page.clients = {
                 ${group.builtin
                     ? `<strong>Default</strong>`
                     : `<input class="setting-input" type="text" maxlength="32" placeholder="e.g. Kids"
-                           autocomplete="off" aria-label="Group name" value="${this.escape(group.name)}">`}
+                           autocomplete="off" aria-label="Group name" value="${ChardsoftSelect.escape(group.name)}">`}
                 <small>${group.builtin ? "Every device not in a group" : group.devices
                     ? `${group.devices} device${group.devices === 1 ? "" : "s"}` : "No devices yet"}</small>
             </div>

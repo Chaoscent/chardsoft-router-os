@@ -29,45 +29,13 @@ window.Page.firewall = {
         unknown: "Unknown"
     },
 
-    escape(value) {
-
-        return ChardsoftSelect.escape(value);
-    },
-
-    async request(url, options = {}) {
-
-        const res = await fetch(url, options);
-
-        if (res.status === 401) {
-            location.href = "/login";
-            return null;
-        }
-
-        try {
-            return { ok: res.ok, data: await res.json() };
-        } catch {
-            return { ok: false, data: { message: "Unexpected server response." } };
-        }
-    },
-
-    send(url, body, method = "POST") {
-
-        return this.request(url, {
-            method: method,
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(body ?? {})
-        });
-    },
-
     // ------------------------------------------------------------
     // Load / render
     // ------------------------------------------------------------
 
     async load() {
 
-        const res = await this.request("/api/firewall");
+        const res = await Chardsoft.request("/api/firewall");
 
         if (!res) return;
 
@@ -228,14 +196,14 @@ window.Page.firewall = {
         row.innerHTML = `
             <td>
                 <span class="status ${badge}">
-                    ${this.escape(this.labels[rule.action] || rule.action)}
+                    ${ChardsoftSelect.escape(this.labels[rule.action] || rule.action)}
                 </span>
             </td>
-            <td>${this.escape(this.describeTraffic(rule))}</td>
-            <td>${this.escape(this.describePort(rule))}</td>
-            <td>${this.escape(from === "any" ? "Any" : from)}</td>
-            <td>${this.escape(rule.to === "any" ? "Any" : rule.to)}</td>
-            <td><small>${this.escape(onDelete ? rule.comment : rule.description) || "—"}</small></td>
+            <td>${ChardsoftSelect.escape(this.describeTraffic(rule))}</td>
+            <td>${ChardsoftSelect.escape(this.describePort(rule))}</td>
+            <td>${ChardsoftSelect.escape(from === "any" ? "Any" : from)}</td>
+            <td>${ChardsoftSelect.escape(rule.to === "any" ? "Any" : rule.to)}</td>
+            <td><small>${ChardsoftSelect.escape(onDelete ? rule.comment : rule.description) || "—"}</small></td>
             <td class="table-action">
                 ${onDelete
                     ? '<button class="table-btn danger">Delete</button>'
@@ -270,7 +238,7 @@ window.Page.firewall = {
         fwEssentialsToggle.disabled = true;
         fwToggleStatus.textContent = "Saving...";
 
-        const res = await this.send("/api/firewall/essentials", { enabled: enable });
+        const res = await Chardsoft.send("/api/firewall/essentials", { enabled: enable });
 
         fwEssentialsToggle.disabled = false;
 
@@ -297,7 +265,7 @@ window.Page.firewall = {
         let body = null;
 
         if (enable) {
-            const res = await this.request("/api/firewall/essentials");
+            const res = await Chardsoft.request("/api/firewall/essentials");
 
             if (!res) return;
 
@@ -316,8 +284,8 @@ window.Page.firewall = {
                 <ul class="modal-list">
                     ${res.data.map(r => `
                         <li>
-                            <strong>${this.escape(r.description)}</strong>
-                            <code>${this.escape(r.command)}</code>
+                            <strong>${ChardsoftSelect.escape(r.description)}</strong>
+                            <code>${ChardsoftSelect.escape(r.command)}</code>
                         </li>
                     `).join("")}
                 </ul>
@@ -340,7 +308,7 @@ window.Page.firewall = {
         fwToggle.disabled = true;
         fwToggleStatus.textContent = enable ? "Enabling..." : "Disabling...";
 
-        const res = await this.send("/api/firewall/enable", {
+        const res = await Chardsoft.send("/api/firewall/enable", {
             enabled: enable,
             // Disabling keeps the essentials setting as it is.
             essentials: essentials ? essentials.checked : null
@@ -363,7 +331,7 @@ window.Page.firewall = {
 
         fwPolicyStatus.textContent = "Saving...";
 
-        const res = await this.send("/api/firewall/policies", {
+        const res = await Chardsoft.send("/api/firewall/policies", {
             incoming: fwIncomingInput.value,
             outgoing: fwOutgoingInput.value,
             routed: fwRoutedInput.value
@@ -378,7 +346,7 @@ window.Page.firewall = {
 
         if (fwLoggingInput.value !== this.data.logging) {
 
-            const log = await this.send("/api/firewall/logging", {
+            const log = await Chardsoft.send("/api/firewall/logging", {
                 level: fwLoggingInput.value
             });
 
@@ -401,7 +369,7 @@ window.Page.firewall = {
 
     async loadRouting() {
 
-        const res = await this.request("/api/routing");
+        const res = await Chardsoft.request("/api/routing");
 
         if (!res) return;
 
@@ -501,7 +469,7 @@ window.Page.firewall = {
 
         routeStatus.textContent = "Saving...";
 
-        const res = await this.send("/api/routing/settings", {
+        const res = await Chardsoft.send("/api/routing/settings", {
             forwarding: forwarding,
             nat: nat,
             ipv6: ipv6,
@@ -526,7 +494,7 @@ window.Page.firewall = {
 
         fwAddStatus.textContent = "Adding...";
 
-        const res = await this.send("/api/firewall/rules", {
+        const res = await Chardsoft.send("/api/firewall/rules", {
             action: fwActionInput.value,
             direction: fwDirectionInput.value,
             interface: fwInterfaceInput.value,
@@ -558,7 +526,7 @@ window.Page.firewall = {
 
         const body = document.createElement("div");
 
-        body.innerHTML = `<code class="modal-code">ufw ${this.escape(rule.spec)}</code>`;
+        body.innerHTML = `<code class="modal-code">ufw ${ChardsoftSelect.escape(rule.spec)}</code>`;
 
         const confirmed = await ChardsoftModal.confirm({
             title: "Delete rule",
@@ -571,7 +539,7 @@ window.Page.firewall = {
 
         fwRuleStatus.textContent = "Deleting...";
 
-        const res = await this.send(
+        const res = await Chardsoft.send(
             "/api/firewall/rules",
             { id: rule.id },
             "DELETE"
