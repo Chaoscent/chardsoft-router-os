@@ -14,6 +14,8 @@ Chardsoft Router OS combines a UniFi-inspired interface with MikroTik-style navi
 
 **License:** open source under the [Apache License 2.0](LICENSE) (see [License](#license)).
 
+**Documentation:** [Setup](docs/setup.md) · [User guide](docs/guide.md) · [FAQ and troubleshooting](docs/faq.md)
+
 ---
 
 ## Why?
