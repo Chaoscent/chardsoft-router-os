@@ -188,59 +188,46 @@ def can_reboot():
     return True, "OK"
 
 
-def reboot_system():
+def _systemctl_later(action, thread, failure, message):
     """
-    Reboots after REBOOT_DELAY seconds, so the request can still be
-    answered. Unconfirmed changes are reverted by the reboot, because
-    the running config is rebuilt from /var/lib.
-    Returns (success, message).
+    `systemctl <action>` after REBOOT_DELAY seconds, so the request can
+    still be answered. Returns (success, message).
     """
 
-    ok, message = can_reboot()
+    ok, reason = can_reboot()
 
     if not ok:
-        return False, message
+        return False, reason
 
-    def reboot_later():
+    def later():
 
         time.sleep(REBOOT_DELAY)
 
-        ok, result = run_command(privileged(["systemctl", "reboot"]))
+        ok, result = run_command(privileged(["systemctl", action]))
 
         if not ok:
             from services.logs import log_event
 
-            log_event("system", f"Reboot failed: {result}", "error")
+            log_event("system", f"{failure}: {result}", "error")
 
-    threading.Thread(target=reboot_later, name="reboot", daemon=True).start()
+    threading.Thread(target=later, name=thread, daemon=True).start()
 
-    return True, "The router is rebooting."
+    return True, message
+
+
+def reboot_system():
+    """
+    Reboots. Unconfirmed changes are reverted by the reboot, because the
+    running config is rebuilt from /var/lib.
+    """
+
+    return _systemctl_later("reboot", "reboot", "Reboot failed", "The router is rebooting.")
 
 
 def shutdown_system():
     """
-    Turns the router off after REBOOT_DELAY seconds (the request is still
-    answered). It stays off until someone at the router turns it on:
-    the Pi 5's power button, or unplugging and plugging in the power.
-    Returns (success, message).
+    Turns the router off. It stays off until someone at the router turns
+    it on: the Pi 5's power button, or unplugging and plugging in the power.
     """
 
-    ok, message = can_reboot()
-
-    if not ok:
-        return False, message
-
-    def shutdown_later():
-
-        time.sleep(REBOOT_DELAY)
-
-        ok, result = run_command(privileged(["systemctl", "poweroff"]))
-
-        if not ok:
-            from services.logs import log_event
-
-            log_event("system", f"Shutdown failed: {result}", "error")
-
-    threading.Thread(target=shutdown_later, name="shutdown", daemon=True).start()
-
-    return True, "The router is shutting down."
+    return _systemctl_later("poweroff", "shutdown", "Shutdown failed", "The router is shutting down.")
