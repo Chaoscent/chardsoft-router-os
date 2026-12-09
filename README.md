@@ -77,12 +77,10 @@ Networking-first installation.
 
 Install on Raspberry Pi OS Lite (64-bit), logged in as your normal user:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/chaoscent/chardsoft-router-os/release/core/install.sh | sudo bash
+curl -fsSL https://chardsoft.com/router-os/core | sudo bash
 ```
 
 The installer sets up the packages, the app, the default settings and the service, asks for your Wi-Fi country, and finishes with a QR code for the setup Wi-Fi. Scan it with your phone and the setup page opens. Running it again updates an existing install; your settings are kept. The country has no default: the installer lists every country with its code and you type yours. A Quectel modem in MBIM mode is switched to QMI mode (in MBIM mode Linux drops all received mobile data); set `CHARDSOFT_MODEM_MODE=keep` to leave it, and switch back with `sudo /opt/chardsoft-router-os/deploy/modem-usb-mode.sh mbim`. Options: `--country US`, `--dir PATH`, `--yes` (needs `--country` unless the system already has one).
-
-Short form: `curl -fsSL https://chardsoft.com/router-os/core | sudo bash`.
 
 To remove Chardsoft Router OS and everything it set up:
 
