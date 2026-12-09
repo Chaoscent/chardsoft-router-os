@@ -16,26 +16,12 @@ window.Page.clients = {
     // Online first, then idle, ..., blocked last.
     STATE_ORDER: { Online: 0, Idle: 1, Delay: 2, Probe: 2, Paused: 3, Offline: 5, Failed: 5, Incomplete: 5, Blocked: 6 },
 
-    async request(url, body) {
+    // The answer itself; null after a lost session.
+    async request(url, body, method) {
 
-        const res = await fetch(url, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(body)
-        });
+        const res = await Chardsoft.send(url, body, method);
 
-        if (res.status === 401) {
-            location.href = "/login";
-            return null;
-        }
-
-        try {
-            return await res.json();
-        } catch {
-            return { success: false, message: "Unexpected server response." };
-        }
+        return res && res.data;
     },
 
     async update() {

@@ -14,26 +14,12 @@ window.Page.dns = {
         "dnsLookupTypeInput"
     ],
 
-    async request(url, body, method = "POST") {
+    // The answer itself; null after a lost session.
+    async request(url, body, method) {
 
-        const res = await fetch(url, {
-            method: method,
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(body ?? {})
-        });
+        const res = await Chardsoft.send(url, body, method);
 
-        if (res.status === 401) {
-            location.href = "/login";
-            return null;
-        }
-
-        try {
-            return await res.json();
-        } catch {
-            return { success: false, message: "Unexpected server response." };
-        }
+        return res && res.data;
     },
 
     // ------------------------------------------------------------

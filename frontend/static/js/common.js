@@ -19,7 +19,7 @@ window.Chardsoft = {
         try {
             return { ok: res.ok, data: await res.json() };
         } catch {
-            return { ok: false, data: { message: "Unexpected server response." } };
+            return { ok: false, data: { success: false, message: "Unexpected server response." } };
         }
     },
 
