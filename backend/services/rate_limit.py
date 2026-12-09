@@ -560,12 +560,6 @@ def set_device(mac, mode, down=None, up=None, name="", group=None):
     return outcome
 
 
-def named_devices():
-    """{mac: name} of devices with their own setting (listed even when offline)."""
-
-    return {d["mac"]: d["name"] for d in get_settings()["devices"]}
-
-
 # ------------------------------------------------------------------
 # The plan
 # ------------------------------------------------------------------

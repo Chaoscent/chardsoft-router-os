@@ -1383,11 +1383,6 @@ def set_eth0_role(role):
 # Compatibility wrapper
 # -------------------------------------------------------------------
 
-def apply_lan_config(config, dry_run=True):
-
-    return apply_interface_config(config, dry_run)
-
-
 # -------------------------------------------------------------------
 # Client intelligence
 # -------------------------------------------------------------------

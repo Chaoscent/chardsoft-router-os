@@ -85,11 +85,6 @@ def unit_active(unit):
     return run(["systemctl", "is-active", unit]) == "active"
 
 
-def unit_enabled(unit):
-
-    return run(["systemctl", "is-enabled", unit]) == "enabled"
-
-
 def systemctl(*args):
 
     return run_command(privileged(["systemctl", *args]))
