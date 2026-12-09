@@ -54,17 +54,17 @@ Networking-first installation.
 
 **Included**
 
-* Dashboard (internet check with one-click fixes, mobile data used this month and by which device), arranged on the page itself: drag widgets to move them and their edge to resize them
+* Dashboard (internet check with one-click fixes, mobile data used this month and by which device, RAM in % or as used of total), arranged on the page itself: drag widgets to move them and their edge to resize them
 * Modem (ModemManager: mobile data, APN, SIM PIN, data limit per billing period, GNSS position, map and clock)
-* Network (LAN bridge with selectable ports)
+* Network (LAN bridge with selectable ports; primary and secondary DNS per interface and for the bridge)
 * WiFi (hostapd, 2.4 / 5 / 6 GHz, one network per radio, guest network with internet only, QR code to join)
 * DHCP (dnsmasq, one range per interface)
 * DNS (dnsmasq)
 * Routes (routing tables and rules in plain words, your own static routes)
-* Clients (block, pause the internet, weekly offline times such as a bedtime, speed limits by group: Default, your own groups, one for guests, or per device; an opt-in website log per device or group, never for guests, with retention limits)
+* Clients (search, filter and sort; names from DHCP and the router's own DNS; block, pause the internet, weekly offline times such as a bedtime, speed limits by group: Default, your own groups, one for guests, or per device; an opt-in website log per device or group, never for guests, with retention limits)
 * Firewall (ufw)
-* VPN (WireGuard and OpenVPN, servers and clients)
-* Logs (and a notification bell for warnings and notable events)
+* VPN (WireGuard and OpenVPN, servers and clients; imported client profiles can be edited)
+* Logs (and a notification bell for warnings and notable events; the website log, behind a password)
 * System
 * Tools (ping, traceroute, name lookup, port check, "which way" and iperf3 speed tests from the router, explained; the router can be the iperf3 server for one test from a phone or laptop)
 * Shell (web terminal; off by default, password per session, desktop only)
@@ -130,7 +130,7 @@ The sidebar always contains an **Apps** page.
 
 Before installation, it offers a one-click installer for the addon (`deploy/install-apps.sh`, which downloads the addon from this repository's `dev/apps` branch (`release/apps` from v1) and runs its installer). Once installed, the same page can remove it again (`deploy/remove-apps.sh`): all apps go, and optionally their data and Docker.
 
-After installation, it becomes the App Store: install, open, start/stop, update, view logs and remove apps, with the install output shown live.
+After installation, it becomes the App Store: install, open, start/stop, update, view logs and remove apps, with the install output shown live. "Update addon" runs the addon installer again for a newer App Manager and catalog; installed apps keep running.
 
 The Apps Addon installs:
 
@@ -312,17 +312,19 @@ A ready-made sudoers file will ship with the installer.
 | 🧪 | WiFi page (hostapd, WPA2/WPA3, 2.4/5/6 GHz, channel width up to 160 MHz, connected clients) |
 | 🧪 | DHCP page (dnsmasq, one range per interface, follows the Wi-Fi, static leases, active leases) |
 | 🧪 | DNS page (dnsmasq, upstream providers, local records, blocklist, lookup) |
-| 🧪 | Clients page (reserve DHCP IP, block device, ping, Wake-on-LAN) |
+| 🧪 | Clients page (reserve DHCP IP, block device, ping, Wake-on-LAN, search, filter, sort, names from the router's DNS) |
 | 🧪 | Speed limits (groups, guest group, per device; tested in network namespaces, not yet on the Pi) |
+| 🧪 | Website log (opt-in per device or group with a legal basis, never guests, retention 1-30 days, password to view) |
 | 🧪 | Firewall page (ufw, default policies, rules) |
 | 🧪 | Routing & NAT (IP forwarding, masquerading to the WAN, MSS clamping) |
 | 🧪 | IPv6 for the LAN (own prefix per LAN, router advertisements, NAT66; off by default) |
 | 🧪 | IPv4 over IPv6-only mobile plans (CLAT/464XLAT with tayga; automatic) |
 | 🧪 | eth0 LAN/WAN switch (Ethernet uplink instead of the modem) |
-| 🧪 | LAN bridge (br0: chosen Ethernet and Wi-Fi ports in one network) |
+| 🧪 | LAN bridge (br0: chosen Ethernet and Wi-Fi ports in one network, own DNS servers) |
+| 🧪 | Secondary DNS server per interface |
 | 🧪 | VPN page: WireGuard server |
 | 🧪 | VPN page: OpenVPN server with its own certificate authority |
-| 🧪 | VPN page: WireGuard and OpenVPN client profiles (all traffic, kill switch) |
+| 🧪 | VPN page: WireGuard and OpenVPN client profiles (all traffic, kill switch, edit after import, DNS left by a failed tunnel removed) |
 | 🧪 | Logs (router events and service logs) |
 | 🧪 | Web shell (xterm.js; off by default, password per session, LAN only) |
 | 🧪 | Start the app at boot (systemd service) |
@@ -332,7 +334,7 @@ A ready-made sudoers file will ship with the installer.
 | 🧪 | Updates from the System page (backup first, automatic rollback) |
 | 🧪 | Setup Wizard (`/setup`: admin account, Wi-Fi, internet check; only until an account exists) |
 | 🧪 | Caddy (ports 80 and 443, HTTPS from a local certificate authority) |
-| 🧪 | Apps page: one-click Apps Addon install, app catalog (install, open, start/stop, update, logs, remove) |
+| 🧪 | Apps page: one-click Apps Addon install and update, app catalog (install, open, start/stop, update, logs, remove) |
 
 ### Apps Addon (released with v2)
 
@@ -386,7 +388,7 @@ Contributions come under the same license, see [CONTRIBUTING.md](CONTRIBUTING.md
 
 ## Status
 
-**Alpha: version 0.9.0** (the `VERSION` file; the dashboard shows it at the bottom of the sidebar, with the git commit on installs from a clone). Versions follow [semantic versioning](https://semver.org): `0.x` until the v1 release, then `1.0.0`.
+**Version 0.9.0**, past alpha and in heavy daily use: the test router (Raspberry Pi 5, 5G) is its owner's day-to-day internet connection, moving about 300 GB per week. Features marked 🧪 in the roadmap still wait for their own test on the Pi. The version is in the `VERSION` file; the dashboard shows it at the bottom of the sidebar, with the git commit on installs from a clone. Versions follow [semantic versioning](https://semver.org): `0.x` until the v1 release, then `1.0.0`.
 
 If something is broken, open an issue.
 

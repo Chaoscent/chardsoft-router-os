@@ -195,6 +195,36 @@ its reason, starting with `root-helper:`, in the page's message and the log).
   nss-mdns); multi-label names (`app.chardsoft-router.local`) are the open question.
 - [ ] **Uninstall** in a VM (snapshot before), then `dpkg -l`, `/etc`,
   `iptables-save`, `nmcli connection`, `ufw status`; then a fresh install.
+- [ ] **Speed limits** (Clients page): set Default to 10/2 Mbit/s and run
+  a speed test on a phone: about 10 down and 2 up; a second group with
+  50/10 for one laptop; "No limit" for a third device; a guest phone in the
+  guest group. Opening the dashboard and LAN-to-LAN copies stay at full
+  speed. `tc -s class show dev br0` (or the Wi-Fi interface) and
+  `tc -s class show dev chardsoft-up` show one class per device; removing
+  every limit removes the qdiscs and the IFB. Under load with several
+  devices (a class of 10+ phones), check the CPU (`top`) and that limits
+  hold for each device.
+- [ ] **Website log** (Logs page, Clients sidebar): enable one device with
+  a legal basis; it shows its domains within a few seconds after the
+  password unlock; a guest phone is never listed; `/run/dnsmasq/chardsoft-dns.log`
+  stays small; the Logs page's DHCP & DNS source still shows DHCP lines.
+  Turn it off: dnsmasq drops `log-queries`, the file is gone. Retention
+  prunes, "daily" keeps counts only, export and delete are logged as
+  privacy events.
+- [ ] **VPN client edit and stale DNS:** edit a WireGuard and an OpenVPN
+  profile (password asked again; unchanged save says "Nothing changed.");
+  a full-tunnel WireGuard profile whose endpoint does not answer: after it
+  fails, `resolvconf -l` has no `wgc1` entry and the router still resolves
+  names (`getent hosts debian.org`), within 15 s at the latest. Still open:
+  why wgc1 failed on 2026-12-08 (`journalctl -u wg-quick@wgc1 -n 60`).
+- [ ] **Secondary DNS and br0 DNS** (Network page): set both on a static
+  interface and on the bridge; `nmcli -g ipv4.dns connection show <name>`
+  lists both; clearing them leaves the connection on its old servers.
+- [ ] **Device names** (Clients page): phones and laptops show their own
+  names, not "Unknown"; a device with only a DNS record shows that name;
+  the page loads quickly with 10+ devices. Search, filter and sort.
+- [ ] **Apps Addon update** (Apps page, "Update addon"): the job log ends
+  well, the Apps page shows addon 1.0.0, installed apps kept running.
 - [ ] **RAM** on a 1 GB board: `free -h`, `ps -eo rss,comm --sort=-rss | head`.
   The Apps page should warn on Jellyfin and Nextcloud there.
 
@@ -255,6 +285,22 @@ its reason, starting with `root-helper:`, in the page's message and the log).
 ---
 
 ## Done since the last plan
+
+- Version 0.9.0. Speed limits per device with groups (Default, the
+  admin's own, guests) through `tc` HTB on the LAN side and an IFB for
+  uploads.
+- Website log: opt-in per device or group with a confirmed legal basis,
+  never for guest Wi-Fi, retention 1-30 days, password to view, privacy
+  events for unlocks, exports and deletions.
+- VPN client profiles can be edited after import; DNS left behind by a
+  failed WireGuard tunnel is removed (the router had no DNS after a
+  full-tunnel VPN was switched off or deleted).
+- Secondary DNS per interface; DNS servers for the LAN bridge.
+- Clients page: real device names (DHCP, reservations, PTR from the
+  router's dnsmasq), search, filter and sort.
+- Dashboard: RAM in % or as used of total.
+- Apps page: "Update addon"; Apps Addon 1.0.0.
+- All UI text rewritten: short labels, concise hints.
 
 - Dashboard: "Internet" widget that checks the uplink step by step (modem,
   sharing, data limit, ping over IPv4/IPv6, DNS, CLAT, LAN routing) and
@@ -320,7 +366,7 @@ its reason, starting with `root-helper:`, in the page's message and the log).
   DHCP address from another router.
 - Security review of the web API: frame and sniffing headers, no caching
   of API answers, a password change ends every other session, unknown
-  user names take as long as wrong passwords. Tests: `tests/` (89, run
+  user names take as long as wrong passwords. Tests: `tests/` (479, run
   `cd backend && ../.venv/bin/python -m unittest discover -s ../tests`).
 - IPv6 for the LAN (`services/ipv6.py`): a ULA prefix per router, one /64 per
   served LAN, router advertisements from dnsmasq, NAT66 to the WAN, the WAN
