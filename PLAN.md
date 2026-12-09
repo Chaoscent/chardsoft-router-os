@@ -189,7 +189,7 @@ its reason, starting with `root-helper:`, in the page's message and the log).
 - [ ] **Web shell** under the service (gunicorn threads + WebSocket, `wss://`).
 - [ ] **Caddy:** certificates by IP and by name, the captive portal on the
   setup Wi-Fi, `--remove` restoring the old Caddyfile.
-- [ ] **Apps Addon** with real Docker: each catalog app, update, remove, a
+- [x] **Apps Addon** with real Docker: each catalog app, update, remove, a
   router rename, Vaultwarden over HTTPS.
 - [ ] **mDNS names** per client (Windows, macOS/iOS, Android, Linux with
   nss-mdns); multi-label names (`app.chardsoft-router.local`) are the open question.
@@ -267,7 +267,7 @@ its reason, starting with `root-helper:`, in the page's message and the log).
   traffic that came in on the WAN.
 - [ ] **Media and files for apps** (Jellyfin's media folder is root-only in
   `/var/lib/chardsoft-router-apps`): a shared folder (Samba/SFTP) or a USB drive.
-- [ ] **Hardware Edition** (OLED, buttons, RGB, GPS) and the Apps Addon (v2).
+- [ ] **Hardware Edition** (OLED, buttons, RGB, GPS).
 
 ---
 

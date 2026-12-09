@@ -344,13 +344,13 @@ A ready-made sudoers file will ship with the installer.
 | ✅ | Caddy (ports 80 and 443, HTTPS from a local certificate authority) |
 | ✅ | Apps page: one-click Apps Addon install and update, app catalog (install, open, start/stop, update, logs, remove) |
 
-### Apps Addon (released with v2)
+### Apps Addon (v1.0.0)
 
 * [x] Container Runtime installer (Apps Addon: Docker Engine + Compose)
 * [x] App Manager
 * [x] Caddy automation (and local DNS names)
 * [x] First installable apps (Nextcloud, Uptime Kuma, Jellyfin, Vaultwarden)
-* [ ] Test on the Pi 5 with real Docker
+* [x] Tested on the Pi 5 with real Docker
 
 ### Hardware Edition
 
