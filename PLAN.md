@@ -9,10 +9,11 @@ Target platform: **Raspberry Pi OS Lite (64-bit)** on a Raspberry Pi 5.
 
 ## Where it stands
 
-Core is feature-complete for v1. Almost everything has only been tested in
-WSL with fake hardware (🧪 in the README), so the main work left is testing
-on the Pi 5 and fixing what that finds. The installer, setup Wi-Fi, captive
-portal and setup wizard have been tried on the Pi.
+Core is feature-complete for v1 and tested on the Pi 5: every feature in
+the README's Core v1 table is ✅ except the website log and the secondary
+DNS server (🧪). The router is in heavy daily use (the owner's day-to-day
+internet, about 300 GB per week over 5G). The checklist below keeps the
+detailed steps for retesting and for what is still 🧪.
 
 ---
 

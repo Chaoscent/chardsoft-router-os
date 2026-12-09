@@ -300,41 +300,41 @@ A ready-made sudoers file will ship with the installer.
 |---|---|
 | ✅ | Flask foundation |
 | ✅ | Dashboard UI |
-| 🧪 | Dashboard widgets (traffic graphs per interface, editor for order, width and visibility) |
+| ✅ | Dashboard widgets (traffic graphs per interface, editor for order, width and visibility) |
 | ✅ | Live System API |
 | ✅ | SPA routing (`#/dashboard`) |
 | ✅ | Network page |
 | ✅ | Modem page (`mmcli`), any modem ModemManager supports; with several, a chooser |
-| 🧪 | Mobile data (NetworkManager connection: APN with fallbacks, roaming, SIM PIN (unlock, on/off, change, PUK), Quectel QMI mode) |
+| ✅ | Mobile data (NetworkManager connection: APN with fallbacks, roaming, SIM PIN (unlock, on/off, change, PUK), Quectel QMI mode) |
 | ✅ | System (reboot, shut down with password, factory reset) |
-| 🧪 | Safe Apply (verify, confirm or auto-revert, recover at boot) |
-| 🧪 | Config layout (`/etc` defaults, `/var/lib` persistent, `/tmp` running) |
-| 🧪 | WiFi page (hostapd, WPA2/WPA3, 2.4/5/6 GHz, channel width up to 160 MHz, connected clients) |
-| 🧪 | DHCP page (dnsmasq, one range per interface, follows the Wi-Fi, static leases, active leases) |
-| 🧪 | DNS page (dnsmasq, upstream providers, local records, blocklist, lookup) |
-| 🧪 | Clients page (reserve DHCP IP, block device, ping, Wake-on-LAN, search, filter, sort, names from the router's DNS) |
-| 🧪 | Speed limits (groups, guest group, per device; tested in network namespaces, not yet on the Pi) |
+| ✅ | Safe Apply (verify, confirm or auto-revert, recover at boot) |
+| ✅ | Config layout (`/etc` defaults, `/var/lib` persistent, `/tmp` running) |
+| ✅ | WiFi page (hostapd, WPA2/WPA3, 2.4/5/6 GHz, channel width up to 160 MHz, connected clients) |
+| ✅ | DHCP page (dnsmasq, one range per interface, follows the Wi-Fi, static leases, active leases) |
+| ✅ | DNS page (dnsmasq, upstream providers, local records, blocklist, lookup) |
+| ✅ | Clients page (reserve DHCP IP, block device, ping, Wake-on-LAN, search, filter, sort, names from the router's DNS) |
+| ✅ | Speed limits (groups, guest group, per device) |
 | 🧪 | Website log (opt-in per device or group with a legal basis, never guests, retention 1-30 days, password to view) |
-| 🧪 | Firewall page (ufw, default policies, rules) |
-| 🧪 | Routing & NAT (IP forwarding, masquerading to the WAN, MSS clamping) |
-| 🧪 | IPv6 for the LAN (own prefix per LAN, router advertisements, NAT66; off by default) |
-| 🧪 | IPv4 over IPv6-only mobile plans (CLAT/464XLAT with tayga; automatic) |
-| 🧪 | eth0 LAN/WAN switch (Ethernet uplink instead of the modem) |
-| 🧪 | LAN bridge (br0: chosen Ethernet and Wi-Fi ports in one network, own DNS servers) |
+| ✅ | Firewall page (ufw, default policies, rules) |
+| ✅ | Routing & NAT (IP forwarding, masquerading to the WAN, MSS clamping) |
+| ✅ | IPv6 for the LAN (own prefix per LAN, router advertisements, NAT66; off by default) |
+| ✅ | IPv4 over IPv6-only mobile plans (CLAT/464XLAT with tayga; automatic) |
+| ✅ | eth0 LAN/WAN switch (Ethernet uplink instead of the modem) |
+| ✅ | LAN bridge (br0: chosen Ethernet and Wi-Fi ports in one network, own DNS servers) |
 | 🧪 | Secondary DNS server per interface |
-| 🧪 | VPN page: WireGuard server |
-| 🧪 | VPN page: OpenVPN server with its own certificate authority |
-| 🧪 | VPN page: WireGuard and OpenVPN client profiles (all traffic, kill switch, edit after import, DNS left by a failed tunnel removed) |
-| 🧪 | Logs (router events and service logs) |
-| 🧪 | Web shell (xterm.js; off by default, password per session, LAN only) |
-| 🧪 | Start the app at boot (systemd service) |
-| 🧪 | Installer (root-owned code, one sudo rule for the root helper) |
-| 🧪 | Root helper (every system command checked before it runs as root) |
-| 🧪 | Encrypted backups (optional password, AES-256-GCM) |
-| 🧪 | Updates from the System page (backup first, automatic rollback) |
-| 🧪 | Setup Wizard (`/setup`: admin account, Wi-Fi, internet check; only until an account exists) |
-| 🧪 | Caddy (ports 80 and 443, HTTPS from a local certificate authority) |
-| 🧪 | Apps page: one-click Apps Addon install and update, app catalog (install, open, start/stop, update, logs, remove) |
+| ✅ | VPN page: WireGuard server |
+| ✅ | VPN page: OpenVPN server with its own certificate authority |
+| ✅ | VPN page: WireGuard and OpenVPN client profiles (all traffic, kill switch, edit after import, DNS left by a failed tunnel removed) |
+| ✅ | Logs (router events and service logs) |
+| ✅ | Web shell (xterm.js; off by default, password per session, LAN only) |
+| ✅ | Start the app at boot (systemd service) |
+| ✅ | Installer (root-owned code, one sudo rule for the root helper) |
+| ✅ | Root helper (every system command checked before it runs as root) |
+| ✅ | Encrypted backups (optional password, AES-256-GCM) |
+| ✅ | Updates from the System page (backup first, automatic rollback) |
+| ✅ | Setup Wizard (`/setup`: admin account, Wi-Fi, internet check; only until an account exists) |
+| ✅ | Caddy (ports 80 and 443, HTTPS from a local certificate authority) |
+| ✅ | Apps page: one-click Apps Addon install and update, app catalog (install, open, start/stop, update, logs, remove) |
 
 ### Apps Addon (released with v2)
 
