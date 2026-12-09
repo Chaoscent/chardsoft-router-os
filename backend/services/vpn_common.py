@@ -5,11 +5,10 @@ Helpers shared by the WireGuard, OpenVPN and VPN client modules.
 import ipaddress
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 
-from services.network import run, run_command, privileged, get_wan_interface
+from services.network import run, run_command, privileged, get_wan_interface, which
 
 from services import firewall
 
@@ -18,8 +17,6 @@ from services import firewall
 # -------------------------------------------------------------------
 
 # VPN tools live in /usr/sbin, which is often missing from a user's PATH.
-SBIN_PATH = os.pathsep.join([os.environ.get("PATH", ""), "/usr/sbin", "/sbin"])
-
 DEFAULT_WAN_INTERFACE = "wwan0"
 
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$")
@@ -30,11 +27,6 @@ FIREWALL_COMMENT = "Chardsoft Router OS"
 # -------------------------------------------------------------------
 # Commands
 # -------------------------------------------------------------------
-
-def which(name):
-
-    return shutil.which(name, path=SBIN_PATH)
-
 
 def valid_name(name):
 

@@ -183,7 +183,7 @@ class FirewallTests(unittest.TestCase):
 
     def test_sync_without_guests_empties_the_chains(self):
         calls = []
-        with mock.patch.object(guest, "_tools", return_value=["iptables"]), \
+        with mock.patch.object(guest, "iptables_tools", return_value=["iptables"]), \
                 mock.patch.object(guest, "run_command", lambda c: (calls.append(c) or ("-C" not in c), "")), \
                 mock.patch.object(guest, "privileged", lambda c: c), \
                 mock.patch.object(guest, "wanted", return_value=[]):

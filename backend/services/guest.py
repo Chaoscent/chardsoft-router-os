@@ -20,10 +20,9 @@ Guests on the same network do not see each other either (ap_isolate in
 the access point).
 """
 
-from shutil import which
 
 from services import background
-from services.network import run_command, privileged
+from services.network import run_command, privileged, iptables_tools
 
 IN_CHAIN = "CHARDSOFT-GUEST-IN"
 FWD_CHAIN = "CHARDSOFT-GUEST-FWD"
@@ -32,11 +31,6 @@ PRIVATE = {
     "iptables": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "169.254.0.0/16"],
     "ip6tables": ["fc00::/7", "fe80::/10"],
 }
-
-
-def _tools():
-
-    return [t for t in (which("iptables"), which("ip6tables")) if t]
 
 
 def rules(tool, interfaces):
@@ -66,7 +60,7 @@ def rules(tool, interfaces):
 def write(interfaces):
     """Rebuilds both chains for these guest interfaces; empty: no rules."""
 
-    for tool in _tools():
+    for tool in iptables_tools():
 
         def ipt(*args):
             return run_command(privileged([tool, *args]))
@@ -99,7 +93,7 @@ def write(interfaces):
 def is_current(interfaces):
     """Whether the chains are hooked and hold the rules for these interfaces."""
 
-    tools = _tools()
+    tools = iptables_tools()
 
     if not tools:
         return True
@@ -132,7 +126,7 @@ def sync():
 
     interfaces = wanted()
 
-    if not _tools():
+    if not iptables_tools():
         return (True, "OK") if not interfaces else (False, "iptables is not available for the guest network.")
 
     return write(interfaces)
@@ -150,7 +144,7 @@ def watch_once():
 def remove():
     """Takes both chains out (uninstall)."""
 
-    for tool in _tools():
+    for tool in iptables_tools():
 
         for chain, parent in ((IN_CHAIN, "INPUT"), (FWD_CHAIN, "FORWARD")):
 

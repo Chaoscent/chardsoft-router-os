@@ -54,13 +54,12 @@ import json
 import re
 import threading
 import time
-from shutil import which
 
 from services import background
 from services import transaction
 from services.config import load_settings
 from services.logs import log_event
-from services.network import run_command, privileged
+from services.network import run_command, privileged, normalize_mac, is_guest_interface, which
 
 SETTINGS = "rate_limits"
 
@@ -110,18 +109,6 @@ _applied = None
 _seen = {}
 
 _last_error = None
-
-
-def normalize_mac(mac):
-
-    from services.clients import normalize_mac as normal
-
-    return normal(mac)
-
-
-def is_guest_interface(name):
-
-    return str(name or "").endswith("-guest")
 
 
 # ------------------------------------------------------------------

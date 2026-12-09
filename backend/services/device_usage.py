@@ -23,12 +23,11 @@ import datetime
 import re
 import threading
 import time
-from shutil import which
 
 from services import background
 from services.config import load_persistent, save_persistent
 from services.logs import log_event
-from services.network import run_command, privileged
+from services.network import run_command, privileged, iptables_tools
 
 COUNTER = "device_usage_counter"
 
@@ -175,11 +174,6 @@ def add_counters(state, counters):
 # The chains
 # ------------------------------------------------------------------
 
-def _tools():
-
-    return [t for t in (which("iptables"), which("ip6tables")) if t]
-
-
 def mark_of(slot):
 
     return f"0x{slot << SHIFT:x}/0x{MASK:x}"
@@ -204,7 +198,7 @@ def read_counters():
 
     total = {}
 
-    for tool in _tools():
+    for tool in iptables_tools():
         ok, output = run_command(privileged([tool, "-t", "filter", "-L", COUNT_CHAIN, "-v", "-x", "-n"]))
 
         if not ok:
@@ -233,7 +227,7 @@ def build(slots):
 
     lan = lan_interfaces()
 
-    for tool in _tools():
+    for tool in iptables_tools():
 
         def ipt(*args):
             return run_command(privileged([tool, *args]))
@@ -268,7 +262,7 @@ def build(slots):
 
 def hooked():
 
-    tools = _tools()
+    tools = iptables_tools()
 
     if not tools:
         return True
@@ -281,7 +275,7 @@ def hooked():
 def remove():
     """Takes both chains out (uninstall)."""
 
-    for tool in _tools():
+    for tool in iptables_tools():
 
         for table, parent, chain in (("mangle", "PREROUTING", MARK_CHAIN), ("filter", "FORWARD", COUNT_CHAIN)):
 
@@ -320,7 +314,7 @@ def known_devices():
 def sample():
     """One reading: counts, rolls the period, adds new devices."""
 
-    if not _tools():
+    if not iptables_tools():
         return
 
     with _lock:

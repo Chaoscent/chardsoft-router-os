@@ -181,7 +181,7 @@ class ChainTests(unittest.TestCase):
         config.save_persistent(it.SETTINGS, {"devices": []})
         self.fake = FakeIptables()
         patches = [
-            mock.patch.object(it, "_tools", return_value=["iptables"]),
+            mock.patch.object(it, "iptables_tools", return_value=["iptables"]),
             mock.patch.object(it, "run_command", self.fake),
             mock.patch.object(it, "privileged", lambda c: c),
         ]

@@ -3,6 +3,7 @@ import os
 import subprocess
 import socket
 import re
+import shutil
 import time
 
 from services.config import load_running, load_settings
@@ -14,6 +15,37 @@ from services import transaction
 # -------------------------------------------------------------------
 
 DEVICE_ALIASES = "device_aliases"
+
+# System tools live in sbin, which a user's PATH may lack.
+SBIN_PATH = os.pathsep.join([os.environ.get("PATH", ""), "/usr/sbin", "/sbin"])
+
+MAC_RE = re.compile(r"^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
+
+# A radio's guest network (wlan0-guest), see services/guest.py.
+GUEST_SUFFIX = "-guest"
+
+
+def which(name):
+
+    return shutil.which(name, path=SBIN_PATH)
+
+
+def iptables_tools():
+
+    return [t for t in (which("iptables"), which("ip6tables")) if t]
+
+
+def normalize_mac(mac):
+    """"aa-bb-..." -> "AA:BB:...", or None when it is no MAC address."""
+
+    mac = str(mac or "").strip().upper().replace("-", ":")
+
+    return mac if MAC_RE.fullmatch(mac) else None
+
+
+def is_guest_interface(name):
+
+    return str(name or "").endswith(GUEST_SUFFIX)
 
 
 # -------------------------------------------------------------------

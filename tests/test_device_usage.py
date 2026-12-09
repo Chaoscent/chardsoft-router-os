@@ -94,7 +94,7 @@ class ChainTests(unittest.TestCase):
             calls.append(command)
             return ("-C" not in command), ""
 
-        with mock.patch.object(du, "_tools", return_value=["iptables"]), \
+        with mock.patch.object(du, "iptables_tools", return_value=["iptables"]), \
                 mock.patch.object(du, "run_command", fake), \
                 mock.patch.object(du, "privileged", lambda c: c), \
                 mock.patch.object(du, "lan_interfaces", return_value=["br0", "wlan1"]):

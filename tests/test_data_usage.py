@@ -122,7 +122,7 @@ class LimitTests(unittest.TestCase):
         self.events = []
         self.patches = mock.patch.multiple(
             du, run_command=self.ipt.run_command, privileged=lambda c: c,
-            _tools=lambda: ["iptables"], read_counters=lambda: dict(self.counters),
+            iptables_tools=lambda: ["iptables"], read_counters=lambda: dict(self.counters),
             save_persistent=lambda *a, **k: None,
             log_event=lambda *a, **k: self.events.append((a[1], k.get("level", "info"))))
         self.patches.start()

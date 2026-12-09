@@ -31,13 +31,12 @@ and out of the chain as their pauses and offline times start and end.
 import datetime
 import threading
 import time
-from shutil import which
 
 from services import background
 from services import transaction
 from services.config import load_settings
 from services.logs import log_event
-from services.network import run_command, privileged
+from services.network import run_command, privileged, normalize_mac, iptables_tools
 
 SETTINGS = "internet_time"
 
@@ -57,13 +56,6 @@ _lock = threading.Lock()
 
 # MACs in the chain, as last applied (None: not known yet).
 _applied = None
-
-
-def normalize_mac(mac):
-
-    from services.clients import normalize_mac as normal
-
-    return normal(mac)
 
 
 # ------------------------------------------------------------------
@@ -325,14 +317,9 @@ def paused_macs(settings=None, now_ts=None):
 # The chain
 # ------------------------------------------------------------------
 
-def _tools():
-
-    return [t for t in (which("iptables"), which("ip6tables")) if t]
-
-
 def _write_chain(macs):
 
-    for tool in _tools():
+    for tool in iptables_tools():
 
         def filt(*args):
             return run_command(privileged([tool, *args]))
@@ -363,7 +350,7 @@ def _write_chain(macs):
 
 def _hooked():
 
-    tools = _tools()
+    tools = iptables_tools()
 
     if not tools:
         return True
@@ -381,7 +368,7 @@ def apply():
     with _lock:
         macs = paused_macs()
 
-        if not _tools():
+        if not iptables_tools():
             _applied = macs
             return (True, "Saved.") if not macs else (False, "iptables is not available.")
 
@@ -401,7 +388,7 @@ def apply():
 def remove():
     """Takes the chain out (uninstall)."""
 
-    for tool in _tools():
+    for tool in iptables_tools():
 
         for _ in range(5):
             ok, _out = run_command(privileged([tool, "-D", "FORWARD", "-j", CHAIN]))

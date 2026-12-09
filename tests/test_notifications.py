@@ -131,7 +131,7 @@ class NewDeviceTests(unittest.TestCase):
         patches = [
             mock.patch.object(device_usage, "_state", state),
             mock.patch.object(device_usage, "_built", None),
-            mock.patch.object(device_usage, "_tools", return_value=["iptables"]),
+            mock.patch.object(device_usage, "iptables_tools", return_value=["iptables"]),
             mock.patch.object(device_usage, "build"),
             mock.patch.object(device_usage, "hooked", return_value=True),
             mock.patch.object(device_usage, "_save"),

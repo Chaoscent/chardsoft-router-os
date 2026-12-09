@@ -14,9 +14,8 @@ import time
 
 from services.config import load_running
 from services import transaction
-from services.network import run, run_command, privileged, get_clients
+from services.network import run, run_command, privileged, get_clients, normalize_mac, iptables_tools
 
-from services.vpn_common import which
 from services.dhcp import get_dhcp_settings, is_enabled as is_dhcp_enabled, get_dhcp_leases
 
 # -------------------------------------------------------------------
@@ -26,15 +25,6 @@ from services.dhcp import get_dhcp_settings, is_enabled as is_dhcp_enabled, get_
 BLOCKED = "blocked_devices"
 
 CHAIN = "CHARDSOFT-BLOCK"
-
-MAC_RE = re.compile(r"^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
-
-
-def normalize_mac(mac):
-
-    mac = str(mac or "").strip().upper().replace("-", ":")
-
-    return mac if MAC_RE.fullmatch(mac) else None
 
 
 # -------------------------------------------------------------------
@@ -83,11 +73,6 @@ def unblock_device(mac):
         return transaction.result(False, "This device is not blocked.")
 
     return save_blocked(remaining)
-
-
-def iptables_tools():
-
-    return [t for t in (which("iptables"), which("ip6tables")) if t]
 
 
 def apply_blocked():

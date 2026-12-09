@@ -30,12 +30,11 @@ import atexit
 import datetime
 import threading
 import time
-from shutil import which
 
 from services import background
 from services.config import load_settings, load_persistent, save_persistent
 from services.logs import log_event
-from services.network import run_command, privileged
+from services.network import run_command, privileged, iptables_tools
 
 SETTINGS = "data_usage"
 COUNTER = "data_usage_counter"
@@ -314,17 +313,12 @@ def should_block(state, settings):
 # The block
 # ------------------------------------------------------------------
 
-def _tools():
-
-    return [tool for tool in (which("iptables"), which("ip6tables")) if tool]
-
-
 def apply_block(block):
     """Puts the block in place or takes it out. Cheap when nothing changed."""
 
     global _blocked
 
-    for tool in _tools():
+    for tool in iptables_tools():
 
         def filt(*args):
             return run_command(privileged([tool, *args]))

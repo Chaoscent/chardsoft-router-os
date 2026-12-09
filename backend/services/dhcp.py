@@ -7,6 +7,7 @@ import time
 from services.config import load_defaults, load_running
 from services import transaction
 from services.network import (
+    MAC_RE,
     run,
     run_command,
     privileged,
@@ -54,8 +55,6 @@ DEFAULT_SCOPE = {
 }
 
 SCOPE_FIELDS = tuple(DEFAULT_SCOPE)
-
-MAC_RE = re.compile(r"^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
 
 HOSTNAME_RE = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 
