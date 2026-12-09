@@ -94,12 +94,12 @@ frontend/      templates/ (pages), static/ (CSS, JavaScript, vendor files)
 deploy/        systemd units, Caddyfile, service installer
 install.sh     Core installer
 uninstall.sh   Uninstaller
-VERSION        e.g. 0.1.0-alpha
+VERSION        e.g. 1.0.0
 ```
 
 Code is **not** in `/etc`: by the Filesystem Hierarchy Standard, `/etc` is configuration only, and code there would mix with settings that must survive updates. `/opt` is where software installed outside the package manager belongs. Packaged as a `.deb` some day, it would move to `/usr/lib/chardsoft-router-os`. The installer option `--dir PATH` chooses another folder.
 
-The sidebar shows the version and, in a git clone, the commit: `v0.1.0-alpha (8464d20)`.
+The sidebar shows the version and, in a git clone, the commit: `v1.0.0 (8464d20)`.
 
 ## Defaults: `/etc/chardsoft-router-os/`
 
@@ -329,7 +329,7 @@ There is no default login: without an account the router is in setup mode, and t
 curl -fsSL https://chardsoft.com/router-os/core | sudo bash
 ```
 
-The URL is a redirect on chardsoft.com to the installer in the repository (today: branch `dev/core`).
+The URL is a redirect on chardsoft.com to the installer in the repository (branch `release/core`).
 
 ## Philosophy
 
@@ -452,16 +452,17 @@ Chardsoft Router OS Hardware Edition
 
 | Branch | Content |
 |---|---|
-| `dev/core` | Core development; what the installer installs until v1 |
+| `dev/core` | Core development |
 | `dev/hardware-edition` | Hardware Edition development |
 | `dev/apps` | The Apps Addon |
-| `release/core`, `release/hardware-edition`, `release/apps` | Empty until the v1 release; from then on, only the newest full release |
+| `release/core`, `release/apps` | The newest full release (v1.0.0); what the installers install |
+| `release/hardware-edition` | Empty until the Hardware Edition's first release |
 
 **Release channels:** the System page's Updates card switches between Stable (`release/<edition>`) and Development (`dev/<edition>`). The branch is kept in the install record (`/etc/chardsoft-router-os/install.json`, changed only by `deploy/update.sh channel`), and a rerun of the installer keeps it. Stable never installs a version older than the one running (`VERSION`, with `1.0.0-beta` < `1.0.0`): after switching from Development, the router stays put until Stable is newer, so settings are never downgraded. An empty release branch is reported as "no stable release yet".
 
 At v1, `VERSION` becomes `1.0.0`, the release branches are filled and the installers, the redirect on chardsoft.com and GitHub's default branch switch to `release/*` (see PLAN.md).
 
-**Current version:** `0.9.0`.
+**Current version:** `1.0.0`.
 
 ---
 
@@ -473,7 +474,7 @@ Neither Core nor the Hardware Edition ships with the Apps Addon. The Apps page i
 
 ## What It Is
 
-The addon lives on the branch `dev/apps` and installs into `/opt/chardsoft-router-apps` (owned by root):
+The addon lives on the branch `release/apps` (development: `dev/apps`) and installs into `/opt/chardsoft-router-apps` (owned by root):
 
 - **Docker Engine and Docker Compose** from Docker's own repository.
 - **Router-friendly Docker settings:**

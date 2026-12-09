@@ -1,7 +1,7 @@
-# Chardsoft Router OS: Plan to v1
+# Chardsoft Router OS: Plan
 
-What is still missing before Core v1. The README covers what exists; this
-file covers what's next.
+What comes after Core v1. The README covers what exists; this file covers
+what's next.
 
 Target platform: **Raspberry Pi OS Lite (64-bit)** on a Raspberry Pi 5.
 
@@ -9,7 +9,7 @@ Target platform: **Raspberry Pi OS Lite (64-bit)** on a Raspberry Pi 5.
 
 ## Where it stands
 
-Core is feature-complete for v1 and tested on the Pi 5: every feature in
+Core v1.0.0 is released (`release/core`), tested on the Pi 5: every feature in
 the README's Core v1 table is ✅. The router is in heavy daily use (the owner's day-to-day
 internet, about 300 GB per week over 5G). The checklist below keeps the
 detailed steps for retesting.
@@ -273,19 +273,23 @@ its reason, starting with `root-helper:`, in the page's message and the log).
 
 ## 4. At the v1 release
 
-- [ ] Set `VERSION` to `1.0.0`, fill `release/core` from `dev/core`, and
-  switch `BRANCH` in `install.sh`, the install URL in README and PLAN, the
-  VPS redirect (`/router-os/core`) and GitHub's default branch from `dev/core`
-  to `release/core`. Same for `release/hardware-edition` and `release/apps`
-  (`BRANCH` in `deploy/install-apps.sh`). Installed routers follow the branch
-  in `/etc/chardsoft-router-os/install.json`; switch it there (or reinstall) to
-  move them to `release/core`.
-- [ ] Push `~/projects/apps` to the `dev/apps` branch (the one-click install
-  clones it from there).
+- [x] `VERSION` 1.0.0; `release/core` and `release/apps` filled from
+  `dev/core` and `dev/apps`; `BRANCH` in `install.sh` and
+  `deploy/install-apps.sh`, the install URLs in README and the docs.
+- [ ] Push `release/core` and `release/apps`; switch the VPS redirect
+  (`/router-os/core`) and GitHub's default branch to `release/core`.
+  Installed routers follow the branch in
+  `/etc/chardsoft-router-os/install.json`: the System page's Updates card
+  (channel Stable) moves them to `release/core`.
+- [ ] `release/hardware-edition` at the Hardware Edition's first release.
 
 ---
 
 ## Done since the last plan
+
+- Version 1.0.0: the first full release. Refactor before it: route
+  helpers in app.py, one background loop for the watchers, shared helpers
+  (Python and page scripts), unused code removed; same behaviour.
 
 - Version 0.9.0. Speed limits per device with groups (Default, the
   admin's own, guests) through `tc` HTB on the LAN side and an IFB for

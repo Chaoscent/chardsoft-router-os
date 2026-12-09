@@ -15,8 +15,8 @@ set -euo pipefail
 
 REPO=${CHARDSOFT_APPS_REPO:-https://github.com/chaoscent/chardsoft-router-os.git}
 
-# release/apps from the v1 release on (empty until then).
-BRANCH=${CHARDSOFT_APPS_BRANCH:-dev/apps}
+# The released addon (dev/apps: development).
+BRANCH=${CHARDSOFT_APPS_BRANCH:-release/apps}
 
 if [[ $EUID -ne 0 ]]; then
     echo "Run with sudo: sudo $0" >&2

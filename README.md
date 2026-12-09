@@ -75,7 +75,7 @@ Networking-first installation.
 
 Install on Raspberry Pi OS Lite (64-bit), logged in as your normal user:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/chaoscent/chardsoft-router-os/dev/core/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/chaoscent/chardsoft-router-os/release/core/install.sh | sudo bash
 ```
 
 The installer sets up the packages, the app, the default settings and the service, asks for your Wi-Fi country, and finishes with a QR code for the setup Wi-Fi. Scan it with your phone and the setup page opens. Running it again updates an existing install; your settings are kept. The country has no default: the installer lists every country with its code and you type yours. A Quectel modem in MBIM mode is switched to QMI mode (in MBIM mode Linux drops all received mobile data); set `CHARDSOFT_MODEM_MODE=keep` to leave it, and switch back with `sudo /opt/chardsoft-router-os/deploy/modem-usb-mode.sh mbim`. Options: `--country US`, `--dir PATH`, `--yes` (needs `--country` unless the system already has one).
@@ -128,7 +128,7 @@ Neither **Core** nor **Hardware Edition** ships with the Apps Addon.
 
 The sidebar always contains an **Apps** page.
 
-Before installation, it offers a one-click installer for the addon (`deploy/install-apps.sh`, which downloads the addon from this repository's `dev/apps` branch (`release/apps` from v1) and runs its installer). Once installed, the same page can remove it again (`deploy/remove-apps.sh`): all apps go, and optionally their data and Docker.
+Before installation, it offers a one-click installer for the addon (`deploy/install-apps.sh`, which downloads the addon from this repository's `release/apps` branch and runs its installer). Once installed, the same page can remove it again (`deploy/remove-apps.sh`): all apps go, and optionally their data and Docker.
 
 After installation, it becomes the App Store: install, open, start/stop, update, view logs and remove apps, with the install output shown live. "Update addon" runs the addon installer again for a newer App Manager and catalog; installed apps keep running.
 
@@ -388,7 +388,7 @@ Contributions come under the same license, see [CONTRIBUTING.md](CONTRIBUTING.md
 
 ## Status
 
-**Version 0.9.0**, past alpha and in heavy daily use: the test router (Raspberry Pi 5, 5G) is its owner's day-to-day internet connection, moving about 300 GB per week. Features marked 🧪 in the roadmap still wait for their own test on the Pi. The version is in the `VERSION` file; the dashboard shows it at the bottom of the sidebar, with the git commit on installs from a clone. Versions follow [semantic versioning](https://semver.org): `0.x` until the v1 release, then `1.0.0`.
+**Version 1.0.0**, the first full release, in heavy daily use: the test router (Raspberry Pi 5, 5G) is its owner's day-to-day internet connection, moving about 300 GB per week. The installer installs the branch `release/core`; `dev/core` is development. The version is in the `VERSION` file; the dashboard shows it at the bottom of the sidebar, with the git commit on installs from a clone. Versions follow [semantic versioning](https://semver.org).
 
 If something is broken, open an issue.
 

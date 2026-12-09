@@ -2,7 +2,7 @@
 #
 # Chardsoft Router OS installer for Raspberry Pi OS Lite (64-bit).
 #
-#   curl -fsSL https://raw.githubusercontent.com/chaoscent/chardsoft-router-os/dev/core/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/chaoscent/chardsoft-router-os/release/core/install.sh | sudo bash
 #
 # or, from a clone:
 #
@@ -25,7 +25,7 @@
 set -euo pipefail
 
 REPO=${CHARDSOFT_REPO:-https://github.com/chaoscent/chardsoft-router-os}
-BRANCH=${CHARDSOFT_BRANCH:-dev/core}
+BRANCH=${CHARDSOFT_BRANCH:-release/core}
 INSTALL_DIR=${CHARDSOFT_DIR:-/opt/chardsoft-router-os}
 COUNTRY=${CHARDSOFT_COUNTRY:-}
 ASSUME_YES=0
