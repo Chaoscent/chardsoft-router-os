@@ -19,7 +19,6 @@ window.Page.clients = {
     escape(value) {
 
         return ChardsoftSelect.escape(value);
-
     },
 
     formatBytes(bytes) {
@@ -29,21 +28,16 @@ window.Page.clients = {
         if (bytes >= 1e3) return `${Math.round(bytes / 1e3)} kB`;
 
         return `${bytes} B`;
-
     },
 
     async request(url, body) {
 
         const res = await fetch(url, {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify(body)
-
         });
 
         if (res.status === 401) {
@@ -56,7 +50,6 @@ window.Page.clients = {
         } catch {
             return { success: false, message: "Unexpected server response." };
         }
-
     },
 
     async update() {
@@ -93,7 +86,6 @@ window.Page.clients = {
         if (this.currentClient) {
             this.renderInspector();
         }
-
     },
 
     // ------------------------------------------------------------
@@ -103,7 +95,6 @@ window.Page.clients = {
     isOnline(client) {
 
         return ["Online", "Idle", "Delay", "Probe"].includes(client.state);
-
     },
 
     matches(client) {
@@ -111,12 +102,10 @@ window.Page.clients = {
         const { search, filter } = this.view;
 
         if (search) {
-
             const text = [client.hostname, client.ip, client.mac, client.vendor, client.interface]
                 .join(" ").toLowerCase();
 
             if (!search.toLowerCase().split(/\s+/).every(word => text.includes(word))) return false;
-
         }
 
         const speed = client.speed_limit || {};
@@ -133,7 +122,6 @@ window.Page.clients = {
                     && speed.group === filter.slice("group:".length);
                 return true;
         }
-
     },
 
     ipNumber(ip) {
@@ -143,7 +131,6 @@ window.Page.clients = {
         return parts.length === 4 && parts.every(n => n >= 0 && n <= 255)
             ? ((parts[0] * 256 + parts[1]) * 256 + parts[2]) * 256 + parts[3]
             : Infinity;
-
     },
 
     compare(a, b) {
@@ -164,7 +151,6 @@ window.Page.clients = {
             case "interface": return String(a.interface || "~").localeCompare(String(b.interface || "~")) || name(a, b);
             default: return (this.STATE_ORDER[a.state] ?? 4) - (this.STATE_ORDER[b.state] ?? 4) || name(a, b);
         }
-
     },
 
     renderTable() {
@@ -212,18 +198,15 @@ window.Page.clients = {
             row.onclick = () => this.select(client);
 
             clientTable.appendChild(row);
-
         });
 
         if (!shown.length) {
-
             const row = document.createElement("tr");
 
             row.className = "empty-row";
             row.innerHTML = `<td colspan="5">${this.clients.length ? "No devices match." : "No devices yet."}</td>`;
 
             clientTable.appendChild(row);
-
         }
 
         const filtered = this.view.search || this.view.filter !== "all";
@@ -231,7 +214,6 @@ window.Page.clients = {
         clientCount.textContent = filtered
             ? `Showing ${shown.length} of ${this.clients.length} device${this.clients.length === 1 ? "" : "s"}.`
             : `${this.clients.length} device${this.clients.length === 1 ? "" : "s"}.`;
-
     },
 
     // "Show" gets one choice per group; rebuilt only when the groups change
@@ -272,7 +254,6 @@ window.Page.clients = {
 
         clientFilterInput.value = this.view.filter;
         ChardsoftSelect.refresh(clientFilterInput);
-
     },
 
     loadView() {
@@ -286,7 +267,6 @@ window.Page.clients = {
 
         clientFilterInput.value = this.view.filter;
         clientSortInput.value = this.view.sort;
-
     },
 
     saveView() {
@@ -295,7 +275,6 @@ window.Page.clients = {
         try {
             localStorage.setItem(this.VIEW_KEY, JSON.stringify({ filter: this.view.filter, sort: this.view.sort }));
         } catch {}
-
     },
 
     initView() {
@@ -321,7 +300,6 @@ window.Page.clients = {
             this.saveView();
             this.renderTable();
         };
-
     },
 
     select(client) {
@@ -336,7 +314,6 @@ window.Page.clients = {
         clientInspector.classList.add("open");
 
         this.update();
-
     },
 
     renderInspector() {
@@ -408,7 +385,6 @@ window.Page.clients = {
         pingDevice.disabled = !reachable;
         openDevice.disabled = !reachable;
         wakeDevice.disabled = !client.interface || client.blocked;
-
     },
 
     describeAssignment(client) {
@@ -425,7 +401,6 @@ window.Page.clients = {
         const minutes = Math.floor(client.lease_expires_in % 3600 / 60);
 
         return `DHCP, lease ${hours ? `${hours}h ` : ""}${minutes}m left`;
-
     },
 
     close() {
@@ -436,7 +411,6 @@ window.Page.clients = {
         clientInspector.classList.remove("open");
 
         this.update();
-
     },
 
     showResult(message, ok = true) {
@@ -444,7 +418,6 @@ window.Page.clients = {
         inspectorResult.textContent = message;
         inspectorResult.classList.toggle("error", !ok);
         inspectorResult.classList.remove("hidden");
-
     },
 
     // ------------------------------------------------------------
@@ -464,7 +437,6 @@ window.Page.clients = {
         pingDevice.disabled = false;
 
         if (data) this.showResult(data.message, data.success);
-
     },
 
     async wake() {
@@ -475,13 +447,11 @@ window.Page.clients = {
         });
 
         if (data) this.showResult(data.message, data.success);
-
     },
 
     openWebPage() {
 
         window.open(`http://${this.currentClient.ip}/`, "_blank", "noopener");
-
     },
 
     async copyMac() {
@@ -492,7 +462,6 @@ window.Page.clients = {
         } catch {
             this.showResult(this.currentClient.mac);
         }
-
     },
 
     // ------------------------------------------------------------
@@ -511,13 +480,11 @@ window.Page.clients = {
         renameModal.classList.remove("hidden");
 
         setTimeout(() => renameInput.focus(), 50);
-
     },
 
     closeRenameModal() {
 
         renameModal.classList.add("hidden");
-
     },
 
     async saveRename() {
@@ -530,18 +497,14 @@ window.Page.clients = {
         saveRenameBtn.textContent = "Saving...";
 
         const res = await fetch("/api/clients/alias", {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
                 mac: this.currentClient.mac,
                 alias
             })
-
         });
 
         saveRenameBtn.disabled = false;
@@ -554,7 +517,6 @@ window.Page.clients = {
 
         this.closeRenameModal();
         this.update();
-
     },
 
     // ------------------------------------------------------------
@@ -570,7 +532,6 @@ window.Page.clients = {
             .replace(/[^A-Za-z0-9-]+/g, "-")
             .replace(/^-+|-+$/g, "")
             .slice(0, 63);
-
     },
 
     openReserveModal() {
@@ -597,13 +558,11 @@ window.Page.clients = {
         reserveModal.classList.remove("hidden");
 
         setTimeout(() => reserveIpField.focus(), 50);
-
     },
 
     closeReserveModal() {
 
         reserveModal.classList.add("hidden");
-
     },
 
     async saveReservation() {
@@ -630,7 +589,6 @@ window.Page.clients = {
         this.closeReserveModal();
         this.showResult(`Reserved ${reserveIpField.value.trim()}.`);
         this.update();
-
     },
 
     async removeReservation() {
@@ -650,7 +608,6 @@ window.Page.clients = {
         this.closeReserveModal();
         this.showResult("Reservation removed.");
         this.update();
-
     },
 
     // ------------------------------------------------------------
@@ -701,7 +658,6 @@ window.Page.clients = {
         if (data) this.showResult(data.message, data.success);
 
         this.update();
-
     },
 
     // ------------------------------------------------------------
@@ -721,7 +677,6 @@ window.Page.clients = {
     deviceName(client) {
 
         return client.hostname === "Unknown" ? "" : client.hostname;
-
     },
 
     async togglePause() {
@@ -730,7 +685,6 @@ window.Page.clients = {
         const time = client.internet_time || {};
 
         if (time.paused) {
-
             const data = await this.request("/api/clients/resume", { mac: client.mac });
 
             if (data) this.showResult(data.message, data.success);
@@ -777,7 +731,6 @@ window.Page.clients = {
         if (data) this.showResult(data.message, data.success);
 
         this.update();
-
     },
 
     scheduleRow(rule = { days: [0, 1, 2, 3, 4], start: "22:00", end: "07:00" }) {
@@ -813,7 +766,6 @@ window.Page.clients = {
 
         scheduleList.appendChild(row);
         this.scheduleEmpty();
-
     },
 
     scheduleEmpty() {
@@ -826,7 +778,6 @@ window.Page.clients = {
         } else if (rows && empty) {
             empty.remove();
         }
-
     },
 
     openScheduleModal() {
@@ -842,13 +793,11 @@ window.Page.clients = {
         this.scheduleEmpty();
 
         scheduleModal.classList.remove("hidden");
-
     },
 
     closeScheduleModal() {
 
         scheduleModal.classList.add("hidden");
-
     },
 
     async saveSchedule() {
@@ -862,7 +811,6 @@ window.Page.clients = {
                 start: start.value,
                 end: end.value
             };
-
         });
 
         saveScheduleBtn.disabled = true;
@@ -886,7 +834,6 @@ window.Page.clients = {
         this.closeScheduleModal();
         this.showResult(schedules.length ? "Offline times saved." : "Offline times removed.");
         this.update();
-
     },
 
     // ------------------------------------------------------------
@@ -896,25 +843,21 @@ window.Page.clients = {
     toMbit(kbit) {
 
         return kbit ? String(Math.round(kbit / 100) / 10) : "";
-
     },
 
     speedMode() {
 
         return document.querySelector('input[name="speedMode"]:checked')?.value || "default";
-
     },
 
     groups() {
 
         return this.speedDefaults?.groups || [];
-
     },
 
     groupName(id) {
 
         return this.groups().find(g => g.id === id)?.name || "Default";
-
     },
 
     showSpeedFields() {
@@ -923,7 +866,6 @@ window.Page.clients = {
 
         speedOwnFields.classList.toggle("hidden", mode !== "own");
         speedGroupField.classList.toggle("hidden", mode !== "group");
-
     },
 
     openSpeedModal() {
@@ -967,13 +909,11 @@ window.Page.clients = {
         this.showSpeedFields();
 
         speedModal.classList.remove("hidden");
-
     },
 
     closeSpeedModal() {
 
         speedModal.classList.add("hidden");
-
     },
 
     async saveSpeed() {
@@ -1004,7 +944,6 @@ window.Page.clients = {
         this.closeSpeedModal();
         this.showResult(data.message);
         this.update();
-
     },
 
     // ------------------------------------------------------------
@@ -1076,7 +1015,6 @@ window.Page.clients = {
 
         if (data) this.showResult(data.message, data.success);
         this.update();
-
     },
 
     // ------------------------------------------------------------
@@ -1122,7 +1060,6 @@ window.Page.clients = {
         speedGroupList.appendChild(row);
 
         return row;
-
     },
 
     readGroups() {
@@ -1135,7 +1072,6 @@ window.Page.clients = {
             down: row.querySelector(".speed-group-down input").value.trim(),
             up: row.querySelector(".speed-group-up input").value.trim()
         }));
-
     },
 
     // Choices for guest Wi-Fi: the groups as they are in the dialog now.
@@ -1159,7 +1095,6 @@ window.Page.clients = {
 
         guestGroupInput.value = options.some(o => o.value === before) ? before : "";
         ChardsoftSelect.refresh(guestGroupInput);
-
     },
 
     openSpeedDefaults() {
@@ -1179,13 +1114,11 @@ window.Page.clients = {
         speedDefaultsStatus.textContent = "";
 
         speedDefaultsModal.classList.remove("hidden");
-
     },
 
     closeSpeedDefaults() {
 
         speedDefaultsModal.classList.add("hidden");
-
     },
 
     async saveSpeedDefaults() {
@@ -1202,7 +1135,6 @@ window.Page.clients = {
             });
 
             if (!confirmed) return;
-
         }
 
         saveSpeedDefaultsBtn.disabled = true;
@@ -1225,7 +1157,6 @@ window.Page.clients = {
         this.closeSpeedDefaults();
         await ChardsoftModal.notice({ title: "Speed limits saved", subtitle: data.message });
         this.update();
-
     },
 
     init() {
@@ -1286,14 +1217,12 @@ window.Page.clients = {
 
             if (e.key === "Escape")
                 this.closeRenameModal();
-
         });
 
         renameModal.onclick = e => {
 
             if (e.target === renameModal)
                 this.closeRenameModal();
-
         };
 
         reserveDevice.onclick = () => this.openReserveModal();
@@ -1306,7 +1235,6 @@ window.Page.clients = {
 
             if (e.target === reserveModal)
                 this.closeReserveModal();
-
         };
 
         blockDevice.onclick = () => this.toggleBlock();
@@ -1318,13 +1246,10 @@ window.Page.clients = {
         this.update();
 
         this.timer = Poll.every(2000, () => this.update());
-
     },
 
     destroy() {
 
         Poll.stop(this.timer);
-
     }
-
 };

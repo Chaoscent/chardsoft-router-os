@@ -14,9 +14,7 @@ window.ChardsoftSelect = {
         const div = document.createElement("div");
         div.textContent = value ?? "";
         return div.innerHTML;
-
     },
-
 
     close(wrapper) {
 
@@ -25,9 +23,7 @@ window.ChardsoftSelect = {
         wrapper
             .querySelector(".chardsoft-select-trigger")
             ?.setAttribute("aria-expanded", "false");
-
     },
-
 
     closeAll(except = null) {
 
@@ -37,9 +33,7 @@ window.ChardsoftSelect = {
                 if (wrapper !== except)
                     this.close(wrapper);
             });
-
     },
-
 
     enhance(select) {
 
@@ -98,9 +92,7 @@ window.ChardsoftSelect = {
 
                 option.classList.toggle("selected", selected);
                 option.setAttribute("aria-selected", selected ? "true" : "false");
-
             });
-
         };
 
         // Rebuild the menu from the native options (they can change).
@@ -139,15 +131,12 @@ window.ChardsoftSelect = {
                     select.dispatchEvent(new Event("change", { bubbles: true }));
 
                     this.close(wrapper);
-
                 });
 
                 menu.appendChild(option);
-
             });
 
             updateVisual();
-
         };
 
         trigger.addEventListener("click", event => {
@@ -163,33 +152,25 @@ window.ChardsoftSelect = {
             this.closeAll();
 
             if (!wasOpen) {
-
                 wrapper.classList.add("open");
                 trigger.setAttribute("aria-expanded", "true");
 
                 // Long lists open at the current choice.
                 menu.querySelector(".chardsoft-select-option.selected")
                     ?.scrollIntoView({ block: "nearest" });
-
             }
-
         });
 
         select.addEventListener("change", updateVisual);
 
         select.refreshCustom();
-
     },
-
 
     refresh(select) {
 
         select?.refreshCustom?.();
-
     }
-
 };
-
 
 // Close open dropdowns when clicking elsewhere.
 document.addEventListener("click", event => {
@@ -200,5 +181,4 @@ document.addEventListener("click", event => {
             if (!wrapper.contains(event.target))
                 ChardsoftSelect.close(wrapper);
         });
-
 });

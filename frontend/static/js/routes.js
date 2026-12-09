@@ -18,15 +18,12 @@ window.Page.routes = {
         off: ["muted", "Off"]
     },
 
-
     escape(value) {
 
         const div = document.createElement("div");
         div.textContent = value ?? "";
         return div.innerHTML;
-
     },
-
 
     async load() {
 
@@ -44,9 +41,7 @@ window.Page.routes = {
         this.renderRoutes();
         this.renderInterfaces();
         this.renderKernel();
-
     },
-
 
     // ------------------------------------------------------------
     // Your routes
@@ -88,11 +83,8 @@ window.Page.routes = {
             row.querySelector(".route-delete").onclick = () => this.remove(route);
 
             return row;
-
         }));
-
     },
-
 
     /** Interfaces seen in the tables, plus the ones saved routes name. */
     renderInterfaces() {
@@ -119,9 +111,7 @@ window.Page.routes = {
         routeInterfaceInput.value = options.some(o => o[0] === current) ? current : "";
 
         ChardsoftSelect.refresh(routeInterfaceInput);
-
     },
-
 
     formValues() {
 
@@ -134,9 +124,7 @@ window.Page.routes = {
             comment: routeCommentInput.value.trim(),
             enabled: routeEnabledInput.value === "true"
         };
-
     },
-
 
     resetForm() {
 
@@ -152,9 +140,7 @@ window.Page.routes = {
         routeFormTitle.textContent = "Add route";
         routeSubmit.textContent = "Add route";
         routeCancel.classList.add("hidden");
-
     },
-
 
     edit(route) {
 
@@ -176,18 +162,14 @@ window.Page.routes = {
 
         routeFormCard.scrollIntoView({ block: "start", behavior: "smooth" });
         routeDestInput.focus({ preventScroll: true });
-
     },
-
 
     /** The saved routes without the page's extra fields. */
     savedRoutes() {
 
         return this.data.routes.map(({ id, destination, gateway, interface: dev, metric, comment, enabled }) =>
             ({ id, destination, gateway, interface: dev, metric, comment, enabled }));
-
     },
-
 
     async save(routes, status) {
 
@@ -205,11 +187,8 @@ window.Page.routes = {
             });
 
             data = await res.json().catch(() => ({ message: "Unexpected server response." }));
-
         } catch {
-
             data = { message: "The router did not answer. Try again." };
-
         }
 
         routeSubmit.disabled = false;
@@ -221,9 +200,7 @@ window.Page.routes = {
         await this.load();
 
         return Boolean(data.success);
-
     },
-
 
     async submit() {
 
@@ -248,9 +225,7 @@ window.Page.routes = {
         else routes.push(route);
 
         if (await this.save(routes, routeStatus)) this.resetForm();
-
     },
-
 
     async remove(route) {
 
@@ -265,9 +240,7 @@ window.Page.routes = {
         if (this.editing === route.id) this.resetForm();
 
         await this.save(this.savedRoutes().filter(r => r.id !== route.id), routeStatus);
-
     },
-
 
     // ------------------------------------------------------------
     // Routing tables
@@ -303,9 +276,7 @@ window.Page.routes = {
                 `;
 
                 return row;
-
             }));
-
         }
 
         const rules = this.data.rules[this.family] || [];
@@ -321,20 +292,15 @@ window.Page.routes = {
             `;
 
             return row;
-
         }));
-
     },
-
 
     showFamily(family) {
 
         this.family = family;
 
         if (this.data) this.renderKernel();
-
     },
-
 
     init() {
 
@@ -350,14 +316,10 @@ window.Page.routes = {
         this.load();
 
         this.timer = Poll.every(10000, () => this.load());
-
     },
-
 
     destroy() {
 
         Poll.stop(this.timer);
-
     }
-
 };

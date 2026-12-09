@@ -19,13 +19,10 @@ window.Page.vpn = {
 
     TAB_KEY: "chardsoft-vpn-tab",
 
-
     escape(value) {
 
         return ChardsoftSelect.escape(value);
-
     },
-
 
     async request(url, options = {}) {
 
@@ -41,26 +38,18 @@ window.Page.vpn = {
         } catch {
             return { ok: false, data: { message: "Unexpected server response." } };
         }
-
     },
-
 
     send(url, body, method = "POST") {
 
         return this.request(url, {
-
             method: method,
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify(body ?? {})
-
         });
-
     },
-
 
     // Runs an action and shows its message in a status line.
     async run(statusEl, busyText, request) {
@@ -78,9 +67,7 @@ window.Page.vpn = {
         await this.refresh();
 
         return res.data.success === true || res.data.saved === true;
-
     },
-
 
     // ------------------------------------------------------------
     // Tabs
@@ -94,7 +81,6 @@ window.Page.vpn = {
 
             btn.classList.toggle("active", active);
             btn.setAttribute("aria-selected", active ? "true" : "false");
-
         });
 
         document.querySelectorAll(".tab-panel").forEach(panel => {
@@ -104,9 +90,7 @@ window.Page.vpn = {
         try {
             sessionStorage.setItem(this.TAB_KEY, tab);
         } catch {}
-
     },
-
 
     // ------------------------------------------------------------
     // Load / render
@@ -119,9 +103,7 @@ window.Page.vpn = {
         if (!this.data) return;
 
         this.renderForms();
-
     },
-
 
     // Status and tables only; leaves forms alone while editing.
     async refresh() {
@@ -136,16 +118,12 @@ window.Page.vpn = {
         this.renderPeers();
         this.renderOpenvpnClients();
         this.renderProfiles();
-
     },
-
 
     serviceState(info) {
 
         return info.running ? "Running" : "Off";
-
     },
-
 
     renderStatus() {
 
@@ -161,9 +139,7 @@ window.Page.vpn = {
         const active = profiles.find(p => p.connected);
 
         vpnClientState.textContent = active ? active.name : "Not connected";
-
     },
-
 
     renderForms() {
 
@@ -191,9 +167,7 @@ window.Page.vpn = {
         this.selects.forEach(id => {
             ChardsoftSelect.refresh(document.getElementById(id));
         });
-
     },
-
 
     emptyRow(table, columns, text) {
 
@@ -202,16 +176,12 @@ window.Page.vpn = {
                 <td colspan="${columns}">${text}</td>
             </tr>
         `;
-
     },
-
 
     badge(online, text) {
 
         return `<span class="status ${online ? "online" : ""}">${this.escape(text)}</span>`;
-
     },
-
 
     renderPeers() {
 
@@ -262,11 +232,8 @@ window.Page.vpn = {
                 () => this.removePeer(peer);
 
             wgPeerTable.appendChild(row);
-
         });
-
     },
-
 
     renderOpenvpnClients() {
 
@@ -312,11 +279,8 @@ window.Page.vpn = {
                 () => this.revokeClient(client);
 
             ovpnClientTable.appendChild(row);
-
         });
-
     },
-
 
     renderProfiles() {
 
@@ -392,11 +356,8 @@ window.Page.vpn = {
                 () => this.deleteProfile(profile);
 
             vpnProfileTable.appendChild(row);
-
         });
-
     },
-
 
     formatDuration(seconds) {
 
@@ -408,9 +369,7 @@ window.Page.vpn = {
         if (h) return `${h}h ${m}m`;
         if (m) return `${m}m`;
         return `${seconds}s`;
-
     },
-
 
     formatBytes(bytes) {
 
@@ -425,17 +384,13 @@ window.Page.vpn = {
         }
 
         return `${value.toFixed(i ? 1 : 0)} ${units[i]}`;
-
     },
-
 
     // rx/tx are from the router's side: rx is the device's upload.
     formatTraffic(rx, tx) {
 
         return `↓ ${this.formatBytes(tx)} · ↑ ${this.formatBytes(rx)}`;
-
     },
-
 
     // Fetch first so errors show in the page instead of a broken file.
     async download(url, statusEl) {
@@ -468,9 +423,7 @@ window.Page.vpn = {
         link.click();
 
         URL.revokeObjectURL(link.href);
-
     },
-
 
     // ------------------------------------------------------------
     // WireGuard
@@ -495,9 +448,7 @@ window.Page.vpn = {
 
         // Keep the user's edits when validation failed.
         if (saved) this.renderForms();
-
     },
-
 
     async addPeer() {
 
@@ -512,9 +463,7 @@ window.Page.vpn = {
             wgPeerNameInput.value = "";
             wgPeerKeyInput.value = "";
         }
-
     },
-
 
     async removePeer(peer) {
 
@@ -529,9 +478,7 @@ window.Page.vpn = {
         await this.run(wgPeerStatus, "Removing...", () =>
             this.send(`/api/vpn/wireguard/peers/${peer.id}`, null, "DELETE")
         );
-
     },
-
 
     // ------------------------------------------------------------
     // OpenVPN
@@ -557,9 +504,7 @@ window.Page.vpn = {
 
         // Keep the user's edits when validation failed.
         if (saved) this.renderForms();
-
     },
-
 
     async addClient() {
 
@@ -574,9 +519,7 @@ window.Page.vpn = {
         ovpnAddClient.disabled = false;
 
         if (added) ovpnClientNameInput.value = "";
-
     },
-
 
     async revokeClient(client) {
 
@@ -596,9 +539,7 @@ window.Page.vpn = {
                 "DELETE"
             )
         );
-
     },
-
 
     // ------------------------------------------------------------
     // VPN client profiles
@@ -610,9 +551,7 @@ window.Page.vpn = {
             "hidden",
             vpnImportTypeInput.value !== "openvpn"
         );
-
     },
-
 
     readFile(file) {
 
@@ -641,15 +580,12 @@ window.Page.vpn = {
                     .replace(/[^A-Za-z0-9_-]/g, "-")
                     .slice(0, 32);
             }
-
         };
 
         reader.readAsText(file);
 
         vpnImportFileInput.value = "";
-
     },
-
 
     async importProfile() {
 
@@ -674,9 +610,7 @@ window.Page.vpn = {
             vpnImportUserInput.value = "";
             vpnImportPassInput.value = "";
         }
-
     },
-
 
     // Editing reuses the import card. The config holds the tunnel's
     // private key, so it is only shown after the password.
@@ -715,9 +649,7 @@ window.Page.vpn = {
         }
 
         this.startEdit(res.data.profile);
-
     },
-
 
     startEdit(profile) {
 
@@ -746,9 +678,7 @@ window.Page.vpn = {
 
         vpnImportCard.scrollIntoView({ behavior: "smooth", block: "start" });
         vpnImportNameInput.focus({ preventScroll: true });
-
     },
-
 
     stopEdit() {
 
@@ -771,9 +701,7 @@ window.Page.vpn = {
 
         vpnImport.textContent = "Import";
         vpnEditCancel.classList.add("hidden");
-
     },
-
 
     async saveProfile() {
 
@@ -798,14 +726,11 @@ window.Page.vpn = {
             this.stopEdit();
             vpnImportStatus.textContent = message;
         }
-
     },
-
 
     async toggleProfile(profile) {
 
         if (!profile.connected) {
-
             const others = this.data.profiles.some(
                 p => p.connected && p.id !== profile.id
             );
@@ -818,7 +743,6 @@ window.Page.vpn = {
             });
 
             if (!confirmed) return;
-
         }
 
         const action = profile.connected ? "disconnect" : "connect";
@@ -828,9 +752,7 @@ window.Page.vpn = {
             profile.connected ? "Disconnecting..." : "Connecting...",
             () => this.send(`/api/vpn/profiles/${profile.id}/${action}`)
         );
-
     },
-
 
     async toggleFullTunnel(profile) {
 
@@ -841,9 +763,7 @@ window.Page.vpn = {
                 enabled: !profile.full_tunnel
             })
         );
-
     },
-
 
     async toggleKillSwitch(profile) {
 
@@ -852,9 +772,7 @@ window.Page.vpn = {
                 enabled: !profile.kill_switch
             })
         );
-
     },
-
 
     async toggleAutostart(profile) {
 
@@ -863,9 +781,7 @@ window.Page.vpn = {
                 enabled: !profile.autostart
             })
         );
-
     },
-
 
     async deleteProfile(profile) {
 
@@ -882,9 +798,7 @@ window.Page.vpn = {
         await this.run(vpnProfileStatus, "Deleting...", () =>
             this.send(`/api/vpn/profiles/${profile.id}`, null, "DELETE")
         );
-
     },
-
 
     init() {
 
@@ -924,9 +838,7 @@ window.Page.vpn = {
         this.load();
 
         this.timer = Poll.every(10000, () => this.refresh());
-
     },
-
 
     destroy() {
 
@@ -934,7 +846,5 @@ window.Page.vpn = {
         this.timer = null;
 
         ChardsoftModal.close();
-
     }
-
 };

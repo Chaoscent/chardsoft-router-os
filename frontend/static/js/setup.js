@@ -29,7 +29,6 @@ const Setup = {
         return document.getElementById(id);
     },
 
-
     // ------------------------------------------------------------
     // Steps
     // ------------------------------------------------------------
@@ -61,7 +60,6 @@ const Setup = {
 
         // Focus the first field for keyboard users.
         document.querySelector(`.setup-step[data-step="${step}"] input:not([type=checkbox])`)?.focus();
-
     },
 
     error(message) {
@@ -70,9 +68,7 @@ const Setup = {
 
         box.textContent = message;
         box.classList.toggle("hidden", !message);
-
     },
-
 
     // ------------------------------------------------------------
     // Validation (the server checks the same again)
@@ -93,13 +89,11 @@ const Setup = {
             return "The passwords do not match.";
 
         return null;
-
     },
 
     wifiEnabled() {
 
         return this.info.wifi.available && this.$("setupWifiEnabled").checked;
-
     },
 
     checkWifi() {
@@ -119,9 +113,7 @@ const Setup = {
             return "The Wi-Fi password needs 8-63 characters (letters, numbers, symbols, spaces).";
 
         return null;
-
     },
-
 
     // ------------------------------------------------------------
     // Internet (only shows what the router sees)
@@ -177,16 +169,13 @@ const Setup = {
         this.renderRows(box, rows);
 
         message.textContent = net.message;
-
     },
-
 
     renderRows(box, rows) {
 
         box.innerHTML = "";
 
         for (const [label, value, status] of rows) {
-
             const row = document.createElement("div");
             row.className = "info-row";
 
@@ -199,11 +188,8 @@ const Setup = {
 
             row.append(l, v);
             box.appendChild(row);
-
         }
-
     },
-
 
     // ------------------------------------------------------------
     // Review / finish
@@ -236,7 +222,6 @@ const Setup = {
                     : "";
 
         reconnect.classList.toggle("hidden", !reconnect.textContent);
-
     },
 
     async finish() {
@@ -274,7 +259,6 @@ const Setup = {
             });
 
             data = await res.json();
-
         } catch {
 
             // Expected when the Wi-Fi this device uses was just replaced.
@@ -284,7 +268,6 @@ const Setup = {
             }
 
             data = { message: "The router did not answer. Try again." };
-
         }
 
         next.disabled = false;
@@ -296,14 +279,12 @@ const Setup = {
         }
 
         this.error(data.message || "Setup failed. Try again.");
-
     },
 
     /** Where the dashboard is after setup, as seen from this device. */
     dashboardUrl() {
 
         return this.info.via_setup_wifi ? this.info.dashboard_url : `${location.origin}/`;
-
     },
 
     showDone(lostConnection, warning = null) {
@@ -325,9 +306,7 @@ const Setup = {
 
         // Setup is done, but something (e.g. DHCP) needs attention.
         if (warning) this.error(warning);
-
     },
-
 
     // ------------------------------------------------------------
     // Init
@@ -336,7 +315,6 @@ const Setup = {
     async next() {
 
         if (this.step === 1) {
-
             const problem = this.checkAccount();
 
             if (problem) return this.error(problem);
@@ -345,7 +323,6 @@ const Setup = {
         }
 
         if (this.step === 2) {
-
             const problem = this.checkWifi();
 
             if (problem) return this.error(problem);
@@ -357,7 +334,6 @@ const Setup = {
         if (this.step === 3) return this.show(4);
 
         if (this.step === 4) return this.finish();
-
     },
 
     async init() {
@@ -432,10 +408,7 @@ const Setup = {
         });
 
         this.show(1);
-
     }
-
 };
-
 
 document.addEventListener("DOMContentLoaded", () => Setup.init());

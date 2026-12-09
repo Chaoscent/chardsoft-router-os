@@ -27,13 +27,10 @@ window.Page.apps = {
         unknown: { text: "Unknown", css: "" }
     },
 
-
     escape(value) {
 
         return ChardsoftSelect.escape(value);
-
     },
-
 
     async request(url, options = {}) {
 
@@ -49,9 +46,7 @@ window.Page.apps = {
         } catch {
             return { ok: false, data: { message: "Unexpected server response." } };
         }
-
     },
-
 
     post(url, body) {
 
@@ -60,9 +55,7 @@ window.Page.apps = {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body ?? {})
         });
-
     },
-
 
     // ------------------------------------------------------------
     // Load / render
@@ -89,9 +82,7 @@ window.Page.apps = {
         this.renderCatalog();
 
         this.schedule();
-
     },
-
 
     // Fast while a job runs, slow otherwise.
     schedule() {
@@ -101,16 +92,12 @@ window.Page.apps = {
         const busy = this.jobRunning();
 
         this.timer = setTimeout(() => this.refresh(), busy ? 1500 : 10000);
-
     },
-
 
     jobRunning() {
 
         return Boolean(this.data?.job && !this.data.job.done);
-
     },
-
 
     renderStatus() {
 
@@ -131,9 +118,7 @@ window.Page.apps = {
         appsRunningCount.textContent = addon.installed
             ? apps.filter(a => a.state === "running").length
             : "--";
-
     },
-
 
     renderJob() {
 
@@ -176,9 +161,7 @@ window.Page.apps = {
             this.shownJob = job.id;
             appsJob.scrollIntoView({ block: "nearest" });
         }
-
     },
-
 
     jobLabel(action) {
 
@@ -189,9 +172,7 @@ window.Page.apps = {
             addon_update: "Updating the Apps Addon",
             addon_remove: "Removing the Apps Addon"
         }[action] || action;
-
     },
-
 
     renderAddon() {
 
@@ -221,9 +202,7 @@ window.Page.apps = {
 
         appsNotice.textContent = problem;
         appsNotice.classList.toggle("hidden", !problem);
-
     },
-
 
     renderCatalog() {
 
@@ -248,9 +227,7 @@ window.Page.apps = {
         appsNamesHint.textContent =
             `Apps are available by name from every device in your network, e.g. https://<app>.${base_domain}/. ` +
             `Install the router's certificate (System page) to avoid browser warnings.`;
-
     },
-
 
     renderApp(app) {
 
@@ -275,15 +252,10 @@ window.Page.apps = {
         let actions;
 
         if (working) {
-
             actions = "";
-
         } else if (!app.installed) {
-
             actions = `<button class="save-btn" data-action="install" ${disabled}>Install</button>`;
-
         } else {
-
             const running = app.state === "running";
 
             actions = [
@@ -296,7 +268,6 @@ window.Page.apps = {
                 `<button class="table-btn" data-action="logs">Logs</button>`,
                 `<button class="table-btn danger" data-action="remove" ${disabled}>Remove</button>`
             ].join("");
-
         }
 
         const size = app.download_mb
@@ -344,9 +315,7 @@ window.Page.apps = {
         });
 
         return card;
-
     },
-
 
     // ------------------------------------------------------------
     // Actions
@@ -355,7 +324,6 @@ window.Page.apps = {
     gigabytes(mb) {
         return mb >= 1024 ? `${+(mb / 1024).toFixed(1)} GB` : `${mb} MB`;
     },
-
 
     async act(app, action) {
 
@@ -367,7 +335,6 @@ window.Page.apps = {
         let body = {};
 
         if (action === "remove") {
-
             const box = document.createElement("label");
             box.className = "check-item";
             box.innerHTML = `
@@ -385,7 +352,6 @@ window.Page.apps = {
             if (!confirmed) return;
 
             body = { delete_data: box.querySelector("input").checked };
-
         }
 
         if (action === "install" && app.low_ram) {
@@ -397,7 +363,6 @@ window.Page.apps = {
             });
 
             if (!confirmed) return;
-
         }
 
         if (action === "update") {
@@ -409,7 +374,6 @@ window.Page.apps = {
             });
 
             if (!confirmed) return;
-
         }
 
         const res = await this.post(`/api/apps/${encodeURIComponent(app.id)}/${action}`, body);
@@ -425,9 +389,7 @@ window.Page.apps = {
         this.closedJob = null;
 
         await this.refresh();
-
     },
-
 
     async installAddon() {
 
@@ -450,9 +412,7 @@ window.Page.apps = {
         this.closedJob = null;
 
         await this.refresh();
-
     },
-
 
     async updateAddon() {
 
@@ -475,9 +435,7 @@ window.Page.apps = {
         this.closedJob = null;
 
         await this.refresh();
-
     },
-
 
     async removeAddon() {
 
@@ -525,9 +483,7 @@ window.Page.apps = {
         this.closedJob = null;
 
         await this.refresh();
-
     },
-
 
     async showLogs(app) {
 
@@ -551,9 +507,7 @@ window.Page.apps = {
         pre.scrollTop = pre.scrollHeight;
 
         await shown;
-
     },
-
 
     // ------------------------------------------------------------
     // Own apps
@@ -563,9 +517,7 @@ window.Page.apps = {
 
         return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
             .replace(/^-+|-+$/g, "").slice(0, 31).replace(/-+$/, "");
-
     },
-
 
     setCustomMode(mode) {
 
@@ -579,9 +531,7 @@ window.Page.apps = {
         customCompose.classList.toggle("hidden", mode !== "compose");
 
         this.clearCheck();
-
     },
-
 
     showCustomAddress() {
 
@@ -589,18 +539,14 @@ window.Page.apps = {
         const domain = this.data?.base_domain;
 
         customAddress.textContent = id && domain ? `https://${id}.${domain}/` : "--";
-
     },
-
 
     clearCheck() {
 
         customResult.classList.add("hidden");
         customResult.innerHTML = "";
         customStatus.textContent = "";
-
     },
-
 
     clearCustom() {
 
@@ -610,9 +556,7 @@ window.Page.apps = {
         customServices.innerHTML = "";
 
         this.showCustomAddress();
-
     },
-
 
     customPayload() {
 
@@ -636,7 +580,6 @@ window.Page.apps = {
                 volumes: lines(customVolumes.value),
                 env
             };
-
         }
 
         return {
@@ -646,16 +589,12 @@ window.Page.apps = {
             service: customService.value.trim(),
             port: customComposePort.value.trim() || null
         };
-
     },
-
 
     list(items) {
 
         return `<ul>${items.map(item => `<li>${this.escape(item)}</li>`).join("")}</ul>`;
-
     },
-
 
     renderCheck(check) {
 
@@ -670,13 +609,11 @@ window.Page.apps = {
         }
 
         if (!check.errors.length) {
-
             const where = check.route
                 ? `Reached at https://${check.host}/ (service "${check.route.service}", port ${check.route.port}).`
                 : "No web page.";
 
             parts.push(`<p class="setting-hint">Images: ${this.escape(check.images.join(", ") || "--")}. ${this.escape(where)}</p>`);
-
         }
 
         customResult.innerHTML = parts.join("");
@@ -685,9 +622,7 @@ window.Page.apps = {
         // Several services: offer them for the web page.
         customServices.innerHTML = check.services
             .map(name => `<option value="${this.escape(name)}"></option>`).join("");
-
     },
-
 
     async checkCustom() {
 
@@ -723,9 +658,7 @@ window.Page.apps = {
                 : "✓ No problems found.";
 
         return check;
-
     },
-
 
     async addCustom() {
 
@@ -737,7 +670,6 @@ window.Page.apps = {
         let accept = false;
 
         if (check.warnings.length) {
-
             const body = document.createElement("div");
             body.className = "apps-custom-result";
             body.innerHTML = `
@@ -763,7 +695,6 @@ window.Page.apps = {
             }
 
             accept = true;
-
         } else {
 
             const confirmed = await ChardsoftModal.confirm({
@@ -773,7 +704,6 @@ window.Page.apps = {
             });
 
             if (!confirmed) return;
-
         }
 
         const res = await this.post("/api/apps/custom/add", { app: this.customPayload(), accept_risks: accept });
@@ -789,9 +719,7 @@ window.Page.apps = {
         this.closedJob = null;
 
         await this.refresh();
-
     },
-
 
     // ------------------------------------------------------------
     // Lifecycle
@@ -823,9 +751,7 @@ window.Page.apps = {
         };
 
         this.refresh();
-
     },
-
 
     destroy() {
 
@@ -835,7 +761,5 @@ window.Page.apps = {
         this.timer = null;
 
         ChardsoftModal.close();
-
     }
-
 };

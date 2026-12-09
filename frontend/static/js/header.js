@@ -11,16 +11,13 @@ window.Header = {
     pingEnabled: false,
     pingInterval: 5,
 
-
     async update() {
 
         try {
-
             const res =
                 await fetch("/api/header");
 
             if (res.status === 401) {
-
                 location.href =
                     "/login";
 
@@ -30,13 +27,11 @@ window.Header = {
             const data =
                 await res.json();
 
-
             headerStatus.textContent =
                 data.online ? "Online" : "Offline";
 
             headerStatus.className =
                 `status ${data.online ? "online" : "offline"}`;
-
 
             // Only real modem data; never placeholders.
             headerNetwork.textContent =
@@ -44,14 +39,11 @@ window.Header = {
                 data.modem_state === "not_ready" ? "Not ready" :
                 data.network || "--";
 
-
             headerModule.textContent =
                 data.model || (data.modem_state === "absent" ? "No modem" : "--");
 
-
             headerCarrier.textContent =
                 data.carrier || "--";
-
 
             /*
              * Ping is updated separately.
@@ -60,25 +52,19 @@ window.Header = {
              * never perform an ICMP request.
              */
 
-
             headerTime.textContent =
                 data.time;
-
 
             headerUser.textContent =
                 data.user;
 
-
             Notifications.setCount(data.unread);
-
 
             pulseDown.textContent =
                 `↓ ${this.formatRate(data.rx)}`;
 
-
             pulseUp.textContent =
                 `↑ ${this.formatRate(data.tx)}`;
-
 
             // Empty when idle, never a fake minimum.
             const total = data.rx + data.tx;
@@ -89,11 +75,8 @@ window.Header = {
             pulseFill.parentElement.title = data.interface
                 ? `${this.formatRate(total)} total on ${data.interface}`
                 : this.formatRate(total);
-
         } catch {}
-
     },
-
 
     /** Mbps -> "850 kbps", "12.4 Mbps", "1.2 Gbps". */
     formatRate(mbps) {
@@ -109,9 +92,7 @@ window.Header = {
         const kbps = value * 1000;
 
         return `${kbps.toFixed(kbps >= 10 || kbps === 0 ? 0 : 1)} kbps`;
-
     },
-
 
     barPercent(mbps) {
 
@@ -122,66 +103,50 @@ window.Header = {
         const pct = (Math.log10(mbps) - min) / (max - min) * 100;
 
         return Math.min(100, pct);
-
     },
-
 
     async loadPingConfig() {
 
         try {
-
             const res =
                 await fetch(
                     "/api/system/ping"
                 );
 
-
             if (res.status === 401) {
-
                 location.href =
                     "/login";
 
                 return;
             }
 
-
             if (!res.ok) {
-
                 return;
             }
-
 
             const data =
                 await res.json();
 
-
             this.pingEnabled =
                 data.enabled === true;
-
 
             this.pingInterval =
                 Number(
                     data.interval
                 ) || 5;
 
-
             this.startPing();
-
         } catch {}
-
     },
-
 
     async updatePing() {
 
         if (!this.pingEnabled) {
-
             headerPing.parentElement.style.display =
                 "none";
 
             return;
         }
-
 
         /*
          * Ping is enabled, so make the
@@ -191,50 +156,37 @@ window.Header = {
         headerPing.parentElement.style.display =
             "";
 
-
         try {
-
             const res =
                 await fetch(
                     "/api/system/ping/value"
                 );
 
-
             if (res.status === 401) {
-
                 location.href =
                     "/login";
 
                 return;
             }
 
-
             if (!res.ok) {
-
                 headerPing.textContent =
                     "-- ms";
 
                 return;
             }
 
-
             const data =
                 await res.json();
-
 
             headerPing.textContent =
                 data.ping ||
                 "-- ms";
-
         } catch {
-
             headerPing.textContent =
                 "-- ms";
-
         }
-
     },
-
 
     startPing() {
 
@@ -250,9 +202,7 @@ window.Header = {
                 null;
         }
 
-
         if (!this.pingEnabled) {
-
             /*
              * Hide the complete Ping
              * header item when disabled.
@@ -264,7 +214,6 @@ window.Header = {
             return;
         }
 
-
         /*
          * Ping is enabled.
          */
@@ -272,22 +221,18 @@ window.Header = {
         headerPing.parentElement.style.display =
             "";
 
-
         /*
          * Perform the first ping immediately.
          */
 
         this.updatePing();
 
-
         this.pingTimer =
             Poll.every(
                 this.pingInterval * 1000,
                 () => this.updatePing()
             );
-
     },
-
 
     /**
      * Light / dark switch in the menu bar. Without a choice the page
@@ -324,9 +269,7 @@ window.Header = {
 
         systemDark.addEventListener?.("change", label);
         label();
-
     },
-
 
     init() {
 
@@ -340,9 +283,7 @@ window.Header = {
         headerPing.parentElement.style.display =
             "none";
 
-
         this.update();
-
 
         // Waits for each answer: slow modem reads must not pile up.
         this.timer =
@@ -351,13 +292,9 @@ window.Header = {
                 () => this.update()
             );
 
-
         this.loadPingConfig();
-
     }
-
 };
-
 
 window.addEventListener(
     "DOMContentLoaded",

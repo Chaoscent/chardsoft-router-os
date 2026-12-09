@@ -14,26 +14,19 @@ window.Page.dns = {
         "dnsLookupTypeInput"
     ],
 
-
     escape(value) {
 
         return ChardsoftSelect.escape(value);
-
     },
-
 
     async request(url, body, method = "POST") {
 
         const res = await fetch(url, {
-
             method: method,
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify(body ?? {})
-
         });
 
         if (res.status === 401) {
@@ -46,9 +39,7 @@ window.Page.dns = {
         } catch {
             return { success: false, message: "Unexpected server response." };
         }
-
     },
-
 
     // ------------------------------------------------------------
     // Load / render
@@ -75,9 +66,7 @@ window.Page.dns = {
         this.renderRecords();
 
         dnsBlockedInput.value = this.data.settings.blocked_domains.join("\n");
-
     },
-
 
     // Status only: refreshed periodically without touching the form.
     async refreshStatus() {
@@ -91,9 +80,7 @@ window.Page.dns = {
         this.data.status = data.status;
 
         this.renderStatus();
-
     },
-
 
     renderStatus() {
 
@@ -110,9 +97,7 @@ window.Page.dns = {
             : "--";
 
         dnsRecordCount.textContent = settings.records.length;
-
     },
-
 
     renderSettings() {
 
@@ -127,7 +112,6 @@ window.Page.dns = {
             option.value = `preset:${preset.id}`;
             option.textContent = preset.label;
             dnsUpstreamInput.appendChild(option);
-
         });
 
         [["custom", "Custom servers"], ["isp", "Modem / ISP"]].forEach(([value, label]) => {
@@ -136,7 +120,6 @@ window.Page.dns = {
             option.value = value;
             option.textContent = label;
             dnsUpstreamInput.appendChild(option);
-
         });
 
         dnsUpstreamInput.value = settings.upstream_mode === "preset"
@@ -154,12 +137,10 @@ window.Page.dns = {
         const size = String(settings.cache_size);
 
         if (![...dnsCacheInput.options].some(o => o.value === size)) {
-
             const option = document.createElement("option");
             option.value = size;
             option.textContent = size;
             dnsCacheInput.appendChild(option);
-
         }
 
         dnsCacheInput.value = size;
@@ -176,9 +157,7 @@ window.Page.dns = {
         this.selects.forEach(id => {
             ChardsoftSelect.refresh(document.getElementById(id));
         });
-
     },
-
 
     renderInterfaces() {
 
@@ -202,11 +181,8 @@ window.Page.dns = {
             `;
 
             dnsInterfaces.appendChild(label);
-
         });
-
     },
-
 
     updateUpstreamFields() {
 
@@ -214,9 +190,7 @@ window.Page.dns = {
             "hidden",
             dnsUpstreamInput.value !== "custom"
         );
-
     },
-
 
     renderRecords() {
 
@@ -225,7 +199,6 @@ window.Page.dns = {
         dnsRecordTable.innerHTML = "";
 
         if (!records.length) {
-
             dnsRecordTable.innerHTML = `
                 <tr class="empty-row">
                     <td colspan="3">No local records.</td>
@@ -250,11 +223,8 @@ window.Page.dns = {
             row.querySelector("button").onclick = () => this.removeRecord(record);
 
             dnsRecordTable.appendChild(row);
-
         });
-
     },
-
 
     // ------------------------------------------------------------
     // Settings
@@ -265,36 +235,24 @@ window.Page.dns = {
         const upstream = dnsUpstreamInput.value;
 
         return {
-
             enabled: dnsEnabledInput.value === "true",
-
             upstream_mode: upstream.startsWith("preset:") ? "preset" : upstream,
-
             upstream_preset: upstream.startsWith("preset:")
                 ? upstream.slice("preset:".length)
                 : this.data.settings.upstream_preset,
-
             upstream_servers: [
                 dnsServer1Input.value.trim(),
                 dnsServer2Input.value.trim()
             ].filter(Boolean),
-
             cache_size: Number(dnsCacheInput.value),
-
             keep_local: dnsKeepLocalInput.value === "true",
-
             dnssec: dnsDnssecInput.value === "true",
-
-
             // DHCP interfaces are saved too, so DNS stays on there
             // if DHCP is turned off later.
             interfaces: [...dnsInterfaces.querySelectorAll("input:checked")]
                 .map(input => input.value)
-
         };
-
     },
-
 
     // Applies the outcome of a save; returns true when it succeeded.
     handleResult(data, statusEl, successText) {
@@ -302,12 +260,10 @@ window.Page.dns = {
         if (!data) return false;
 
         if (data.settings) {
-
             this.data.settings = data.settings;
 
             this.renderStatus();
             this.renderRecords();
-
         }
 
         statusEl.textContent = data.success
@@ -315,9 +271,7 @@ window.Page.dns = {
             : data.message || "Failed to save.";
 
         return data.success === true;
-
     },
-
 
     async save() {
 
@@ -335,9 +289,7 @@ window.Page.dns = {
         }
 
         this.refreshStatus();
-
     },
-
 
     async preview() {
 
@@ -353,9 +305,7 @@ window.Page.dns = {
 
         dnsConfigPreview.textContent = data.config;
         dnsConfigPreview.classList.remove("hidden");
-
     },
-
 
     // ------------------------------------------------------------
     // Records, blocklist, lookup
@@ -374,9 +324,7 @@ window.Page.dns = {
             dnsRecordNameInput.value = "";
             dnsRecordIpInput.value = "";
         }
-
     },
-
 
     async removeRecord(record) {
 
@@ -385,9 +333,7 @@ window.Page.dns = {
         const data = await this.request("/api/dns/records", record, "DELETE");
 
         this.handleResult(data, dnsRecordStatus, "Record removed");
-
     },
-
 
     async saveBlocked() {
 
@@ -407,9 +353,7 @@ window.Page.dns = {
             // Show the cleaned-up list (duplicates and comments removed).
             dnsBlockedInput.value = data.settings.blocked_domains.join("\n");
         }
-
     },
-
 
     async lookup() {
 
@@ -427,24 +371,18 @@ window.Page.dns = {
         let text;
 
         if (data.error && !data.rcode) {
-
             text = data.error;
-
         } else {
-
             const answers = data.answers.length
                 ? data.answers.map(a => `${a.type.padEnd(6)} ${a.value}  (TTL ${a.ttl}s)`).join("\n")
                 : "No records.";
 
             text = `${data.name} ${data.type}: ${data.rcode} in ${data.time_ms} ms\n\n${answers}`;
-
         }
 
         dnsLookupResult.textContent = text;
         dnsLookupResult.classList.remove("hidden");
-
     },
-
 
     init() {
 
@@ -463,15 +401,11 @@ window.Page.dns = {
         this.load();
 
         this.timer = Poll.every(10000, () => this.refreshStatus());
-
     },
-
 
     destroy() {
 
         Poll.stop(this.timer);
         this.timer = null;
-
     }
-
 };

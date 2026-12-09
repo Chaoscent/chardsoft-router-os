@@ -45,13 +45,10 @@ window.Page.tools = {
         bad: ["offline", "Problem"]
     },
 
-
     escape(value) {
 
         return ChardsoftSelect.escape(value ?? "");
-
     },
-
 
     async load() {
 
@@ -77,9 +74,7 @@ window.Page.tools = {
         this.iperf = data.iperf;
 
         if (this.tool === "iperf") this.choose("iperf");
-
     },
-
 
     choose(tool) {
 
@@ -114,13 +109,10 @@ window.Page.tools = {
             button.onclick = () => { toolTarget.value = target; this.run(); };
 
             return button;
-
         }));
 
         toolQuick.classList.toggle("hidden", !info.quick.length);
-
     },
-
 
     async run() {
 
@@ -161,23 +153,16 @@ window.Page.tools = {
             }
 
             data = await res.json().catch(() => ({ ok: false, error: "Unexpected server response." }));
-
         } catch {
-
             data = { ok: false, error: "The router did not answer. Try again." };
-
         } finally {
-
             this.running = false;
             toolRun.disabled = false;
             toolRun.textContent = "Run";
-
         }
 
         this.render(data);
-
     },
-
 
     render(data) {
 
@@ -207,9 +192,7 @@ window.Page.tools = {
         toolRaw.parentElement.classList.toggle("hidden", !data.raw);
 
         toolDetail.innerHTML = this.detail(data);
-
     },
-
 
     /** A table that goes with the summary, where one helps. */
     detail(data) {
@@ -223,7 +206,6 @@ window.Page.tools = {
             </div>` : "";
 
         if (data.tool === "ping" && data.sent) {
-
             const ms = value => value == null ? "—" : `${value.toFixed(1)} ms`;
 
             return `<div class="info-grid tool-figures">
@@ -231,11 +213,9 @@ window.Page.tools = {
                 <div class="info-row"><span>Answered</span><strong>${data.received} of ${data.sent}</strong></div>
                 <div class="info-row"><span>Fastest / average / slowest</span><strong>${ms(data.min)} / ${ms(data.avg)} / ${ms(data.max)}</strong></div>
             </div>`;
-
         }
 
         if (data.tool === "traceroute") {
-
             return table(
                 [{ label: "Hop", num: true }, "Router", { label: "Time", num: true }, "Note"],
                 data.hops.map(hop => `<tr>
@@ -245,22 +225,18 @@ window.Page.tools = {
                     <td><small>${this.escape([hop.note, hop.flag].filter(Boolean).join(" "))}</small></td>
                 </tr>`)
             );
-
         }
 
         if (data.tool === "lookup") {
-
             return table(["Address", "Version"], (data.addresses || []).map(address => `<tr>
                 <td class="mono">${this.escape(address)}</td>
                 <td>${address.includes(":") ? "IPv6" : "IPv4"}</td>
             </tr>`));
-
         }
 
         if (data.tool === "iperf" && data.mbits != null) return this.speedFigures(data);
 
         if (data.tool === "route" && data.interface) {
-
             return `<div class="info-grid tool-figures">
                 <div class="info-row"><span>Address</span><strong class="mono">${this.escape(data.address)}</strong></div>
                 <div class="info-row"><span>Interface</span><strong class="mono">${this.escape(data.interface)}</strong></div>
@@ -268,13 +244,10 @@ window.Page.tools = {
                 <div class="info-row"><span>Sent from</span><strong class="mono">${this.escape(data.source) || "—"}</strong></div>
                 ${data.route ? `<div class="info-row"><span>Your route</span><strong><a href="#/routes">${this.escape(data.route)}</a></strong></div>` : ""}
             </div>`;
-
         }
 
         return "";
-
     },
-
 
     /** Speed, its spread over the seconds, retransmissions and data. */
     speedFigures(data) {
@@ -290,9 +263,7 @@ window.Page.tools = {
             <div class="info-row"><span>Data moved</span><strong>${mb} MB${data.mobile ? " (mobile data)" : ""}</strong></div>
             ${data.local ? `<div class="info-row"><span>Between</span><strong class="mono">${this.escape(data.local)} ↔ ${this.escape(data.remote)}</strong></div>` : ""}
         </div>`;
-
     },
-
 
     // The router as the iperf3 server.
 
@@ -306,9 +277,7 @@ window.Page.tools = {
         }
 
         if (res.ok) this.renderServer(await res.json());
-
     },
-
 
     async toggleServer() {
 
@@ -330,15 +299,10 @@ window.Page.tools = {
             }
 
             data = await res.json().catch(() => ({ error: "Unexpected server response." }));
-
         } catch {
-
             data = { error: "The router did not answer. Try again." };
-
         } finally {
-
             speedServerButton.disabled = false;
-
         }
 
         if (data.error) {
@@ -349,9 +313,7 @@ window.Page.tools = {
         }
 
         this.renderServer(data);
-
     },
-
 
     renderServer(status) {
 
@@ -402,9 +364,7 @@ window.Page.tools = {
 
         // Follows the test while the router waits.
         if (status.running) this.serverTimer = setTimeout(() => this.loadServer(), 2000);
-
     },
-
 
     // ------------------------------------------------------------
     // Packet capture
@@ -412,16 +372,13 @@ window.Page.tools = {
 
     captureTimer: null,
 
-
     formatBytes(bytes) {
 
         if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
         if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
 
         return `${bytes} bytes`;
-
     },
-
 
     async loadCapture() {
 
@@ -440,9 +397,7 @@ window.Page.tools = {
         clearTimeout(this.captureTimer);
 
         if (data.running) this.captureTimer = setTimeout(() => this.loadCapture(), 1000);
-
     },
-
 
     renderCapture(data) {
 
@@ -466,29 +421,21 @@ window.Page.tools = {
         const where = data.interface === "any" ? "all interfaces" : data.interface;
 
         if (data.running) {
-
             const elapsed = Math.round(Date.now() / 1000 - data.started);
 
             captureState.textContent =
                 `Capturing on ${where}: ${this.formatBytes(data.size)} of ${data.limit_mb} MB, ` +
                 `${elapsed} of ${data.seconds} s.` + (data.filter ? ` Filter: ${data.filter}` : "");
-
         } else if (data.file) {
-
             const why = { time: "the time was up", size: "the size limit was reached", stopped: "you stopped it" }[data.reason] || "it ended";
             const packets = data.packets != null ? `${data.packets} packets, ` : "";
             const until = data.expires ? ` It is deleted at ${new Date(data.expires * 1000).toLocaleTimeString()}.` : "";
 
             captureState.textContent = `Capture of ${where} done (${why}): ${packets}${this.formatBytes(data.size)}.${until}`;
-
         } else if (data.error) {
-
             captureState.textContent = `The capture did not work: ${data.error}`;
-
         } else {
-
             captureState.textContent = data.ended ? "The capture caught no packets." : "";
-
         }
 
         captureStart.disabled = false;
@@ -497,9 +444,7 @@ window.Page.tools = {
 
         captureDownload.classList.toggle("hidden", !data.file);
         captureDelete.classList.toggle("hidden", !data.file);
-
     },
-
 
     async postCapture(path, body) {
 
@@ -513,9 +458,7 @@ window.Page.tools = {
         } catch {
             return { success: false, message: "The router did not answer." };
         }
-
     },
-
 
     async toggleCapture() {
 
@@ -568,9 +511,7 @@ window.Page.tools = {
         captureStatus.textContent = data.success ? "" : data.message;
 
         this.loadCapture();
-
     },
-
 
     async deleteCapture() {
 
@@ -579,9 +520,7 @@ window.Page.tools = {
         captureStatus.textContent = data.success ? "✓ Deleted." : data.message;
 
         this.loadCapture();
-
     },
-
 
     init() {
 
@@ -615,14 +554,10 @@ window.Page.tools = {
         this.load();
 
         if (target) this.run();
-
     },
-
 
     destroy() {
 
         clearTimeout(this.serverTimer);
-
     }
-
 };

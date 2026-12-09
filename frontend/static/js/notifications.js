@@ -15,7 +15,6 @@ window.Notifications = {
         info: "Info"
     },
 
-
     setCount(count) {
 
         this.count = Number(count) || 0;
@@ -25,9 +24,7 @@ window.Notifications = {
 
         notifyToggle.setAttribute("aria-label",
             this.count ? `Notifications, ${this.count} unread` : "Notifications");
-
     },
-
 
     when(seconds) {
 
@@ -38,9 +35,7 @@ window.Notifications = {
         if (ago < 86400) return `${Math.floor(ago / 3600)} h ago`;
 
         return new Date(seconds * 1000).toLocaleDateString([], { day: "numeric", month: "short" });
-
     },
-
 
     render(items) {
 
@@ -69,11 +64,8 @@ window.Notifications = {
             li.appendChild(link);
 
             return li;
-
         }));
-
     },
-
 
     async open() {
 
@@ -83,7 +75,6 @@ window.Notifications = {
         notifyList.innerHTML = `<li class="notify-empty">Loading...</li>`;
 
         try {
-
             const res = await fetch("/api/notifications");
 
             if (!res.ok) throw new Error();
@@ -102,17 +93,11 @@ window.Notifications = {
                 });
 
                 this.setCount(0);
-
             }
-
         } catch {
-
             notifyList.innerHTML = `<li class="notify-empty">Could not load the notifications.</li>`;
-
         }
-
     },
-
 
     close() {
 
@@ -121,9 +106,7 @@ window.Notifications = {
 
         // The highlight of what was new goes once the list was seen.
         notifyList.querySelectorAll(".unread").forEach(item => item.classList.remove("unread"));
-
     },
-
 
     init() {
 
@@ -133,7 +116,6 @@ window.Notifications = {
 
             if (notifyPanel.classList.contains("hidden")) this.open();
             else this.close();
-
         };
 
         document.addEventListener("click", event => {
@@ -146,10 +128,7 @@ window.Notifications = {
                 notifyToggle.focus();
             }
         });
-
     }
-
 };
-
 
 window.addEventListener("DOMContentLoaded", () => Notifications.init());

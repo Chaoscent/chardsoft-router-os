@@ -14,7 +14,6 @@ window.ChardsoftMap = {
 
     loading: null,
 
-
     loadScript(src) {
 
         return new Promise((resolve, reject) => {
@@ -26,11 +25,8 @@ window.ChardsoftMap = {
             script.onload = resolve;
             script.onerror = () => reject(new Error(`Could not load ${src}`));
             document.head.appendChild(script);
-
         });
-
     },
-
 
     /** MapLibre and the PMTiles reader, once per page load. */
     load() {
@@ -53,13 +49,10 @@ window.ChardsoftMap = {
 
             const protocol = new pmtiles.Protocol();
             maplibregl.addProtocol("pmtiles", protocol.tile);
-
         })();
 
         return this.loading;
-
     },
-
 
     isDark() {
 
@@ -68,16 +61,12 @@ window.ChardsoftMap = {
         if (theme) return theme === "dark";
 
         return window.matchMedia("(prefers-color-scheme: dark)").matches;
-
     },
-
 
     token(name, fallback) {
 
         return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-
     },
-
 
     /** The whole style: world underneath, the detailed region on top, our layers last. */
     style(region) {
@@ -131,7 +120,6 @@ window.ChardsoftMap = {
                 basemaps.layers("protomaps", basemaps.namedFlavor(flavor), { lang: "en" })
                     .filter(layer => layer.type !== "background")
             );
-
         }
 
         const accent = this.token("--color-accent", "#2dd4bf");
@@ -162,9 +150,7 @@ window.ChardsoftMap = {
             sources,
             layers
         };
-
     },
-
 
     async create(element, { region = null } = {}) {
 
@@ -225,7 +211,6 @@ window.ChardsoftMap = {
                     properties: {}
                 }] : []
             });
-
         };
 
         // Light / dark follows the page.
@@ -252,7 +237,6 @@ window.ChardsoftMap = {
                     centered = true;
                     this.center();
                 }
-
             },
 
             center() {
@@ -268,25 +252,19 @@ window.ChardsoftMap = {
                     zoom: inside ? Math.min(region.maxzoom, 14) : 5,
                     duration: 600
                 });
-
             },
 
             setTrack(points) {
 
                 track = points || [];
                 draw();
-
             },
 
             destroy() {
 
                 observer.disconnect();
                 map.remove();
-
             }
-
         };
-
     }
-
 };

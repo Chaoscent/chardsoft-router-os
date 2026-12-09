@@ -23,13 +23,10 @@ window.Page.logs = {
         debug: "muted"
     },
 
-
     escape(value) {
 
         return ChardsoftSelect.escape(value);
-
     },
-
 
     // Remember filters per viewer (convenience only).
     loadPrefs() {
@@ -39,9 +36,7 @@ window.Page.logs = {
         } catch {
             return {};
         }
-
     },
-
 
     savePrefs() {
 
@@ -52,9 +47,7 @@ window.Page.logs = {
                 limit: logLimitInput.value
             }));
         } catch {}
-
     },
-
 
     async loadSources() {
 
@@ -75,11 +68,8 @@ window.Page.logs = {
             option.value = source.id;
             option.textContent = source.label;
             logSourceInput.appendChild(option);
-
         });
-
     },
-
 
     async load() {
 
@@ -96,7 +86,6 @@ window.Page.logs = {
         });
 
         try {
-
             const res = await fetch(`/api/logs?${params}`);
 
             if (res.status === 401) {
@@ -114,19 +103,12 @@ window.Page.logs = {
                 ? data.error
                 : `${data.entries.length} entries` +
                   (this.live ? " · updating live" : "");
-
         } catch {
-
             logStatus.textContent = "Could not load logs.";
-
         } finally {
-
             this.loading = false;
-
         }
-
     },
-
 
     formatTime(seconds) {
 
@@ -137,16 +119,13 @@ window.Page.logs = {
         return sameDay
             ? date.toLocaleTimeString()
             : date.toLocaleString();
-
     },
-
 
     render() {
 
         logTable.innerHTML = "";
 
         if (!this.entries.length) {
-
             logTable.innerHTML = `
                 <tr class="empty-row">
                     <td colspan="4">No log entries.</td>
@@ -176,21 +155,16 @@ window.Page.logs = {
             `;
 
             fragment.appendChild(row);
-
         });
 
         logTable.appendChild(fragment);
-
     },
-
 
     updateClearButton() {
 
         // Only the router's own event log can be cleared.
         logClear.classList.toggle("hidden", logSourceInput.value !== "app");
-
     },
-
 
     toggleLive() {
 
@@ -208,9 +182,7 @@ window.Page.logs = {
         }
 
         this.load();
-
     },
-
 
     download() {
 
@@ -229,9 +201,7 @@ window.Page.logs = {
         link.click();
 
         URL.revokeObjectURL(link.href);
-
     },
-
 
     async clear() {
 
@@ -246,18 +216,14 @@ window.Page.logs = {
         await fetch("/api/logs/clear", { method: "POST" });
 
         this.load();
-
     },
-
 
     onFilterChange() {
 
         this.savePrefs();
         this.updateClearButton();
         this.load();
-
     },
-
 
     async init() {
 
@@ -274,7 +240,6 @@ window.Page.logs = {
             if (value && [...select.options].some(o => o.value === value)) {
                 select.value = value;
             }
-
         });
 
         if (!prefs.limit) logLimitInput.value = "200";
@@ -302,9 +267,7 @@ window.Page.logs = {
         this.load();
 
         this.initWebLog();
-
     },
-
 
     // ------------------------------------------------------------
     // Website log (services/weblog.py)
@@ -332,7 +295,6 @@ window.Page.logs = {
         } catch {
             return { ok: false, data: { message: "Unexpected server response." } };
         }
-
     },
 
     /** The legal basis for logging, confirmed by the admin; null if cancelled. */
@@ -367,7 +329,6 @@ window.Page.logs = {
         }
 
         return body.querySelector('input[name="webLogBasis"]:checked').value;
-
     },
 
     async loadWebLog() {
@@ -393,7 +354,6 @@ window.Page.logs = {
             this.fillWebDevices();
             this.loadWebEntries();
         }
-
     },
 
     renderWebOptions() {
@@ -437,9 +397,7 @@ window.Page.logs = {
             label.append(input, name, note);
 
             return label;
-
         }));
-
     },
 
     async saveWebOptions() {
@@ -464,7 +422,6 @@ window.Page.logs = {
 
         await this.loadWebLog();
         this.renderWebOptions();
-
     },
 
     fillWebDevices() {
@@ -478,7 +435,6 @@ window.Page.logs = {
 
         webLogDevice.value = [...webLogDevice.options].some(o => o.value === before) ? before : "";
         ChardsoftSelect.refresh(webLogDevice);
-
     },
 
     async loadWebEntries() {
@@ -508,7 +464,6 @@ window.Page.logs = {
                 <td class="num">${row.count}</td>`;
 
             return tr;
-
         }));
 
         if (!rows.length) {
@@ -521,7 +476,6 @@ window.Page.logs = {
         const left = Math.ceil((this.web.unlocked_for || 0) / 60);
 
         webLogViewStatus.textContent = `${rows.length} entr${rows.length === 1 ? "y" : "ies"} · locks automatically in about ${left} min`;
-
     },
 
     async unlockWebLog() {
@@ -556,7 +510,6 @@ window.Page.logs = {
         }
 
         await this.loadWebLog();
-
     },
 
     async exportWebLog() {
@@ -576,7 +529,6 @@ window.Page.logs = {
         link.click();
 
         URL.revokeObjectURL(link.href);
-
     },
 
     async deleteWebLog() {
@@ -597,7 +549,6 @@ window.Page.logs = {
         if (res) webLogViewStatus.textContent = res.data.message;
 
         await this.loadWebLog();
-
     },
 
     async initWebLog() {
@@ -628,9 +579,7 @@ window.Page.logs = {
 
         // The viewer follows new entries and the 10-minute lock.
         this.webTimer = Poll.every(15000, () => this.loadWebLog());
-
     },
-
 
     destroy() {
 
@@ -643,7 +592,5 @@ window.Page.logs = {
         this.live = false;
 
         ChardsoftModal.close();
-
     }
-
 };

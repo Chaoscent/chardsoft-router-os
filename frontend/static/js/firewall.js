@@ -29,13 +29,10 @@ window.Page.firewall = {
         unknown: "Unknown"
     },
 
-
     escape(value) {
 
         return ChardsoftSelect.escape(value);
-
     },
-
 
     async request(url, options = {}) {
 
@@ -51,26 +48,18 @@ window.Page.firewall = {
         } catch {
             return { ok: false, data: { message: "Unexpected server response." } };
         }
-
     },
-
 
     send(url, body, method = "POST") {
 
         return this.request(url, {
-
             method: method,
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify(body ?? {})
-
         });
-
     },
-
 
     // ------------------------------------------------------------
     // Load / render
@@ -93,9 +82,7 @@ window.Page.firewall = {
         this.renderPolicies();
         this.renderInterfaces();
         this.renderRules();
-
     },
-
 
     renderStatus() {
 
@@ -127,9 +114,7 @@ window.Page.firewall = {
         }
 
         delete fwToggleStatus.dataset.keep;
-
     },
-
 
     renderPolicies() {
 
@@ -148,11 +133,8 @@ window.Page.firewall = {
             }
 
             ChardsoftSelect.refresh(select);
-
         });
-
     },
-
 
     renderInterfaces() {
 
@@ -166,21 +148,17 @@ window.Page.firewall = {
             option.value = name;
             option.textContent = name;
             fwInterfaceInput.appendChild(option);
-
         });
 
         fwInterfaceInput.value =
             this.data.interfaces.includes(current) ? current : "";
 
         ChardsoftSelect.refresh(fwInterfaceInput);
-
     },
-
 
     describeTraffic(rule) {
 
         if (rule.route) {
-
             const from = rule.interface || "any";
             const to = rule.out_interface || "any";
 
@@ -192,9 +170,7 @@ window.Page.firewall = {
         return rule.interface
             ? `${direction} on ${rule.interface}`
             : direction;
-
     },
-
 
     describePort(rule) {
 
@@ -207,9 +183,7 @@ window.Page.firewall = {
         return rule.proto === "any"
             ? rule.port
             : `${rule.port}/${rule.proto}`;
-
     },
-
 
     renderRules() {
 
@@ -225,7 +199,6 @@ window.Page.firewall = {
         });
 
         if (!rules.length && !essential_rules.length) {
-
             fwRuleTable.innerHTML = `
                 <tr class="empty-row">
                     <td colspan="7">No rules.</td>
@@ -238,9 +211,7 @@ window.Page.firewall = {
         rules.forEach(rule => {
             fwRuleTable.appendChild(this.ruleRow(rule, () => this.deleteRule(rule)));
         });
-
     },
-
 
     ruleRow(rule, onDelete) {
 
@@ -276,9 +247,7 @@ window.Page.firewall = {
             row.querySelector("button").onclick = onDelete;
 
         return row;
-
     },
-
 
     async toggleEssentials() {
 
@@ -296,7 +265,6 @@ window.Page.firewall = {
                 fwEssentialsToggle.checked = true;
                 return;
             }
-
         }
 
         fwEssentialsToggle.disabled = true;
@@ -315,9 +283,7 @@ window.Page.firewall = {
         fwToggleStatus.dataset.keep = "1";
 
         await this.load();
-
     },
-
 
     // ------------------------------------------------------------
     // Actions
@@ -331,7 +297,6 @@ window.Page.firewall = {
         let body = null;
 
         if (enable) {
-
             const res = await this.request("/api/firewall/essentials");
 
             if (!res) return;
@@ -359,21 +324,15 @@ window.Page.firewall = {
             `;
 
             essentials = body.querySelector("#fwEssentialsInput");
-
         }
 
         const confirmed = await ChardsoftModal.confirm({
-
             title: enable ? "Enable firewall" : "Disable firewall",
-
             subtitle: enable
                 ? "Traffic not allowed by a rule will follow the default policies."
                 : "All traffic will be allowed until the firewall is enabled again.",
-
             body: body,
-
             confirmText: enable ? "Enable" : "Disable"
-
         });
 
         if (!confirmed) return;
@@ -398,9 +357,7 @@ window.Page.firewall = {
         fwToggleStatus.dataset.keep = "1";
 
         await this.load();
-
     },
-
 
     async savePolicies() {
 
@@ -431,15 +388,12 @@ window.Page.firewall = {
                 fwPolicyStatus.textContent = log.data.message;
                 return;
             }
-
         }
 
         fwPolicyStatus.textContent = "✓ Default policies updated";
 
         await this.load();
-
     },
-
 
     // ------------------------------------------------------------
     // Routing & NAT
@@ -459,9 +413,7 @@ window.Page.firewall = {
         this.routing = res.data;
 
         this.renderRouting();
-
     },
-
 
     renderRouting() {
 
@@ -498,16 +450,13 @@ window.Page.firewall = {
         }
 
         delete routeStatus.dataset.keep;
-
     },
-
 
     describeRouting() {
 
         const { forwarding, nat, wan, ipv6, clat } = this.routing;
 
         if (forwarding && nat) {
-
             let text = clat && clat.active
                 ? `LAN devices use ${wan}, which is IPv6-only; IPv4 is translated by the CLAT.`
                 : `LAN devices use ${wan} for internet access.`;
@@ -527,9 +476,7 @@ window.Page.firewall = {
         }
 
         return "NAT is off: LAN devices can only reach networks that route back to them.";
-
     },
-
 
     async saveRouting() {
 
@@ -550,7 +497,6 @@ window.Page.firewall = {
             });
 
             if (!ok) return;
-
         }
 
         routeStatus.textContent = "Saving...";
@@ -574,9 +520,7 @@ window.Page.firewall = {
 
         // The Routed status card depends on forwarding.
         await this.load();
-
     },
-
 
     async addRule() {
 
@@ -608,9 +552,7 @@ window.Page.firewall = {
         fwCommentInput.value = "";
 
         await this.load();
-
     },
-
 
     async deleteRule(rule) {
 
@@ -643,9 +585,7 @@ window.Page.firewall = {
         fwRuleStatus.textContent = res.data.success
             ? "✓ Rule deleted"
             : res.data.message;
-
     },
-
 
     // Limit only makes sense for incoming traffic.
     updateDirectionState() {
@@ -657,9 +597,7 @@ window.Page.firewall = {
         fwDirectionInput.disabled = limit;
 
         ChardsoftSelect.refresh(fwDirectionInput);
-
     },
-
 
     init() {
 
@@ -682,14 +620,10 @@ window.Page.firewall = {
         this.load();
 
         this.loadRouting();
-
     },
-
 
     destroy() {
 
         ChardsoftModal.close();
-
     }
-
 };

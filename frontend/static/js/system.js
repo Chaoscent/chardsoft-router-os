@@ -17,9 +17,7 @@ window.Page.system = {
 
         await this.loadSecurity();
         await this.loadPing();
-
     },
-
 
     async loadSecurity() {
 
@@ -60,9 +58,7 @@ window.Page.system = {
         } else {
             absoluteTimeoutInput.value = "";
         }
-
     },
-
 
     async loadPing() {
 
@@ -91,9 +87,7 @@ window.Page.system = {
             data.destination || "1.1.1.1";
 
         this.updatePingIntervalState();
-
     },
-
 
     updatePingIntervalState() {
 
@@ -103,26 +97,20 @@ window.Page.system = {
         // Keep the custom dropdowns in step with the native selects.
         ChardsoftSelect.refresh(pingEnabledInput);
         ChardsoftSelect.refresh(pingIntervalInput);
-
     },
-
 
     async save() {
 
         hostnameStatus.textContent = "Saving...";
 
         const res = await fetch("/api/system/hostname", {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
                 hostname: hostnameInput.value.trim()
             })
-
         });
 
         if (res.status === 401) {
@@ -133,23 +121,17 @@ window.Page.system = {
         const data = await res.json();
 
         if (data.success) {
-
             hostnameStatus.textContent =
                 "✓ Hostname updated";
 
             if (window.Header?.update) {
                 Header.update();
             }
-
         } else {
-
             hostnameStatus.textContent =
                 data.message;
-
         }
-
     },
-
 
     async saveSecurity() {
 
@@ -188,7 +170,6 @@ window.Page.system = {
         }
 
         if (absoluteMinutes < idleMinutes) {
-
             securityStatus.textContent =
                 "Absolute timeout must be greater than idle timeout.";
 
@@ -196,18 +177,14 @@ window.Page.system = {
         }
 
         const res = await fetch("/api/system/security", {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
                 idle_timeout: idleMinutes * 60,
                 absolute_timeout: absoluteMinutes * 60
             })
-
         });
 
         if (res.status === 401) {
@@ -218,20 +195,14 @@ window.Page.system = {
         const data = await res.json();
 
         if (data.success) {
-
             securityStatus.textContent =
                 "✓ Security settings updated";
-
         } else {
-
             securityStatus.textContent =
                 data.message ||
                 "Failed to save settings.";
-
         }
-
     },
-
 
     async savePing() {
 
@@ -250,7 +221,6 @@ window.Page.system = {
             pingDestinationInput.value.trim();
 
         if (![5, 10, 30, 60].includes(interval)) {
-
             pingStatus.textContent =
                 "Invalid ping interval.";
 
@@ -258,7 +228,6 @@ window.Page.system = {
         }
 
         if (!destination) {
-
             pingStatus.textContent =
                 "Ping destination cannot be empty.";
 
@@ -266,19 +235,15 @@ window.Page.system = {
         }
 
         const res = await fetch("/api/system/ping", {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
                 enabled: enabled,
                 interval: interval,
                 destination: destination
             })
-
         });
 
         if (res.status === 401) {
@@ -289,7 +254,6 @@ window.Page.system = {
         const data = await res.json();
 
         if (data.success) {
-
             pingStatus.textContent =
                 "✓ Ping settings updated";
 
@@ -298,17 +262,12 @@ window.Page.system = {
             if (window.Header?.loadPingConfig) {
                 Header.loadPingConfig();
             }
-
         } else {
-
             pingStatus.textContent =
                 data.message ||
                 "Failed to save ping settings.";
-
         }
-
     },
-
 
     async changePassword() {
 
@@ -324,7 +283,6 @@ window.Page.system = {
         const confirmPassword =
             confirmPasswordInput.value;
 
-
         if (
             !currentPassword ||
             !newPassword ||
@@ -337,50 +295,38 @@ window.Page.system = {
             return;
         }
 
-
         if (newPassword !== confirmPassword) {
-
             passwordStatus.textContent =
                 "New passwords do not match.";
 
             return;
         }
 
-
         const res = await fetch(
             "/api/system/password",
             {
-
                 method: "POST",
-
                 headers: {
                     "Content-Type":
                         "application/json"
                 },
-
                 body: JSON.stringify({
                     current_password:
                         currentPassword,
-
                     new_password:
                         newPassword
                 })
-
             }
         );
-
 
         if (res.status === 401) {
             location.href = "/login";
             return;
         }
 
-
         const data = await res.json();
 
-
         if (data.success) {
-
             passwordStatus.textContent =
                 "✓ Password changed. Please log in again.";
 
@@ -391,17 +337,12 @@ window.Page.system = {
             setTimeout(() => {
                 location.href = "/login";
             }, 1500);
-
         } else {
-
             passwordStatus.textContent =
                 data.message ||
                 "Failed to change password.";
-
         }
-
     },
-
 
     // ------------------------------------------------------------
     // Backup & Restore
@@ -411,13 +352,10 @@ window.Page.system = {
     backupPassword: null,
     backupSummary: null,
 
-
     escape(value) {
 
         return ChardsoftSelect.escape(value);
-
     },
-
 
     /** Asks for an optional backup password; null when cancelled. */
     async askBackupPassword() {
@@ -460,9 +398,7 @@ window.Page.system = {
         }
 
         return password;
-
     },
-
 
     async downloadBackup() {
 
@@ -505,9 +441,7 @@ window.Page.system = {
         backupStatus.textContent = password
             ? `✓ Downloaded ${name} (encrypted)`
             : `✓ Downloaded ${name} (unencrypted: store it securely)`;
-
     },
-
 
     async postBackup(url, body) {
 
@@ -531,9 +465,7 @@ window.Page.system = {
         } catch {
             return { success: false, message: "Unexpected server response." };
         }
-
     },
-
 
     /** The password of an encrypted backup; null when cancelled. */
     async askRestorePassword(fileName, retry) {
@@ -561,9 +493,7 @@ window.Page.system = {
         const confirmed = await shown;
 
         return confirmed ? body.querySelector("input").value : null;
-
     },
-
 
     readBackupFile(file) {
 
@@ -582,9 +512,7 @@ window.Page.system = {
         };
 
         reader.readAsText(file);
-
     },
-
 
     async inspectBackup(text, fileName, password = null) {
 
@@ -593,7 +521,6 @@ window.Page.system = {
         if (!data) return;
 
         if (!data.success && data.encrypted) {
-
             backupStatus.textContent = data.message;
 
             const entered = await this.askRestorePassword(fileName, password !== null);
@@ -641,7 +568,6 @@ window.Page.system = {
             `;
 
             backupAreas.appendChild(label);
-
         });
 
         backupCerts.textContent =
@@ -653,9 +579,7 @@ window.Page.system = {
 
         backupSummary.classList.remove("hidden");
         backupStatus.textContent = "Choose what to restore.";
-
     },
-
 
     async restoreBackup() {
 
@@ -724,7 +648,6 @@ window.Page.system = {
             item.className = area.success ? "ok" : "failed";
             item.textContent = `${area.success ? "✓" : "✕"} ${area.label}: ${area.message}`;
             backupResults.appendChild(item);
-
         });
 
         backupResults.classList.toggle("hidden", !(data.areas || []).length);
@@ -735,9 +658,7 @@ window.Page.system = {
 
         // Restored hostname, timeouts and ping settings show up here.
         this.load();
-
     },
-
 
     // ------------------------------------------------------------
     // Reboot
@@ -764,7 +685,6 @@ window.Page.system = {
         let data = {};
 
         try {
-
             const res = await fetch("/api/system/reboot", { method: "POST" });
 
             data = await res.json();
@@ -774,13 +694,11 @@ window.Page.system = {
                 rebootStatus.textContent = data.message || "The router could not be rebooted.";
                 return;
             }
-
         } catch {
             // The router may already be going down.
         }
 
         this.waitForRouter();
-
     },
 
     // ------------------------------------------------------------
@@ -792,13 +710,11 @@ window.Page.system = {
     async loadShell() {
 
         try {
-
             const res = await fetch("/api/shell/status");
 
             if (!res.ok) return;
 
             this.shellEnabled = (await res.json()).enabled;
-
         } catch {
             return;
         }
@@ -812,7 +728,6 @@ window.Page.system = {
         }
 
         delete shellSettingStatus.dataset.keep;
-
     },
 
     async toggleShell() {
@@ -856,7 +771,6 @@ window.Page.system = {
             });
 
             data = await res.json();
-
         } catch {
             data = { message: "The router did not answer." };
         }
@@ -868,9 +782,7 @@ window.Page.system = {
         shellSettingStatus.dataset.keep = "1";
 
         await this.loadShell();
-
     },
-
 
     // ------------------------------------------------------------
     // Factory reset
@@ -921,13 +833,11 @@ window.Page.system = {
                 rebootStatus.textContent = data.message || "The router could not be shut down.";
                 return;
             }
-
         } catch {
             // The router may already be going down.
         }
 
         rebootStatus.textContent = "The router is shutting down. Wait about 20 seconds, until the Pi's green LED stops flashing, before unplugging it.";
-
     },
 
     async factoryReset() {
@@ -980,7 +890,6 @@ window.Page.system = {
                 factoryResetStatus.textContent = data.message || "The factory reset could not start.";
                 return;
             }
-
         } catch {
             // The router may already be going down.
         }
@@ -989,9 +898,7 @@ window.Page.system = {
 
         // Afterwards every page leads to /setup.
         this.waitForRouter(factoryResetStatus);
-
     },
-
 
     /** Waits until the router is gone and back, then reloads. */
     async waitForRouter(status = rebootStatus) {
@@ -1002,7 +909,6 @@ window.Page.system = {
         const sleep = ms => new Promise(r => setTimeout(r, ms));
 
         while (Date.now() - started < 5 * 60 * 1000) {
-
             await sleep(3000);
 
             const seconds = Math.round((Date.now() - started) / 1000);
@@ -1029,14 +935,11 @@ window.Page.system = {
             status.textContent = wentDown
                 ? `Rebooting... waiting for the router (${seconds} s)`
                 : `Rebooting... (${seconds} s)`;
-
         }
 
         status.textContent =
             "The router is still unreachable after 5 minutes. Check power and network, then reload this page.";
-
     },
-
 
     cancelRestore() {
 
@@ -1046,9 +949,7 @@ window.Page.system = {
 
         backupSummary.classList.add("hidden");
         backupStatus.textContent = "";
-
     },
-
 
     // ------------------------------------------------------------
     // Updates
@@ -1056,7 +957,6 @@ window.Page.system = {
 
     updateTimer: null,
     updateInfo: null,
-
 
     async loadUpdate() {
 
@@ -1098,9 +998,7 @@ window.Page.system = {
         } else if (info.status && info.status.state !== "running") {
             this.showUpdateStatus(info.status);
         }
-
     },
-
 
     async checkUpdate() {
 
@@ -1143,9 +1041,7 @@ window.Page.system = {
         updateStatus.textContent = "";
 
         updateStart.classList.toggle("hidden", !data.can_update);
-
     },
-
 
     async startUpdate() {
 
@@ -1195,9 +1091,7 @@ window.Page.system = {
 
         updateStart.classList.add("hidden");
         this.followUpdate();
-
     },
-
 
     /** The uninstall commands for the folder the router is installed in. */
     showUninstallCommands(dir) {
@@ -1208,9 +1102,7 @@ window.Page.system = {
             const option = pre.dataset.uninstallCommand;
             pre.textContent = `sudo ${folder}/uninstall.sh${option ? ` ${option}` : ""}`;
         });
-
     },
-
 
     async copyCommand(button) {
 
@@ -1228,9 +1120,7 @@ window.Page.system = {
             selection.addRange(range);
             uninstallStatus.textContent = "Selected: press Ctrl+C to copy.";
         }
-
     },
-
 
     async changeChannel() {
 
@@ -1294,9 +1184,7 @@ window.Page.system = {
 
         await this.loadUpdate();
         await this.checkUpdate();
-
     },
-
 
     /** Polls the update's progress; the app restarts in the middle. */
     followUpdate() {
@@ -1327,20 +1215,15 @@ window.Page.system = {
                 // The version shown is the one now running.
                 if (status.state === "done") setTimeout(() => location.reload(), 1500);
             }
-
         }, 3000);
-
     },
-
 
     showUpdateStatus(status) {
 
         const prefix = { done: "✓ ", failed: "✕ ", "rolled-back": "✕ " }[status.state] || "";
 
         updateStatus.textContent = prefix + (status.message || "");
-
     },
-
 
     // ------------------------------------------------------------
     // Account: two-step login, SSH, signed-in devices
@@ -1358,9 +1241,7 @@ window.Page.system = {
         } catch {
             return { success: false, message: "The router did not answer." };
         }
-
     },
-
 
     /** The router password for a change, or null when cancelled. */
     async askPassword({ title, subtitle, note, confirmText }) {
@@ -1384,9 +1265,7 @@ window.Page.system = {
         const confirmed = await ChardsoftModal.confirm({ title, subtitle, body, confirmText });
 
         return confirmed ? body.querySelector("input").value : null;
-
     },
-
 
     // Two-step login --------------------------------------------------
 
@@ -1410,9 +1289,7 @@ window.Page.system = {
         twoFactorToggle.textContent = data.enabled ? "Turn off" : "Turn on";
         twoFactorToggle.classList.toggle("danger-btn", data.enabled);
         twoFactorRecoveryButton.classList.toggle("hidden", !data.enabled);
-
     },
-
 
     showRecoveryCodes(codes, title) {
 
@@ -1461,7 +1338,6 @@ window.Page.system = {
             setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 
             download.textContent = "✓ Downloaded";
-
         };
 
         const actions = document.createElement("div");
@@ -1471,9 +1347,7 @@ window.Page.system = {
         body.append(list, actions, note);
 
         return ChardsoftModal.notice({ title, subtitle: "Your recovery codes", body, confirmText: "I saved them" });
-
     },
-
 
     async toggleTwoFactor() {
 
@@ -1494,7 +1368,6 @@ window.Page.system = {
             twoFactorStatus.textContent = data.success ? "✓ Two-step login is off." : data.message;
             this.loadTwoFactor();
             return;
-
         }
 
         const password = await this.askPassword({
@@ -1516,7 +1389,6 @@ window.Page.system = {
 
         // Until a code from the app works (or the user cancels).
         for (;;) {
-
             const body = document.createElement("div");
 
             // The router's own SVG (segno), never page input.
@@ -1568,11 +1440,8 @@ window.Page.system = {
             }
 
             problem = data.message;
-
         }
-
     },
-
 
     async newRecoveryCodes() {
 
@@ -1593,9 +1462,7 @@ window.Page.system = {
 
         await this.showRecoveryCodes(data.recovery_codes, "New recovery codes");
         this.loadTwoFactor();
-
     },
-
 
     // SSH ---------------------------------------------------------------
 
@@ -1606,9 +1473,7 @@ window.Page.system = {
         } catch {
             sshState.textContent = "unknown";
         }
-
     },
-
 
     renderSsh(status) {
 
@@ -1665,11 +1530,8 @@ window.Page.system = {
             text.append(name, print);
             item.append(text, remove);
             sshKeys.appendChild(item);
-
         });
-
     },
-
 
     /** One SSH change with the password; shows the new state. */
     async sshChange(action, dialog, extra = {}) {
@@ -1687,9 +1549,7 @@ window.Page.system = {
         sshStatus.textContent = data.success ? `✓ ${data.message}` : data.message;
 
         if (data.status) this.renderSsh(data.status);
-
     },
-
 
     async addSshKey() {
 
@@ -1728,9 +1588,7 @@ window.Page.system = {
         sshStatus.textContent = data.success ? `✓ ${data.message}` : data.message;
 
         if (data.status) this.renderSsh(data.status);
-
     },
-
 
     toggleSsh() {
 
@@ -1746,9 +1604,7 @@ window.Page.system = {
             subtitle: "SSH runs now and after every reboot.",
             confirmText: "Turn on"
         });
-
     },
-
 
     togglePasswordLogin() {
 
@@ -1764,9 +1620,7 @@ window.Page.system = {
             subtitle: "SSH accepts the account password again, in addition to keys.",
             confirmText: "Turn on"
         });
-
     },
-
 
     // Signed-in devices ---------------------------------------------------
 
@@ -1780,9 +1634,7 @@ window.Page.system = {
 
         devicesCount.textContent = this.devices.length;
         devicesSignOutOthers.disabled = this.devices.length < 2;
-
     },
-
 
     ago(seconds) {
 
@@ -1792,9 +1644,7 @@ window.Page.system = {
         if (minutes < 60) return `${minutes} min ago`;
 
         return `${Math.round(minutes / 60)} h ago`;
-
     },
-
 
     async showDevices() {
 
@@ -1817,7 +1667,6 @@ window.Page.system = {
             item.appendChild(text);
 
             if (!device.current) {
-
                 const button = document.createElement("button");
                 button.className = "secondary-btn";
                 button.textContent = "Sign out";
@@ -1834,7 +1683,6 @@ window.Page.system = {
             }
 
             list.appendChild(item);
-
         });
 
         await ChardsoftModal.notice({
@@ -1843,9 +1691,7 @@ window.Page.system = {
             body: list,
             confirmText: "Close"
         });
-
     },
-
 
     async signOutOthers() {
 
@@ -1862,9 +1708,7 @@ window.Page.system = {
         devicesStatus.textContent = data.success ? `✓ ${data.message}` : data.message;
 
         this.loadDevices();
-
     },
-
 
     init() {
 
@@ -1902,11 +1746,9 @@ window.Page.system = {
         backupRestore.onclick = () => this.restoreBackup();
         backupCancel.onclick = () => this.cancelRestore();
 
-
         saveHostname.onclick = () => {
             this.save();
         };
-
 
         // Enter in the router's own password fields: on to the next one,
         // then change the password (like the login page).
@@ -1922,11 +1764,9 @@ window.Page.system = {
             });
         });
 
-
         saveSecurity.onclick = () => {
             this.saveSecurity();
         };
-
 
         pingEnabledInput.addEventListener(
             "change",
@@ -1935,11 +1775,9 @@ window.Page.system = {
             }
         );
 
-
         savePing.onclick = () => {
             this.savePing();
         };
-
 
         changePassword.onclick = () => {
             this.changePassword();
@@ -1953,14 +1791,10 @@ window.Page.system = {
         shellToggle.onclick = () => this.toggleShell();
 
         this.loadShell();
-
     },
-
 
     destroy() {
 
         clearInterval(this.updateTimer);
-
     }
-
 };

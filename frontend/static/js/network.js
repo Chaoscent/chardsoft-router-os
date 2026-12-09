@@ -56,7 +56,6 @@ window.Page.network = {
         }
 
         return res;
-
     },
 
     /** POST helper. Throws an Error carrying the server message on failure. */
@@ -81,7 +80,6 @@ window.Page.network = {
             throw new Error(data.message || fallbackMessage);
 
         return data;
-
     },
 
     // ------------------------------------------------------------
@@ -103,9 +101,7 @@ window.Page.network = {
             const n = Number(part);
 
             return n >= 0 && n <= 255;
-
         });
-
     },
 
     isSubnetMask(value) {
@@ -119,7 +115,6 @@ window.Page.network = {
             .join("");
 
         return /^1*0*$/.test(bits);
-
     },
 
     setFieldState(input, valid, message = "") {
@@ -138,7 +133,6 @@ window.Page.network = {
         }
 
         error.textContent = valid ? "" : message;
-
     },
 
     validateCard(name) {
@@ -150,27 +144,22 @@ window.Page.network = {
 
         // WWAN is read-only and DHCP needs no editable values.
         if (this.isWWAN(name) || card.mode.value === "DHCP Client") {
-
             this.FIELDS.forEach(({ key }) => this.setFieldState(card[key], true));
 
             return true;
-
         }
 
         let allValid = true;
 
         for (const { key, error, validate } of this.FIELDS) {
-
             const ok = validate(card[key].value);
 
             this.setFieldState(card[key], ok, error);
 
             allValid = allValid && ok;
-
         }
 
         return allValid;
-
     },
 
     // ------------------------------------------------------------
@@ -185,7 +174,6 @@ window.Page.network = {
 
         if (trigger)
             trigger.setAttribute("aria-expanded", "false");
-
     },
 
     setupCustomSelect(node) {
@@ -210,9 +198,7 @@ window.Page.network = {
 
                 option.classList.toggle("selected", selected);
                 option.setAttribute("aria-selected", selected ? "true" : "false");
-
             });
-
         };
 
         trigger.addEventListener("click", event => {
@@ -238,7 +224,6 @@ window.Page.network = {
                 wrapper.classList.add("open");
                 trigger.setAttribute("aria-expanded", "true");
             }
-
         });
 
         options.forEach(option => {
@@ -258,15 +243,12 @@ window.Page.network = {
                 nativeSelect.dispatchEvent(new Event("change", { bubbles: true }));
 
                 this.closeSelect(wrapper);
-
             });
-
         });
 
         nativeSelect.addEventListener("change", updateVisual);
 
         updateVisual();
-
     },
 
     // ------------------------------------------------------------
@@ -276,7 +258,6 @@ window.Page.network = {
     async updateStatus() {
 
         try {
-
             const res = await this.get("/api/network");
 
             if (!res || !res.ok)
@@ -285,12 +266,10 @@ window.Page.network = {
             const data = await res.json();
 
             for (const [id, key] of Object.entries(this.STATUS_MAP)) {
-
                 const element = this.$(id);
 
                 if (element)
                     element.textContent = data[key] ?? "--";
-
             }
 
             if (data.eth0_role && data.eth0_role !== this.eth0Role) {
@@ -298,13 +277,9 @@ window.Page.network = {
                 this.renderRoleToggle();
                 this.updateEth0BridgeState();
             }
-
         } catch (err) {
-
             console.error("Network status update failed:", err);
-
         }
-
     },
 
     // ------------------------------------------------------------
@@ -372,7 +347,6 @@ window.Page.network = {
 
             // Apply only works when there is something valid to apply.
             card.save.disabled = isWWAN || !this.hasChanges(name) || !valid;
-
         };
 
         card.mode.addEventListener("change", updateState);
@@ -391,13 +365,11 @@ window.Page.network = {
 
             this.pendingInterface = name;
             this.openConfirmModal(name);
-
         });
 
         updateState();
 
         return node;
-
     },
 
     async loadInterfaces() {
@@ -409,7 +381,6 @@ window.Page.network = {
             return;
 
         try {
-
             const res = await this.get("/api/network/interfaces");
 
             if (!res)
@@ -426,22 +397,16 @@ window.Page.network = {
             this.original = {};
 
             for (const iface of interfaces) {
-
                 this.original[iface.name] = structuredClone(iface);
 
                 container.appendChild(this.createInterfaceCard(template, iface));
-
             }
 
             // Cards are rebuilt: lock eth0 again while it is a bridge port.
             this.updateEth0BridgeState();
-
         } catch (err) {
-
             console.error("Failed to load network interfaces:", err);
-
         }
-
     },
 
     // ------------------------------------------------------------
@@ -465,7 +430,6 @@ window.Page.network = {
             ["Primary DNS", original.dns, current.dns.value],
             ["Secondary DNS", original.dns2 ?? "", current.dns2.value.trim()]
         ];
-
     },
 
     hasChanges(name) {
@@ -473,7 +437,6 @@ window.Page.network = {
         const rows = this.getChangeRows(name);
 
         return !!rows && rows.some(([, oldValue, newValue]) => oldValue !== newValue);
-
     },
 
     // ------------------------------------------------------------
@@ -509,15 +472,12 @@ window.Page.network = {
         const changes = rows.filter(([, oldValue, newValue]) => oldValue !== newValue);
 
         if (changes.length === 0) {
-
             const message = document.createElement("p");
             message.textContent = "No changes to apply.";
             body.appendChild(message);
-
         }
 
         for (const [label, oldValue, newValue] of changes) {
-
             const row = document.createElement("div");
             row.className = "modal-change";
 
@@ -529,11 +489,9 @@ window.Page.network = {
 
             row.append(labelElement, valueElement);
             body.appendChild(row);
-
         }
 
         modal.classList.remove("hidden");
-
     },
 
     closeConfirmModal() {
@@ -542,7 +500,6 @@ window.Page.network = {
 
         if (modal)
             modal.classList.add("hidden");
-
     },
 
     // ------------------------------------------------------------
@@ -568,7 +525,6 @@ window.Page.network = {
         modalConfirm.textContent = "Applying...";
 
         try {
-
             await this.post(
                 "/api/network/stage",
                 {
@@ -593,22 +549,16 @@ window.Page.network = {
 
             await this.loadInterfaces();
             await this.updateStatus();
-
         } catch (err) {
-
             console.error("Network apply failed:", err);
 
             this.closeConfirmModal();
 
             await ChardsoftModal.notice({ title: "Not applied", subtitle: err.message });
-
         } finally {
-
             modalConfirm.disabled = false;
             modalConfirm.textContent = "Apply";
-
         }
-
     },
 
     // ------------------------------------------------------------
@@ -642,16 +592,13 @@ window.Page.network = {
 
                 if (button.dataset.role !== this.eth0Role)
                     this.openRoleModal(button.dataset.role);
-
             });
-
         });
 
         header.appendChild(wrapper);
 
         // The card is not in the page yet.
         this.renderRoleToggle(wrapper);
-
     },
 
     renderRoleToggle(root = document) {
@@ -662,13 +609,11 @@ window.Page.network = {
 
             button.classList.toggle("active", active);
             button.setAttribute("aria-pressed", String(active));
-
         });
 
         root.querySelectorAll(".role-info").forEach(info => {
             info.textContent = this.ROLE_INFO[this.eth0Role];
         });
-
     },
 
     openRoleModal(role) {
@@ -702,7 +647,6 @@ window.Page.network = {
         body.innerHTML = "";
 
         for (const [label, value] of rows) {
-
             const row = document.createElement("div");
             row.className = "modal-change";
 
@@ -714,11 +658,9 @@ window.Page.network = {
 
             row.append(labelElement, valueElement);
             body.appendChild(row);
-
         }
 
         modal.classList.remove("hidden");
-
     },
 
     async applyRole() {
@@ -730,7 +672,6 @@ window.Page.network = {
         modalConfirm.textContent = "Applying...";
 
         try {
-
             await this.post(
                 "/api/network/eth0-role",
                 { role },
@@ -744,22 +685,16 @@ window.Page.network = {
 
             await this.loadInterfaces();
             await this.updateStatus();
-
         } catch (err) {
-
             console.error("eth0 mode switch failed:", err);
 
             this.closeConfirmModal();
 
             await ChardsoftModal.notice({ title: "Not switched", subtitle: err.message });
-
         } finally {
-
             modalConfirm.disabled = false;
             modalConfirm.textContent = "Apply";
-
         }
-
     },
 
     // ------------------------------------------------------------
@@ -789,7 +724,6 @@ window.Page.network = {
 
         this.renderLan();
         this.updateEth0BridgeState();
-
     },
 
     lanChanged() {
@@ -804,7 +738,6 @@ window.Page.network = {
             || this.$("lanDns2Input").value.trim() !== (s.dns2 || "")
             || this.portsChanged()
         );
-
     },
 
     portsChanged() {
@@ -812,7 +745,6 @@ window.Page.network = {
         const saved = this.lan.settings.ports ?? this.lan.candidates.map(c => c.name);
 
         return [...saved].sort().join() !== [...this.lanPortsDraft].sort().join();
-
     },
 
     /** One checkbox per Ethernet and Wi-Fi interface. */
@@ -847,9 +779,7 @@ window.Page.network = {
 
             label.append(input, name, kind);
             list.appendChild(label);
-
         });
-
     },
 
     renderLan() {
@@ -904,7 +834,6 @@ window.Page.network = {
         this.$("lanBridgeApply").disabled =
             !this.lanChanged()
             || (this.lanBridgeDraft && !(ipOk && subnetOk && dnsOk && dns2Ok && this.lanPortsDraft.length));
-
     },
 
     /** eth0 has no address of its own while it is a bridge port. */
@@ -942,7 +871,6 @@ window.Page.network = {
 
         if (bridged)
             card.save.disabled = true;
-
     },
 
     openLanModal() {
@@ -995,7 +923,6 @@ window.Page.network = {
         body.innerHTML = "";
 
         for (const [label, value] of rows) {
-
             const row = document.createElement("div");
             row.className = "modal-change";
 
@@ -1007,20 +934,16 @@ window.Page.network = {
 
             row.append(labelElement, valueElement);
             body.appendChild(row);
-
         }
 
         if (lan.bridge && eth0Joins && !wasOn) {
-
             const warning = document.createElement("p");
             warning.className = "modal-note";
             warning.textContent = "If eth0 is connected to another router, switch eth0 to WAN first, otherwise this connection drops.";
             body.appendChild(warning);
-
         }
 
         modal.classList.remove("hidden");
-
     },
 
     async applyLan() {
@@ -1032,7 +955,6 @@ window.Page.network = {
         modalConfirm.textContent = "Applying...";
 
         try {
-
             await this.post("/api/network/lan", lan, "Failed to apply the LAN settings.");
 
             this.pendingLan = null;
@@ -1042,22 +964,16 @@ window.Page.network = {
             await this.loadInterfaces();
             await this.loadLan();
             await this.updateStatus();
-
         } catch (err) {
-
             console.error("LAN bridge apply failed:", err);
 
             this.closeConfirmModal();
 
             await ChardsoftModal.notice({ title: "Not applied", subtitle: err.message });
-
         } finally {
-
             modalConfirm.disabled = false;
             modalConfirm.textContent = "Apply";
-
         }
-
     },
 
     initLan() {
@@ -1080,7 +996,6 @@ window.Page.network = {
         });
 
         this.loadLan();
-
     },
 
     // ------------------------------------------------------------
@@ -1129,11 +1044,9 @@ window.Page.network = {
                     if (!wrapper.contains(event.target))
                         this.closeSelect(wrapper);
                 });
-
         };
 
         document.addEventListener("click", this.outsideClickHandler);
-
     },
 
     destroy() {
@@ -1147,7 +1060,5 @@ window.Page.network = {
             document.removeEventListener("click", this.outsideClickHandler);
             this.outsideClickHandler = null;
         }
-
     }
-
 };

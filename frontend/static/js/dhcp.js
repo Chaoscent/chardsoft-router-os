@@ -8,16 +8,13 @@ window.Page.dhcp = {
     // The interface whose DHCP the form shows, e.g. "eth0".
     selected: null,
 
-
     // Lease hostnames come from client devices; never trust them as HTML.
     escape(value) {
 
         const div = document.createElement("div");
         div.textContent = value ?? "";
         return div.innerHTML;
-
     },
-
 
     // ------------------------------------------------------------
     // Custom Dropdowns (see select.js)
@@ -30,9 +27,7 @@ window.Page.dhcp = {
         this.selects.forEach(id => {
             ChardsoftSelect.refresh(document.getElementById(id));
         });
-
     },
-
 
     async request(url, options = {}) {
 
@@ -48,26 +43,18 @@ window.Page.dhcp = {
         } catch {
             return { ok: false, data: { message: "Unexpected server response." } };
         }
-
     },
-
 
     post(url, body, method = "POST") {
 
         return this.request(url, {
-
             method: method,
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: body ? JSON.stringify(body) : undefined
-
         });
-
     },
-
 
     async load() {
 
@@ -95,9 +82,7 @@ window.Page.dhcp = {
         this.renderReservations();
 
         await this.loadLeases();
-
     },
-
 
     renderStatus() {
 
@@ -116,9 +101,7 @@ window.Page.dhcp = {
         }
 
         this.updateRouterIP();
-
     },
-
 
     renderSettings() {
 
@@ -137,7 +120,6 @@ window.Page.dhcp = {
                 (scope.enabled ? `on (${scope.range_start} - ${scope.range_end.split(".").pop()})` : "off") +
                 (interfaces.some(i => i.name === scope.interface) ? "" : " (not here now)");
             dhcpInterfaceInput.appendChild(option);
-
         });
 
         if (!settings) {
@@ -161,9 +143,7 @@ window.Page.dhcp = {
         this.refreshSelects();
 
         this.updateRouterIP();
-
     },
-
 
     updateRouterIP() {
 
@@ -172,9 +152,7 @@ window.Page.dhcp = {
         );
 
         dhcpRouterIP.textContent = iface?.ip || "No IPv4";
-
     },
-
 
     renderReservations() {
 
@@ -183,7 +161,6 @@ window.Page.dhcp = {
         dhcpReservationTable.innerHTML = "";
 
         if (!reservations.length) {
-
             dhcpReservationTable.innerHTML = `
                 <tr class="empty-row">
                     <td colspan="4">No static leases.</td>
@@ -210,11 +187,8 @@ window.Page.dhcp = {
                 () => this.removeReservation(r.mac);
 
             dhcpReservationTable.appendChild(row);
-
         });
-
     },
-
 
     async loadLeases() {
 
@@ -229,7 +203,6 @@ window.Page.dhcp = {
         dhcpLeaseTable.innerHTML = "";
 
         if (!leases.length) {
-
             dhcpLeaseTable.innerHTML = `
                 <tr class="empty-row">
                     <td colspan="5">No active leases.</td>
@@ -268,11 +241,8 @@ window.Page.dhcp = {
             }
 
             dhcpLeaseTable.appendChild(row);
-
         });
-
     },
-
 
     /** Unix time -> "5 Oct, 21:14" (with the year when it differs). */
     formatTimestamp(epoch, empty = "—") {
@@ -291,9 +261,7 @@ window.Page.dhcp = {
         const clock = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
         return `${day}, ${clock}`;
-
     },
-
 
     formatExpiry(seconds) {
 
@@ -307,37 +275,24 @@ window.Page.dhcp = {
         if (d) return `in ${d}d ${h}h`;
         if (h) return `in ${h}h ${m}m`;
         return `in ${m}m`;
-
     },
-
 
     collectSettings() {
 
         return {
-
             enabled: dhcpEnabledInput.value === "true",
-
             interface: dhcpInterfaceInput.value,
-
             lease_time: dhcpLeaseTimeInput.value,
-
             range_start: dhcpRangeStartInput.value.trim(),
-
             range_end: dhcpRangeEndInput.value.trim(),
-
             gateway: dhcpGatewayInput.value.trim(),
-
             dns: [
                 dhcpDns1Input.value.trim(),
                 dhcpDns2Input.value.trim()
             ].filter(Boolean),
-
             domain: dhcpDomainInput.value.trim()
-
         };
-
     },
-
 
     // Shared handling for every endpoint that saves and applies.
     handleSave(res, statusEl, successText) {
@@ -350,7 +305,6 @@ window.Page.dhcp = {
 
             // Reload: the interface list shows every interface's state.
             this.load();
-
         }
 
         if (data.success) {
@@ -362,9 +316,7 @@ window.Page.dhcp = {
 
         // Saved but not applied (e.g. dnsmasq missing) still keeps the form.
         return data.saved === true;
-
     },
-
 
     async save() {
 
@@ -383,9 +335,7 @@ window.Page.dhcp = {
         if (!dhcpConfigPreview.classList.contains("hidden")) {
             this.preview();
         }
-
     },
-
 
     async preview() {
 
@@ -404,9 +354,7 @@ window.Page.dhcp = {
 
         dhcpConfigPreview.textContent = res.data.config;
         dhcpConfigPreview.classList.remove("hidden");
-
     },
-
 
     async addReservation(reservation) {
 
@@ -428,9 +376,7 @@ window.Page.dhcp = {
             reserveIpInput.value = "";
             reserveHostnameInput.value = "";
         }
-
     },
-
 
     reserveLease(lease) {
 
@@ -439,9 +385,7 @@ window.Page.dhcp = {
             ip: lease.ip,
             hostname: lease.hostname
         });
-
     },
-
 
     async removeReservation(mac) {
 
@@ -454,9 +398,7 @@ window.Page.dhcp = {
         );
 
         this.handleSave(res, reservationStatus, "Static lease removed");
-
     },
-
 
     init() {
 
@@ -485,19 +427,14 @@ window.Page.dhcp = {
                 ip: reserveIpInput.value.trim(),
                 hostname: reserveHostnameInput.value.trim()
             });
-
         };
 
         this.timer = Poll.every(10000, () => this.loadLeases());
-
     },
-
 
     destroy() {
 
         Poll.stop(this.timer);
         this.timer = null;
-
     }
-
 };

@@ -47,7 +47,6 @@ window.ChardsoftModal = {
 
                 if (next) next.focus();
                 else if (!modalConfirm.disabled) finish(true);
-
             };
 
             modalConfirm.onclick = e => { e.preventDefault(); finish(true); };
@@ -61,11 +60,8 @@ window.ChardsoftModal = {
 
             // Ready to type the password.
             modalBody.querySelector('input[type="password"]')?.focus();
-
         });
-
     },
-
 
     async notice({ title, subtitle, body, confirmText = "OK" }) {
 
@@ -76,14 +72,10 @@ window.ChardsoftModal = {
         await done;
 
         modalCancel.classList.remove("hidden");
-
     },
-
 
     close() {
 
         confirmModal.classList.add("hidden");
-
     }
-
 };

@@ -17,19 +17,16 @@ window.ChardsoftApply = {
 
     SEEN_KEY: "chardsoft-last-revert-seen",
 
-
     async check() {
 
         let data;
 
         try {
-
             const res = await this.rawFetch("/api/config/pending");
 
             if (!res.ok) return;
 
             data = await res.json();
-
         } catch {
             // Router unreachable: keep counting down locally.
             return;
@@ -40,25 +37,19 @@ window.ChardsoftApply = {
         this.pending = data.pending;
 
         if (this.pending) {
-
             this.deadline = Date.now() + this.pending.remaining * 1000;
             this.showPending();
-
         } else {
-
             this.hidePending();
 
             if (wasPending) {
                 // Reverted on the router (timeout) while we waited.
                 this.reloadPage();
             }
-
         }
 
         this.showRevertNotice(data.last_revert);
-
     },
-
 
     showPending() {
 
@@ -84,9 +75,7 @@ window.ChardsoftApply = {
         if (!this.pollTimer) {
             this.pollTimer = Poll.every(3000, () => this.check());
         }
-
     },
-
 
     hidePending() {
 
@@ -97,9 +86,7 @@ window.ChardsoftApply = {
 
         this.tickTimer = null;
         this.pollTimer = null;
-
     },
-
 
     tick() {
 
@@ -110,9 +97,7 @@ window.ChardsoftApply = {
 
         applyBannerCountdown.textContent =
             `Keep them, or they are reverted in ${m}:${s}.`;
-
     },
-
 
     // Tell the user once when the router reverted changes by itself.
     showRevertNotice(revert) {
@@ -134,9 +119,7 @@ window.ChardsoftApply = {
 
         applyNotice.dataset.time = revert.time;
         applyNotice.classList.remove("hidden");
-
     },
-
 
     dismissNotice() {
 
@@ -145,9 +128,7 @@ window.ChardsoftApply = {
         } catch {}
 
         applyNotice.classList.add("hidden");
-
     },
-
 
     async resolve(action) {
 
@@ -170,12 +151,9 @@ window.ChardsoftApply = {
             const data = await res.json();
 
             applyNoticeText.textContent = data.message;
-
         } catch {
-
             applyNoticeText.textContent =
                 "The router did not answer. Unconfirmed changes revert automatically.";
-
         }
 
         this.busy = false;
@@ -193,9 +171,7 @@ window.ChardsoftApply = {
         if (action === "revert") {
             this.reloadPage();
         }
-
     },
-
 
     // Pages show the restored settings after a revert.
     reloadPage() {
@@ -203,9 +179,7 @@ window.ChardsoftApply = {
         if (typeof loadPage === "function" && typeof getRoute === "function") {
             loadPage(getRoute());
         }
-
     },
-
 
     init() {
 
@@ -231,7 +205,6 @@ window.ChardsoftApply = {
             }
 
             return response;
-
         };
 
         applyKeep.onclick = () => this.resolve("confirm");
@@ -239,10 +212,7 @@ window.ChardsoftApply = {
         applyNoticeClose.onclick = () => this.dismissNotice();
 
         this.check();
-
     }
-
 };
-
 
 document.addEventListener("DOMContentLoaded", () => ChardsoftApply.init());

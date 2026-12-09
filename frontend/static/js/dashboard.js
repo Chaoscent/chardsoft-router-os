@@ -73,7 +73,6 @@ window.Page.dashboard = {
         12: "Full width"
     },
 
-
     // ------------------------------------------------------------
     // Layout
     // ------------------------------------------------------------
@@ -81,7 +80,6 @@ window.Page.dashboard = {
     async loadLayout() {
 
         try {
-
             const res = await fetch("/api/dashboard/layout");
 
             if (res.status === 401) {
@@ -93,15 +91,10 @@ window.Page.dashboard = {
 
             this.layout = data.layout;
             this.defaultLayout = data.default;
-
         } catch {
-
             this.layout = [];
-
         }
-
     },
-
 
     /** Saves a layout; true when the router accepted it. */
     async saveLayout(layout) {
@@ -123,15 +116,10 @@ window.Page.dashboard = {
             this.layout = data.layout;
 
             return true;
-
         } catch {
-
             return "The router did not answer. Try again.";
-
         }
-
     },
-
 
     /** Saves a change made on the dashboard itself (not the editor). */
     async changeLayout(layout) {
@@ -147,16 +135,12 @@ window.Page.dashboard = {
         this.update();
 
         return true;
-
     },
-
 
     newId() {
 
         return `traffic-${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
-
     },
-
 
     // ------------------------------------------------------------
     // Widgets on the page
@@ -193,7 +177,6 @@ window.Page.dashboard = {
             if (this.editing) this.addEditChrome(item);
 
             this.shown.push(item);
-
         }
 
         // Empty until the first answer, filled every second.
@@ -207,31 +190,24 @@ window.Page.dashboard = {
         this.updateStatus();
         this.updateUsage();
         this.updateGnss();
-
     },
-
 
     async updateGnss() {
 
         if (!dashboardGrid.querySelector(".dashboard-gnss")) return;
 
         try {
-
             const res = await fetch("/api/gnss");
 
             if (res.ok) {
                 this.lastGnss = await res.json();
                 if (this.run) this.renderGnss(this.lastGnss);
             }
-
         } catch {
 
             // The next round tries again.
-
         }
-
     },
-
 
     renderGnss(data) {
 
@@ -265,9 +241,7 @@ window.Page.dashboard = {
         if (data.in_view) parts.push(`${data.heard} of ${data.in_view} satellites heard`);
 
         widget.querySelector(".gnss-detail").textContent = parts.join(" · ");
-
     },
-
 
     /** RAM as a percentage or as used of total, as the widget says. */
     setUpSystem(item) {
@@ -277,9 +251,7 @@ window.Page.dashboard = {
 
         ram.dataset.field = used ? "ram_used" : "ram";
         ram.title = used ? "Used / total, excluding page cache" : "";
-
     },
-
 
     setUpGraph(item) {
 
@@ -311,7 +283,6 @@ window.Page.dashboard = {
                 w.id === widget.id ? { ...w, interface: item.select.value } : w);
 
             this.changeLayout(layout);
-
         };
 
         element.querySelector(".widget-remove").onclick = () => {
@@ -322,11 +293,8 @@ window.Page.dashboard = {
             }
 
             this.changeLayout(this.layout.filter(w => w.id !== widget.id));
-
         };
-
     },
-
 
     /** Interface choices for a graph: the WAN first, then the rest. */
     interfaceOptions(current = "") {
@@ -347,9 +315,7 @@ window.Page.dashboard = {
         }
 
         return options;
-
     },
-
 
     fillSelect(select, options, value) {
 
@@ -363,9 +329,7 @@ window.Page.dashboard = {
         select.value = value;
 
         ChardsoftSelect.refresh(select);
-
     },
-
 
     async update() {
 
@@ -378,7 +342,6 @@ window.Page.dashboard = {
         let data;
 
         try {
-
             const res = await fetch(`/api/dashboard?graphs=${query}`);
 
             if (res.status === 401) {
@@ -387,11 +350,8 @@ window.Page.dashboard = {
             }
 
             data = await res.json();
-
         } catch {
-
             return;
-
         }
 
         // The page was left while the request ran.
@@ -429,13 +389,10 @@ window.Page.dashboard = {
 
             item.graph.history = data.histories?.[item.widget.interface] || [];
             item.graph.draw();
-
         });
 
         this.renderInterfaces();
-
     },
-
 
     /** The table of every interface; a row opens its graph. */
     renderInterfaces() {
@@ -489,9 +446,7 @@ window.Page.dashboard = {
         }
 
         body.replaceChildren(...rows);
-
     },
-
 
     /** Scrolls to an interface's graph, or adds one after the others. */
     async openGraph(row) {
@@ -517,9 +472,7 @@ window.Page.dashboard = {
             const added = this.shown.find(item => item.widget.id === widget.id);
             if (added) this.highlight(added.element);
         }
-
     },
-
 
     highlight(element) {
 
@@ -528,9 +481,7 @@ window.Page.dashboard = {
         element.classList.remove("widget-flash");
         void element.offsetWidth;
         element.classList.add("widget-flash");
-
     },
-
 
     // ------------------------------------------------------------
     // Internet check
@@ -539,16 +490,12 @@ window.Page.dashboard = {
     setUpStatus(item) {
 
         item.element.querySelector(".status-recheck").onclick = () => this.updateStatus(true);
-
     },
-
 
     statusWidget() {
 
         return dashboardGrid.querySelector(".dashboard-status");
-
     },
-
 
     async updateStatus(byHand = false) {
 
@@ -566,7 +513,6 @@ window.Page.dashboard = {
         }
 
         try {
-
             const res = await fetch("/api/internet/check");
 
             if (res.status === 401) {
@@ -578,20 +524,14 @@ window.Page.dashboard = {
                 this.lastStatus = await res.json();
                 if (this.run) this.renderStatus(this.lastStatus);
             }
-
         } catch {
 
             // The next round tries again.
-
         } finally {
-
             this.statusRunning = false;
             button.disabled = false;
-
         }
-
     },
-
 
     renderStatus(data) {
 
@@ -621,22 +561,18 @@ window.Page.dashboard = {
         actionBox.classList.toggle("hidden", !action);
 
         if (action?.kind === "link") {
-
             const a = document.createElement("a");
             a.className = "secondary-btn";
             a.href = action.href;
             a.textContent = action.label;
             actionBox.appendChild(a);
-
         } else if (action?.kind === "fix") {
-
             const button = document.createElement("button");
             button.type = "button";
             button.className = "save-btn";
             button.textContent = action.label;
             button.onclick = () => this.runFix(action, button, widget.querySelector(".status-result"));
             actionBox.appendChild(button);
-
         }
 
         // Opens by itself when a problem shows up, never closes a list
@@ -673,11 +609,8 @@ window.Page.dashboard = {
             li.setAttribute("aria-label", `${step.label}: ${step.ok === false ? "problem" : "OK"}. ${step.detail}`);
 
             return li;
-
         }));
-
     },
-
 
     /** Runs a fix; its outcome goes into `result` (a status line). */
     async runFix(action, button, result) {
@@ -714,11 +647,8 @@ window.Page.dashboard = {
             const data = await res.json().catch(() => ({ message: "Unexpected server response." }));
 
             result.textContent = data.success ? `✓ ${data.message}` : data.message;
-
         } catch {
-
             result.textContent = "The router did not answer. Try again.";
-
         }
 
         button.disabled = false;
@@ -730,9 +660,7 @@ window.Page.dashboard = {
         if (action.fix === "restart_modem" || action.fix === "mobile_on") {
             setTimeout(() => this.run && this.updateStatus(), 45000);
         }
-
     },
-
 
     // ------------------------------------------------------------
     // Mobile data used
@@ -746,38 +674,29 @@ window.Page.dashboard = {
         if (bytes >= 1e3) return `${Math.round(bytes / 1e3)} kB`;
 
         return `${bytes} B`;
-
     },
-
 
     formatDate(iso) {
 
         return new Date(`${iso}T00:00:00`).toLocaleDateString([], { day: "numeric", month: "short" });
-
     },
-
 
     async updateUsage() {
 
         if (!dashboardGrid.querySelector(".dashboard-usage")) return;
 
         try {
-
             const res = await fetch("/api/data-usage");
 
             if (res.ok) {
                 this.lastUsage = await res.json();
                 if (this.run) this.renderUsage(this.lastUsage);
             }
-
         } catch {
 
             // The next round tries again.
-
         }
-
     },
-
 
     renderUsage(data) {
 
@@ -829,9 +748,7 @@ window.Page.dashboard = {
 
         widget.querySelector(".usage-resume").onclick = event =>
             this.runFix({ fix: "resume" }, event.currentTarget, widget.querySelector(".usage-result"));
-
     },
-
 
     /** The devices that used the most, and the router's own share. */
     renderUsageDevices(list, data) {
@@ -869,7 +786,6 @@ window.Page.dashboard = {
             }
 
             return item;
-
         };
 
         const rows = by.devices.map(d => row(d.name, d.bytes, "#/clients"));
@@ -887,9 +803,7 @@ window.Page.dashboard = {
 
         list.replaceChildren(...rows);
         list.classList.remove("hidden");
-
     },
-
 
     // ------------------------------------------------------------
     // Edit mode: the layout changes on the dashboard itself
@@ -908,27 +822,21 @@ window.Page.dashboard = {
         }
 
         return draft;
-
     },
-
 
     widgetName(widget) {
 
         if (widget.type !== "traffic") return this.NAMES[widget.type];
 
         return `Traffic: ${widget.interface || `WAN${this.wanInterface ? ` (${this.wanInterface})` : ""}`}`;
-
     },
-
 
     allowedWidths(widget) {
 
         const widths = this.WIDTHS[widget.type];
 
         return widths.includes(widget.width) ? widths : [...widths, widget.width].sort((a, b) => a - b);
-
     },
-
 
     startEditing() {
 
@@ -938,9 +846,7 @@ window.Page.dashboard = {
         this.renderEditing();
 
         doneEditBtn.focus();
-
     },
-
 
     /** The page in or out of edit mode, the widgets from the working copy. */
     renderEditing() {
@@ -955,9 +861,7 @@ window.Page.dashboard = {
 
         this.render();
         this.update();
-
     },
-
 
     renderTray() {
 
@@ -974,7 +878,6 @@ window.Page.dashboard = {
             button.onclick = () => this.showWidget(widget);
 
             return button;
-
         }));
 
         // Widths follow the pointer only where the 12 columns are shown.
@@ -983,9 +886,7 @@ window.Page.dashboard = {
               + "Keyboard: arrow keys on the handle or edge."
             : "Drag the handle to move a widget (or use the arrow keys). "
               + "Widgets are stacked on narrow screens; set widths in the list view or on a wider screen.";
-
     },
-
 
     async finishEditing() {
 
@@ -1008,9 +909,7 @@ window.Page.dashboard = {
         }
 
         this.stopEditing();
-
     },
-
 
     stopEditing() {
 
@@ -1022,9 +921,7 @@ window.Page.dashboard = {
         this.renderEditing();
 
         editDashboardBtn.focus();
-
     },
-
 
     resetDraft() {
 
@@ -1033,9 +930,7 @@ window.Page.dashboard = {
         this.renderEditing();
 
         this.announce("The default layout. Done saves it.");
-
     },
-
 
     showWidget(widget) {
 
@@ -1052,9 +947,7 @@ window.Page.dashboard = {
         }
 
         this.announce(`${this.widgetName(widget)} is shown at the end.`);
-
     },
-
 
     hideWidget(widget) {
 
@@ -1066,9 +959,7 @@ window.Page.dashboard = {
         this.renderEditing();
 
         this.announce(`${this.widgetName(widget)} ${widget.type === "traffic" ? "removed" : "hidden"}.`);
-
     },
-
 
     /** Handle, name, width and hide button on a widget, and its right edge. */
     addEditChrome(item) {
@@ -1096,7 +987,6 @@ window.Page.dashboard = {
 
         // The System widget: RAM in % or in GB, one click to switch.
         if (widget.type === "system") {
-
             const option = chrome.querySelector(".widget-edit-option");
             const current = widget.ram === "used" ? "used" : "percent";
 
@@ -1107,7 +997,6 @@ window.Page.dashboard = {
                 widget.ram = current === "used" ? "percent" : "used";
                 this.renderEditing();
             };
-
         }
 
         item.grip.addEventListener("pointerdown", event => this.startDrag(event, item));
@@ -1124,9 +1013,7 @@ window.Page.dashboard = {
         element.append(chrome);
 
         this.showWidth(item);
-
     },
-
 
     showWidth(item) {
 
@@ -1139,18 +1026,14 @@ window.Page.dashboard = {
         item.resize.setAttribute("aria-valuemax", String(widths[widths.length - 1]));
         item.resize.setAttribute("aria-valuenow", String(item.widget.width));
         item.resize.setAttribute("aria-valuetext", label);
-
     },
-
 
     announce(text) {
 
         // Cleared first, so the same text is read again.
         dashboardAnnounce.textContent = "";
         requestAnimationFrame(() => { dashboardAnnounce.textContent = text; });
-
     },
-
 
     announceMove(item) {
 
@@ -1158,16 +1041,12 @@ window.Page.dashboard = {
         const place = elements.indexOf(item.element) + 1;
 
         this.announce(`${this.widgetName(item.widget)}: place ${place} of ${elements.length}.`);
-
     },
-
 
     widgetElements() {
 
         return [...dashboardGrid.children].filter(el => el.dataset.widget);
-
     },
-
 
     /** The working copy in the order on the page (hidden widgets after). */
     syncDraftOrder() {
@@ -1176,9 +1055,7 @@ window.Page.dashboard = {
         const shown = this.widgetElements().map(el => byId.get(el.dataset.widget)).filter(Boolean);
 
         this.draft = [...shown, ...this.draft.filter(w => !shown.includes(w))];
-
     },
-
 
     /** Runs a change of the grid and slides the widgets to their new places. */
     reflow(change) {
@@ -1191,7 +1068,6 @@ window.Page.dashboard = {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         for (const el of elements) {
-
             const a = before.get(el);
             const b = el.getBoundingClientRect();
             const dx = a.left - b.left;
@@ -1203,11 +1079,8 @@ window.Page.dashboard = {
                     { duration: 160, easing: "ease-out" }
                 );
             }
-
         }
-
     },
-
 
     // Moving: the widget's place stays open (dashed) and follows the
     // pointer through the grid; a copy of it follows the pointer.
@@ -1267,9 +1140,7 @@ window.Page.dashboard = {
         }
 
         drag.frame = requestAnimationFrame(() => this.autoScroll());
-
     },
-
 
     dragMoved() {
 
@@ -1295,7 +1166,6 @@ window.Page.dashboard = {
             document.body.appendChild(ghost);
 
             drag.item.element.classList.add("is-dragging");
-
         }
 
         drag.ghost.style.left = `${drag.x - drag.offsetX}px`;
@@ -1345,9 +1215,7 @@ window.Page.dashboard = {
         const forward = elements.indexOf(target) > elements.indexOf(element);
 
         this.reflow(() => dashboardGrid.insertBefore(element, forward ? target.nextSibling : target));
-
     },
-
 
     /** Near the top or bottom edge the page scrolls while dragging. */
     autoScroll() {
@@ -1381,9 +1249,7 @@ window.Page.dashboard = {
         }
 
         drag.frame = requestAnimationFrame(() => this.autoScroll());
-
     },
-
 
     endDrag(cancel) {
 
@@ -1418,9 +1284,7 @@ window.Page.dashboard = {
         this.syncDraftOrder();
 
         if (!cancel) this.announceMove(item);
-
     },
-
 
     moveByKey(event, item) {
 
@@ -1444,9 +1308,7 @@ window.Page.dashboard = {
         element.scrollIntoView({ block: "nearest" });
 
         this.announceMove(item);
-
     },
-
 
     // Width: the right edge follows the pointer and snaps to the widths
     // the widget has (quarter, third, half, ...).
@@ -1455,9 +1317,7 @@ window.Page.dashboard = {
 
         // Below this the grid stacks (style.css), so widths do not show.
         return matchMedia("(min-width: 1101px)").matches;
-
     },
-
 
     startResize(event, item) {
 
@@ -1483,7 +1343,6 @@ window.Page.dashboard = {
             const widths = this.allowedWidths(item.widget);
 
             this.setWidth(item, widths.reduce((a, b) => Math.abs(b - span) < Math.abs(a - span) ? b : a));
-
         };
 
         // pointerup and then lostpointercapture: ends once.
@@ -1503,16 +1362,13 @@ window.Page.dashboard = {
             item.element.classList.remove("is-resizing");
 
             this.announce(`${this.widgetName(item.widget)}: ${this.WIDTH_LABELS[item.widget.width]}.`);
-
         };
 
         handle.addEventListener("pointermove", move);
         handle.addEventListener("pointerup", end);
         handle.addEventListener("pointercancel", end);
         handle.addEventListener("lostpointercapture", end);
-
     },
-
 
     resizeByKey(event, item) {
 
@@ -1536,9 +1392,7 @@ window.Page.dashboard = {
         item.resize.focus();
 
         this.announce(`${this.widgetName(item.widget)}: ${this.WIDTH_LABELS[item.widget.width]}.`);
-
     },
-
 
     setWidth(item, width) {
 
@@ -1550,9 +1404,7 @@ window.Page.dashboard = {
         });
 
         this.showWidth(item);
-
     },
-
 
     // ------------------------------------------------------------
     // List view: the same working copy as rows (keyboard, phones)
@@ -1571,16 +1423,12 @@ window.Page.dashboard = {
         layoutModal.classList.remove("hidden");
 
         saveLayoutBtn.focus();
-
     },
-
 
     isListOpen() {
 
         return !layoutModal.classList.contains("hidden");
-
     },
-
 
     /** Cancel: the working copy as it was before the list view. */
     closeEditor() {
@@ -1594,9 +1442,7 @@ window.Page.dashboard = {
         if (this.editing) this.renderEditing();
 
         listLayoutBtn.focus();
-
     },
-
 
     renderEditor() {
 
@@ -1618,35 +1464,27 @@ window.Page.dashboard = {
             const interfaceBox = row.querySelector(".layout-interface");
 
             if (widget.type === "traffic") {
-
                 const select = interfaceBox.querySelector("select");
 
                 ChardsoftSelect.enhance(select);
                 this.fillSelect(select, this.interfaceOptions(widget.interface), widget.interface);
 
                 select.onchange = () => { widget.interface = select.value; };
-
             } else {
-
                 interfaceBox.remove();
-
             }
 
             const ramBox = row.querySelector(".layout-ram");
 
             if (widget.type === "system") {
-
                 const select = ramBox.querySelector("select");
 
                 ChardsoftSelect.enhance(select);
                 this.fillSelect(select, this.RAM_MODES, widget.ram === "used" ? "used" : "percent");
 
                 select.onchange = () => { widget.ram = select.value; };
-
             } else {
-
                 ramBox.remove();
-
             }
 
             const width = row.querySelector(".layout-width select");
@@ -1688,11 +1526,8 @@ window.Page.dashboard = {
             }
 
             return row;
-
         }));
-
     },
-
 
     addDraftGraph() {
 
@@ -1726,9 +1561,7 @@ window.Page.dashboard = {
         }
 
         this.announce(`${this.widgetName(widget)} added at the end.`);
-
     },
-
 
     /** Apply: the list's layout on the dashboard (still in edit mode). */
     saveEditor() {
@@ -1746,9 +1579,7 @@ window.Page.dashboard = {
         this.renderEditing();
 
         listLayoutBtn.focus();
-
     },
-
 
     // ------------------------------------------------------------
     // Lifecycle
@@ -1806,7 +1637,6 @@ window.Page.dashboard = {
         this.statusTimer = Poll.every(30000, () => this.updateStatus());
         this.usageTimer = Poll.every(30000, () => this.updateUsage());
         this.gnssTimer = Poll.every(10000, () => this.updateGnss());
-
     },
 
     destroy() {
@@ -1829,9 +1659,7 @@ window.Page.dashboard = {
         this.editing = false;
         this.draft = null;
         this.listSnapshot = null;
-
     },
-
 
     // ------------------------------------------------------------
     // One traffic graph
@@ -1863,13 +1691,11 @@ window.Page.dashboard = {
             // Redraw at the new pixel size when the window changes.
             this.resizeObserver = new ResizeObserver(() => this.draw());
             this.resizeObserver.observe(svg);
-
         }
 
         destroy() {
 
             this.resizeObserver.disconnect();
-
         }
 
         // Chart colors from the design tokens (chardsoft.css), so the
@@ -1887,7 +1713,6 @@ window.Page.dashboard = {
                 axis: token("--color-text-muted"),
                 surface: token("--color-surface")
             };
-
         }
 
         /** A round axis maximum (1, 2, 2.5 or 5 x 10^n) above the data. */
@@ -1901,7 +1726,6 @@ window.Page.dashboard = {
             }
 
             return 10 * power;
-
         }
 
         /** Axis labels: round values without trailing zeros, e.g. "25 Mbps". */
@@ -1914,7 +1738,6 @@ window.Page.dashboard = {
             if (mbps >= 1) return `${trim(mbps)} Mbps`;
 
             return `${trim(mbps * 1000)} kbps`;
-
         }
 
         el(name, attrs = {}, text = null) {
@@ -1928,7 +1751,6 @@ window.Page.dashboard = {
             if (text !== null) node.textContent = text;
 
             return node;
-
         }
 
         /** Pixel geometry shared by drawing and hovering. */
@@ -1954,7 +1776,6 @@ window.Page.dashboard = {
                 x: t => m.left + ((t - start) / span) * plotW,
                 y: v => m.top + plotH - (v / max) * plotH
             };
-
         }
 
         draw() {
@@ -1972,7 +1793,6 @@ window.Page.dashboard = {
             const ticks = 4;
 
             for (let i = 0; i <= ticks; i++) {
-
                 const value = (g.max / ticks) * i;
                 const y = g.y(value);
 
@@ -1985,7 +1805,6 @@ window.Page.dashboard = {
                     x: g.m.left - 10, y: y + 4,
                     "text-anchor": "end", class: "graph-label"
                 }, this.formatAxis(value)));
-
             }
 
             // Time labels: seconds before the latest sample. Narrow
@@ -1993,7 +1812,6 @@ window.Page.dashboard = {
             const marks = g.plotW < 300 ? [60, 30, 0] : [60, 45, 30, 15, 0];
 
             for (const ago of marks) {
-
                 const x = g.x(g.end - ago);
 
                 svg.appendChild(this.el("line", {
@@ -2006,7 +1824,6 @@ window.Page.dashboard = {
                     "text-anchor": ago === 60 ? "start" : ago === 0 ? "end" : "middle",
                     class: "graph-label"
                 }, ago === 0 ? "now" : `-${ago}s`));
-
             }
 
             if (!g.points.length) {
@@ -2025,7 +1842,6 @@ window.Page.dashboard = {
             const base = g.y(0);
 
             for (const key of ["rx", "tx"]) {
-
                 const coords = g.points.map(p => `${g.x(p.t).toFixed(1)},${g.y(p[key]).toFixed(1)}`);
                 const first = g.x(g.points[0].t).toFixed(1);
                 const last = g.x(g.points[g.points.length - 1].t).toFixed(1);
@@ -2044,11 +1860,9 @@ window.Page.dashboard = {
                     "stroke-linejoin": "round",
                     "stroke-linecap": "round"
                 }));
-
             }
 
             this.drawHover(g, colors);
-
         }
 
         drawHover(g, colors) {
@@ -2074,7 +1888,6 @@ window.Page.dashboard = {
                     cx: x, cy: g.y(sample[key]), r: 4.5,
                     fill: colors[key], stroke: colors.surface, "stroke-width": 2
                 }));
-
             }
 
             const ago = Math.round(g.end - sample.t);
@@ -2108,7 +1921,6 @@ window.Page.dashboard = {
 
             tooltip.style.left = `${Math.max(0, left)}px`;
             tooltip.style.top = `${g.m.top + 8}px`;
-
         }
 
         onPointerMove(event) {
@@ -2136,7 +1948,6 @@ window.Page.dashboard = {
                 this.hoverIndex = best;
                 this.draw();
             }
-
         }
 
         onPointerLeave() {
@@ -2145,9 +1956,6 @@ window.Page.dashboard = {
 
             this.hoverIndex = null;
             this.draw();
-
         }
-
     }
-
 };

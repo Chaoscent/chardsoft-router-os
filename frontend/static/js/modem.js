@@ -56,7 +56,6 @@ async update(){
         deactivating:"Disconnecting...",
         deactivated:"Not connected"
     }[d.connection]||(this.mobile?.enabled?"Not connected":"Off");
-
 },
 
 // More than one modem: the chooser (left alone while the admin picks).
@@ -148,7 +147,6 @@ renderDataLink(d){
     modemDataStatus.textContent=sw.running
         ?"Switching... the modem restarts and this page updates automatically."
         :sw.message||"";
-
 },
 
 async switchQmi(){
@@ -167,7 +165,6 @@ async switchQmi(){
     modemDataStatus.textContent=data.message;
 
     await this.update();
-
 },
 
 renderSim(d){
@@ -190,7 +187,6 @@ renderSim(d){
     simPukFields.classList.toggle("hidden",!puk);
     simPinUnlock.classList.toggle("hidden",puk);
     simPukUnblock.classList.toggle("hidden",!puk);
-
 },
 
 renderSimLock(d){
@@ -214,7 +210,6 @@ renderSimLock(d){
     simLockNewField.classList.toggle("hidden",!on);
 
     this.pinEnabled=on;
-
 },
 
 // Sends a PIN/PUK request; asks first when it uses a last attempt.
@@ -233,7 +228,6 @@ async simRequest(url,body,status,buttons){
     status.textContent="Sending...";
 
     try{
-
         let data=await send({});
 
         if(data.confirm){
@@ -250,22 +244,17 @@ async simRequest(url,body,status,buttons){
             }
 
             data=await send({confirm:true});
-
         }
 
         status.textContent=data.success?`✓ ${data.message}`:data.message;
 
         return data;
-
     }finally{
-
         buttons.forEach(b=>b.disabled=false);
 
         await this.loadMobile();
         await this.update();
-
     }
-
 },
 
 async unlock(){
@@ -280,7 +269,6 @@ async unlock(){
     simPinInput.value="";
 
     await this.simRequest("/api/modem/unlock",{pin,remember:simPinRemember.checked},simPinStatus,[simPinUnlock]);
-
 },
 
 async unblock(){
@@ -309,7 +297,6 @@ async unblock(){
     simPukInput.value="";
 
     if(data.success)simPukNewPin.value=simPukRepeat.value="";
-
 },
 
 async togglePinLock(){
@@ -332,14 +319,12 @@ async togglePinLock(){
         });
 
         if(!confirmed)return;
-
     }
 
     simLockPin.value="";
 
     await this.simRequest("/api/modem/pin-lock",
         {enabled:enable,pin,remember:simLockRemember.checked},simLockStatus,[simLockToggle,simLockChange]);
-
 },
 
 async changePin(){
@@ -358,7 +343,6 @@ async changePin(){
         {pin,new_pin:newPin,remember:simLockRemember.checked},simLockStatus,[simLockToggle,simLockChange]);
 
     if(data.success)simLockNew.value="";
-
 },
 
 async loadMobile(){
@@ -385,7 +369,6 @@ async loadMobile(){
     mobileForgetPin.classList.toggle("hidden",!this.mobile.pin_saved);
 
     ["mobileEnabledInput","mobileRoamingInput"].forEach(id=>ChardsoftSelect.refresh(document.getElementById(id)));
-
 },
 
 async saveMobile(extra={}){
@@ -413,7 +396,6 @@ async saveMobile(extra={}){
 
     await this.loadMobile();
     await this.update();
-
 },
 
 // ------------------------------------------------------------
@@ -423,7 +405,6 @@ async saveMobile(extra={}){
 formatGb(bytes){
 
     return `${(bytes/1e9).toFixed(2)} GB`;
-
 },
 
 renderUsage(data){
@@ -433,7 +414,6 @@ renderUsage(data){
     dataUsedNow.textContent=data.limit
         ?`${this.formatGb(data.used)} of ${this.formatGb(data.limit)} (${data.percent}%)`
         :this.formatGb(data.used);
-
 },
 
 async loadUsage(){
@@ -459,7 +439,6 @@ async loadUsage(){
     ["dataDayInput","dataWarnInput","dataBlockInput"].forEach(id=>ChardsoftSelect.refresh(document.getElementById(id)));
 
     this.renderUsage(data);
-
 },
 
 async saveUsage(){
@@ -491,7 +470,6 @@ async saveUsage(){
     dataLimitStatus.textContent=data.success?"✓ Saved.":data.message||"Failed to save.";
 
     if(data.status)this.renderUsage(data.status);
-
 },
 
 async correctUsage(reset){
@@ -524,7 +502,6 @@ async correctUsage(reset){
 
     if(data.success)dataUsedInput.value="";
     if(data.status)this.renderUsage(data.status);
-
 },
 
 // ------------------------------------------------------------
@@ -558,7 +535,6 @@ async loadGnss(first=false){
     this.lastGnss=data;
 
     this.renderGnss(data);
-
 },
 
 renderGnss(data){
@@ -613,7 +589,6 @@ renderGnss(data){
         :data.clock_synchronized===false
             ?"Not synchronized yet; set with the next GNSS fix"
             :data.set_clock?"—":"Internet time only";
-
 },
 
 async saveGnss(){
@@ -639,7 +614,6 @@ async saveGnss(){
     if(data.status)this.renderGnss(data.status);
 
     this.loadTrack();
-
 },
 
 // ------------------------------------------------------------
@@ -661,7 +635,6 @@ watchMap(){
     },{rootMargin:"200px"});
 
     this.mapObserver.observe(gnssMap);
-
 },
 
 async openMap(){
@@ -678,13 +651,9 @@ async openMap(){
         if(this.lastGnss)this.renderGnss(this.lastGnss);
 
         this.loadTrack();
-
     }catch(error){
-
         gnssMap.textContent=`The map could not load: ${error.message}`;
-
     }
-
 },
 
 loadScript(src){
@@ -696,7 +665,6 @@ loadScript(src){
         script.onerror=()=>reject(new Error(src));
         document.head.appendChild(script);
     });
-
 },
 
 async loadTrack(){
@@ -706,7 +674,6 @@ async loadTrack(){
     const res=await fetch("/api/gnss/track");
 
     if(res.ok)this.mapView.setTrack((await res.json()).points);
-
 },
 
 async clearTrack(){
@@ -723,7 +690,6 @@ async clearTrack(){
     gnssStatus.textContent=data.success?`✓ ${data.message}`:data.message;
 
     this.loadTrack();
-
 },
 
 // ------------------------------------------------------------
@@ -736,7 +702,6 @@ formatSize(bytes){
     if(bytes>=1e9)return `${(bytes/1e9).toFixed(1)} GB`;
 
     return `${Math.round(bytes/1e6)} MB`;
-
 },
 
 async loadMaps(){
@@ -753,7 +718,6 @@ async loadMaps(){
     // The list once (again when the router's country becomes known),
     // that country first, unless a choice was made already.
     if(!mapsCountry.options.length||(data.here&&data.here!==this.mapsHere&&!this.mapsChosen)){
-
         this.mapsHere=data.here;
 
         const here=data.countries.find(c=>c.code===data.here);
@@ -766,7 +730,6 @@ async loadMaps(){
         if(chosen)mapsCountry.value=chosen;
 
         ChardsoftSelect.refresh(mapsCountry);
-
     }
 
     this.renderMaps(data);
@@ -775,7 +738,6 @@ async loadMaps(){
 
     // Finished or deleted: the map switches its data.
     if(before&&before!==data.state&&(data.state==="ready"||before==="ready")&&this.mapView)this.openMap();
-
 },
 
 renderMaps(data){
@@ -809,7 +771,6 @@ renderMaps(data){
 
     mapsLog.textContent=data.log||"";
     mapsLog.classList.toggle("hidden",!(downloading||data.state==="failed")||!data.log);
-
 },
 
 async mapsAction(url,body){
@@ -825,7 +786,6 @@ async mapsAction(url,body){
     mapsStatus.textContent=data.success?`✓ ${data.message}`:data.message;
 
     await this.loadMaps();
-
 },
 
 async downloadMap(){
@@ -839,7 +799,6 @@ async downloadMap(){
     }))return;
 
     this.mapsAction("/api/maps/download",{country:mapsCountry.value,maxzoom:Number(mapsDetail.value)});
-
 },
 
 init(){
@@ -863,7 +822,6 @@ init(){
     this.loadMaps().then(()=>this.watchMap());
     this.mapsTimer=Poll.every(5000,()=>this.loadMaps());
     this.trackTimer=Poll.every(60000,()=>this.loadTrack());
-
 
     ["gnssEnabledInput","gnssClockInput"].forEach(id=>ChardsoftSelect.enhance(document.getElementById(id)));
 
@@ -913,7 +871,6 @@ init(){
     this.loadMobile();
     this.update();
     this.timer=Poll.every(3000,()=>this.update());
-
 },
 
 destroy(){
@@ -930,7 +887,5 @@ destroy(){
     this.maps=null;
     this.mapsHere=null;
     this.mapsChosen=false;
-
 }
-
 };

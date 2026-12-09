@@ -17,7 +17,6 @@
         const url = typeof input === "string" ? input : input.url;
 
         return new URL(url, location.href).origin === location.origin;
-
     };
 
     window.fetch = (input, options = {}) => {
@@ -25,23 +24,18 @@
         const method = (options.method || input.method || "GET").toUpperCase();
 
         if (method !== "GET" && method !== "HEAD" && isSameOrigin(input)) {
-
             const headers = new Headers(options.headers || (typeof input === "string" ? {} : input.headers));
 
             headers.set("X-CSRF-Token", token);
 
             options = { ...options, headers };
-
         }
 
         return rawFetch(input, options);
-
     };
 
     window.fetch.chardsoftCsrf = true;
-
 })();
-
 
 /** Logs out with a POST, so other sites cannot trigger it. */
 async function chardsoftLogout() {
@@ -51,5 +45,4 @@ async function chardsoftLogout() {
     } catch {}
 
     location.href = "/login";
-
 }

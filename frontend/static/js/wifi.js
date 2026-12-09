@@ -22,13 +22,10 @@ window.Page.wifi = {
         "wifiGuestSecurityInput"
     ],
 
-
     escape(value) {
 
         return ChardsoftSelect.escape(value);
-
     },
-
 
     async request(url, options = {}) {
 
@@ -44,26 +41,18 @@ window.Page.wifi = {
         } catch {
             return { ok: false, data: { message: "Unexpected server response." } };
         }
-
     },
-
 
     post(url, body) {
 
         return this.request(url, {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify(body ?? {})
-
         });
-
     },
-
 
     // ------------------------------------------------------------
     // Load / render
@@ -94,9 +83,7 @@ window.Page.wifi = {
         this.renderStatus();
 
         await this.loadClients();
-
     },
-
 
     /** The selected radio's network, or null without radios. */
     /**
@@ -122,18 +109,14 @@ window.Page.wifi = {
         let svg;
 
         try {
-
             const res = await fetch(`/api/wifi/qr?interface=${encodeURIComponent(network.interface)}${guest ? "&guest=1" : ""}`);
 
             if (!res.ok) throw new Error();
 
             svg = await res.text();
-
         } catch {
-
             ChardsoftModal.notice({ title: "No QR code", subtitle: "The QR code could not be generated. Try again." });
             return;
-
         }
 
         const body = document.createElement("div");
@@ -179,16 +162,12 @@ window.Page.wifi = {
             body,
             confirmText: "Done"
         });
-
     },
-
 
     network() {
 
         return this.data?.networks?.[this.selected] ?? null;
-
     },
-
 
     renderStatus() {
 
@@ -213,9 +192,7 @@ window.Page.wifi = {
         wifiChannelState.textContent =
             `${network.band} GHz / ${network.channel}` +
             (network.width > 20 ? ` / ${network.width} MHz` : "");
-
     },
-
 
     renderSettings() {
 
@@ -234,7 +211,6 @@ window.Page.wifi = {
                 (network.enabled ? `${network.ssid} (on)` : "off") +
                 (interfaces.includes(network.interface) ? "" : " (not plugged in)");
             wifiInterfaceInput.appendChild(option);
-
         });
 
         if (!settings) {
@@ -270,9 +246,7 @@ window.Page.wifi = {
         this.selects.forEach(id => {
             ChardsoftSelect.refresh(document.getElementById(id));
         });
-
     },
-
 
     renderGuest(settings) {
 
@@ -297,9 +271,7 @@ window.Page.wifi = {
         wifiGuestEnabledInput.querySelector('option[value="true"]').disabled = unsupported && !guest.enabled;
 
         this.updateGuestState();
-
     },
-
 
     updateGuestState() {
 
@@ -319,9 +291,7 @@ window.Page.wifi = {
         if (on && !open && !wifiGuestPasswordInput.value) this.newGuestPassword();
 
         ChardsoftSelect.refresh(wifiGuestSecurityInput);
-
     },
-
 
     /** Easy to read out and type: "kite-2847-moss". */
     newGuestPassword() {
@@ -337,18 +307,14 @@ window.Page.wifi = {
 
         wifiGuestPasswordInput.value =
             `${words[random[0] % words.length]}-${number}-${words[random[2] % words.length]}`;
-
     },
-
 
     // Channels per band the selected radio supports,
     // or null when the backend could not detect them.
     getSupport() {
 
         return this.data.options.support?.[wifiInterfaceInput.value] ?? null;
-
     },
-
 
     // Grey out bands the radio lacks (e.g. 6 GHz on the Pi's own Wi-Fi).
     renderBands() {
@@ -362,13 +328,10 @@ window.Page.wifi = {
             option.disabled = unsupported;
             option.textContent = `${option.value} GHz` +
                 (unsupported ? " (not supported)" : "");
-
         });
 
         ChardsoftSelect.refresh(wifiBandInput);
-
     },
-
 
     // Channel list depends on the selected band and radio.
     renderChannels(selected) {
@@ -400,7 +363,6 @@ window.Page.wifi = {
             }
 
             wifiChannelInput.appendChild(option);
-
         });
 
         wifiChannelInput.value = channels.includes(Number(selected))
@@ -408,9 +370,7 @@ window.Page.wifi = {
             : String(fallback);
 
         ChardsoftSelect.refresh(wifiChannelInput);
-
     },
-
 
     // Widths the band allows; keeps the choice when the band has it.
     renderWidths(selected) {
@@ -429,9 +389,7 @@ window.Page.wifi = {
         wifiWidthInput.value = widths.includes(Number(selected)) ? String(selected) : "20";
 
         ChardsoftSelect.refresh(wifiWidthInput);
-
     },
-
 
     // 6 GHz only allows WPA3. Restore the previous choice when leaving it.
     updateSecurityState() {
@@ -453,9 +411,7 @@ window.Page.wifi = {
         ChardsoftSelect.refresh(wifiSecurityInput);
 
         this.updatePasswordState();
-
     },
-
 
     updatePasswordState() {
 
@@ -467,9 +423,7 @@ window.Page.wifi = {
         wifiPasswordInput.placeholder = open
             ? "Not used for open networks"
             : "8-63 characters";
-
     },
-
 
     togglePassword() {
 
@@ -477,9 +431,7 @@ window.Page.wifi = {
 
         wifiPasswordInput.type = show ? "text" : "password";
         wifiPasswordToggle.textContent = show ? "Hide" : "Show";
-
     },
-
 
     async loadClients() {
 
@@ -497,7 +449,6 @@ window.Page.wifi = {
         wifiClientTable.innerHTML = "";
 
         if (!clients.length) {
-
             wifiClientTable.innerHTML = `
                 <tr class="empty-row">
                     <td colspan="${columns}">No wireless clients connected.</td>
@@ -527,11 +478,8 @@ window.Page.wifi = {
             `;
 
             wifiClientTable.appendChild(row);
-
         });
-
     },
-
 
     formatDuration(seconds) {
 
@@ -544,9 +492,7 @@ window.Page.wifi = {
         if (d) return `${d}d ${h}h`;
         if (h) return `${h}h ${m}m`;
         return `${m}m`;
-
     },
-
 
     formatBytes(bytes) {
 
@@ -561,9 +507,7 @@ window.Page.wifi = {
         }
 
         return `${value.toFixed(i ? 1 : 0)} ${units[i]}`;
-
     },
-
 
     // ------------------------------------------------------------
     // Save
@@ -587,7 +531,6 @@ window.Page.wifi = {
         const network = [24, 16, 8, 0].map(s => Math.floor(base / 2 ** s) % 256).join(".");
 
         return `${network}/${prefix}`;
-
     },
 
     /** Interface name in the label, live network, bridged state. */
@@ -610,40 +553,24 @@ window.Page.wifi = {
             : network
                 ? `Wi-Fi clients reach the router at ${wifiAddressInput.value.trim()}. While the access point is on, DHCP serves ${network} on ${iface} automatically (DHCP page).`
                 : "Enter the router's address and prefix, e.g. 10.42.0.1 and 24.";
-
     },
-
 
     collectSettings() {
 
         return {
-
             enabled: wifiEnabledInput.value === "true",
-
             interface: this.selected,
-
             hidden: wifiHiddenInput.value === "true",
-
             ssid: wifiSsidInput.value,
-
             security: wifiSecurityInput.value,
-
             password: wifiPasswordInput.value,
-
             band: wifiBandInput.value,
-
             channel: Number(wifiChannelInput.value),
-
             width: Number(wifiWidthInput.value),
-
             country: wifiCountryInput.value.trim().toUpperCase(),
-
             isolate_clients: wifiIsolateInput.value === "true",
-
             address: wifiAddressInput.value.trim(),
-
             prefix: Number(wifiPrefixInput.value),
-
             guest: {
                 enabled: wifiGuestEnabledInput.value === "true",
                 ssid: wifiGuestSsidInput.value,
@@ -652,11 +579,8 @@ window.Page.wifi = {
                 address: wifiGuestAddressInput.value.trim(),
                 prefix: Number(wifiGuestPrefixInput.value) || 24
             }
-
         };
-
     },
-
 
     // Mistakes the page can see itself: said before the confirm dialog,
     // next to the field, instead of only in the status line below.
@@ -680,9 +604,7 @@ window.Page.wifi = {
             return problem(wifiGuestPasswordInput, "Enter a guest network password or set security to Open.");
 
         return null;
-
     },
-
 
     async save() {
 
@@ -691,7 +613,6 @@ window.Page.wifi = {
         const problem = this.checkBeforeSave(settings);
 
         if (problem) {
-
             wifiStatus.textContent = problem.message;
 
             await ChardsoftModal.notice({ title: "Not applied", subtitle: problem.message });
@@ -700,20 +621,15 @@ window.Page.wifi = {
             problem.field.focus();
 
             return;
-
         }
 
         // Wireless clients drop briefly while hostapd restarts.
         const confirmed = await ChardsoftModal.confirm({
-
             title: `Apply WiFi Settings (${settings.interface})`,
-
             subtitle: settings.enabled
                 ? `Devices on ${settings.interface} will disconnect briefly while the access points restart.`
                 : `The access point on ${settings.interface} will be turned off and its devices will disconnect.`,
-
             confirmText: "Apply"
-
         });
 
         if (!confirmed) return;
@@ -733,7 +649,6 @@ window.Page.wifi = {
 
             // Status may have changed after restarting hostapd.
             await this.load();
-
         }
 
         wifiStatus.textContent = data.success
@@ -743,9 +658,7 @@ window.Page.wifi = {
         if (!wifiConfigPreview.classList.contains("hidden")) {
             this.preview();
         }
-
     },
-
 
     async preview() {
 
@@ -764,9 +677,7 @@ window.Page.wifi = {
 
         wifiConfigPreview.textContent = res.data.config;
         wifiConfigPreview.classList.remove("hidden");
-
     },
-
 
     init() {
 
@@ -815,9 +726,7 @@ window.Page.wifi = {
         this.load();
 
         this.timer = Poll.every(10000, () => this.loadClients());
-
     },
-
 
     destroy() {
 
@@ -825,7 +734,5 @@ window.Page.wifi = {
         this.timer = null;
 
         ChardsoftModal.close();
-
     }
-
 };

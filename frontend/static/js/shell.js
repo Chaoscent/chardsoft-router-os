@@ -17,7 +17,6 @@ window.Page.shell = {
 
     VENDOR: "/static/vendor/xterm",
 
-
     // ------------------------------------------------------------
     // xterm.js, loaded only on this page
     // ------------------------------------------------------------
@@ -33,9 +32,7 @@ window.Page.shell = {
             script.onload = resolve;
             script.onerror = () => reject(new Error(`Could not load ${src}`));
             document.head.appendChild(script);
-
         });
-
     },
 
     async loadTerminal() {
@@ -50,9 +47,7 @@ window.Page.shell = {
 
         await this.loadScript(`${this.VENDOR}/xterm.js`);
         await this.loadScript(`${this.VENDOR}/addon-fit.js`);
-
     },
-
 
     // ------------------------------------------------------------
     // States
@@ -65,7 +60,6 @@ window.Page.shell = {
         shellNoticeLink.classList.toggle("hidden", !link);
         shellNotice.classList.remove("hidden");
         shellUnlock.classList.add("hidden");
-
     },
 
     async load() {
@@ -85,7 +79,6 @@ window.Page.shell = {
 
         const status = await res.json();
 
-
         if (!status.enabled) {
             this.notice("The shell is turned off",
                 "Enable it on the System page (Maintenance → Web Shell). It is disabled by default because it allows running commands on the router.",
@@ -102,9 +95,7 @@ window.Page.shell = {
         shellUnencrypted.classList.toggle("hidden", !status.unencrypted);
         shellUnlock.classList.remove("hidden");
         shellPasswordInput.focus();
-
     },
-
 
     // ------------------------------------------------------------
     // Session
@@ -133,7 +124,6 @@ window.Page.shell = {
             });
 
             data = await res.json();
-
         } catch {
             data = { message: "The router did not answer." };
         }
@@ -156,7 +146,6 @@ window.Page.shell = {
         }
 
         this.connect(data.token);
-
     },
 
     connect(token) {
@@ -213,7 +202,6 @@ window.Page.shell = {
         });
 
         this.resizeObserver.observe(shellTerminal);
-
     },
 
     closed() {
@@ -226,13 +214,11 @@ window.Page.shell = {
         this.ws = null;
 
         shellUnlock.classList.remove("hidden");
-
     },
 
     disconnect() {
 
         this.ws?.close();
-
     },
 
     teardown() {
@@ -248,9 +234,7 @@ window.Page.shell = {
 
         this.term?.dispose();
         this.term = null;
-
     },
-
 
     // ------------------------------------------------------------
     // Lifecycle
@@ -271,14 +255,11 @@ window.Page.shell = {
         shellClose.onclick = () => this.disconnect();
 
         this.load();
-
     },
 
     destroy() {
 
         // Leaving the page closes the shell.
         this.teardown();
-
     }
-
 };

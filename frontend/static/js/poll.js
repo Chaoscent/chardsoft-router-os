@@ -38,7 +38,6 @@ window.Poll = {
             handle.running = false;
 
             if (!handle.stopped) handle.timeout = setTimeout(run, ms);
-
         };
 
         handle.wake = () => {
@@ -47,7 +46,6 @@ window.Poll = {
 
             clearTimeout(handle.timeout);
             run();
-
         };
 
         document.addEventListener("visibilitychange", handle.onVisible = () => {
@@ -58,7 +56,6 @@ window.Poll = {
         handle.timeout = setTimeout(run, ms);
 
         return handle;
-
     },
 
     /** Stops a Poll handle; also accepts plain interval ids and null. */
@@ -74,7 +71,5 @@ window.Poll = {
         handle.stopped = true;
         clearTimeout(handle.timeout);
         document.removeEventListener("visibilitychange", handle.onVisible);
-
     }
-
 };

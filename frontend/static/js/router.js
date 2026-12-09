@@ -1,6 +1,5 @@
 const DEFAULT_ROUTE = "dashboard";
 
-
 // ------------------------------------------------------------
 // Mobile menu: the sidebar slides in on narrow screens.
 // ------------------------------------------------------------
@@ -11,7 +10,6 @@ function setNavOpen(open){
 
     document.getElementById("navToggle")
         ?.setAttribute("aria-expanded", String(open));
-
 }
 
 document.addEventListener("DOMContentLoaded", ()=>{
@@ -55,7 +53,6 @@ document.addEventListener("DOMContentLoaded", ()=>{
                     ? `${link.dataset.mobileTitle}. Available on a computer only.`
                     : "Available on a computer only."
             });
-
         });
     });
 
@@ -67,7 +64,6 @@ document.addEventListener("DOMContentLoaded", ()=>{
     document.addEventListener("keydown", event=>{
         if(event.key === "Escape") setNavOpen(false);
     });
-
 });
 
 let currentPage = null;
@@ -87,7 +83,6 @@ async function loadPage(route){
     currentPage = null;
 
     try{
-
         const response = await fetch(`/fragment/${route}`);
 
         // Session expired
@@ -120,15 +115,12 @@ async function loadPage(route){
         currentPage = route;
 
         window.Page?.[route]?.init?.();
-
     }catch{
 
         if(id === navigation && route !== DEFAULT_ROUTE){
             location.hash = `#/${DEFAULT_ROUTE}`;
         }
-
     }
-
 }
 
 async function loadController(route){
@@ -150,9 +142,7 @@ async function loadController(route){
         script.onerror = resolve;
 
         document.body.appendChild(script);
-
     });
-
 }
 
 // "#/modem?show=data-limit": the page is "modem"; the page itself
@@ -160,7 +150,6 @@ async function loadController(route){
 function getRoute(){
 
     return location.hash.replace("#/","").split("?")[0] || DEFAULT_ROUTE;
-
 }
 
 window.routeParam=function(name){
@@ -168,13 +157,11 @@ window.routeParam=function(name){
     const query=location.hash.split("?")[1]||"";
 
     return new URLSearchParams(query).get(name);
-
 };
 
 window.addEventListener("hashchange",()=>{
 
     loadPage(getRoute());
-
 });
 
 window.addEventListener("DOMContentLoaded",()=>{
@@ -184,5 +171,4 @@ window.addEventListener("DOMContentLoaded",()=>{
     }else{
         loadPage(getRoute());
     }
-
 });
